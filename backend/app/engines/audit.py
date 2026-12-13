@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import copy
 import hashlib
+import hmac
 import json
 from datetime import datetime, timezone
 from typing import Any
@@ -17,6 +18,7 @@ from app.engines.serving import (
 GENESIS_PREV_HASH = "0" * 64
 GENESIS_TIMESTAMP_UTC = "2026-01-01T00:00:00+00:00"
 EXPECTED_ENTRY_KEYS = {"index", "prev_hash", "entry_hash", "receipt"}
+EXPECTED_SIGNED_ENTRY_KEYS = {"index", "prev_hash", "entry_hash", "signature", "receipt"}
 
 
 def canonical_json(data: Any) -> str:
@@ -28,6 +30,15 @@ def sha256_hex(payload: Any) -> str:
     """Return lowercase SHA-256 hex digest of canonical JSON payload."""
     encoded = canonical_json(payload).encode("utf-8")
     return hashlib.sha256(encoded).hexdigest()
+
+
+def sign_entry_hash(entry_hash: str, signing_secret: str) -> str:
+    """Compute HMAC-SHA256 hex signature over a ledger entry_hash."""
+    return hmac.new(
+        signing_secret.encode("utf-8"),
+        entry_hash.encode("utf-8"),
+        hashlib.sha256,
+    ).hexdigest()
 
 
 def make_receipt(
@@ -65,10 +76,14 @@ def compute_entry_hash(index: int, prev_hash: str, receipt: dict[str, Any]) -> s
     )
 
 
-def verify_chain(entries: list[dict[str, Any]]) -> dict[str, Any]:
+def verify_chain(
+    entries: list[dict[str, Any]],
+    signing_secret: str | None = None,
+) -> dict[str, Any]:
     """Verify hash-chain integrity and receipt content digests across all entries.
 
-    Detects any 1-byte mutation in any field of any entry.
+    Detects any 1-byte mutation in any field of any entry. Supports both v1 unsigned
+    entries and v2 HMAC-SHA256 signed entries.
     """
     if not isinstance(entries, list):
         return {
@@ -88,7 +103,8 @@ def verify_chain(entries: list[dict[str, Any]]) -> dict[str, Any]:
                 "reason": f"Entry at index {idx} is not a JSON object.",
             }
 
-        if set(entry.keys()) != EXPECTED_ENTRY_KEYS:
+        entry_keys = set(entry.keys())
+        if entry_keys not in (EXPECTED_ENTRY_KEYS, EXPECTED_SIGNED_ENTRY_KEYS):
             return {
                 "valid": False,
                 "checked_count": idx,
@@ -160,6 +176,18 @@ def verify_chain(entries: list[dict[str, Any]]) -> dict[str, Any]:
                 "first_broken_index": idx,
                 "reason": f"Entry hash mismatch at index {idx}.",
             }
+
+        if signing_secret is not None and "signature" in entry:
+            expected_sig = sign_entry_hash(expected_entry_hash, signing_secret)
+            if not isinstance(entry["signature"], str) or not hmac.compare_digest(
+                entry["signature"], expected_sig
+            ):
+                return {
+                    "valid": False,
+                    "checked_count": idx,
+                    "first_broken_index": idx,
+                    "reason": f"HMAC signature mismatch at index {idx}.",
+                }
 
         expected_prev = entry["entry_hash"]
 

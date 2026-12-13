@@ -57,7 +57,7 @@ export default function Sheet01OverviewPage() {
             }}
           >
             <div style={{ maxWidth: 740, minWidth: 0 }}>
-              <p className="eyebrow">Sheet 01 / 05 · Architectural Overview</p>
+              <p className="eyebrow">Sheet 01 / 06 · Architectural Overview</p>
               <h1 style={{ marginTop: 10 }}>
                 <Accent text="Trace one prompt from *wire to silicon*, without hiding the limits." />
               </h1>
@@ -70,7 +70,10 @@ export default function Sheet01OverviewPage() {
               </p>
 
               <div style={{ display: "flex", gap: 12, flexWrap: "wrap", marginTop: 24 }}>
-                <Link href="/bench" className="cta" prefetch={false}>
+                <Link href="/pipeline" className="cta" prefetch={false}>
+                  Open Unified Pipeline
+                </Link>
+                <Link href="/bench" className="cta ghost" prefetch={false}>
                   Open 3-Plane Bench
                 </Link>
                 <Link href="/sota" className="cta ghost" prefetch={false}>
@@ -80,9 +83,9 @@ export default function Sheet01OverviewPage() {
             </div>
 
             <TitleBlock
-              sheet="SHEET 01 / 05"
+              sheet="SHEET 01 / 06"
               title="Prompt-to-Silicon OS"
-              rev="REV 1.0"
+              rev="REV 2.0"
               date="2026-12"
               status="ZERO-GPU SIM"
               dark

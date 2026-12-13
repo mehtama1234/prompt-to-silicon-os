@@ -1,0 +1,57 @@
+services:
+  backend:
+    build:
+      context: ..
+      dockerfile: backend/Dockerfile
+    environment:
+      PTS_DATA_DIR: /app/data
+      PTS_DB_PATH: /var/lib/pts/ledger.db
+      PTS_AUTH_MODE: token
+      PTS_WRITE_TOKEN: ${PTS_WRITE_TOKEN:?Set PTS_WRITE_TOKEN before starting production stack}
+      PTS_SIGNING_SECRET: ${PTS_SIGNING_SECRET:?Set PTS_SIGNING_SECRET before starting production stack}
+    volumes:
+      - pts_ledger_data:/var/lib/pts
+    networks:
+      - internal
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8100/api/v1/health/ready')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ../frontend
+      dockerfile: Dockerfile
+    environment:
+      PTS_BACKEND_URL: http://backend:8100
+      PORT: "3000"
+      HOSTNAME: "0.0.0.0"
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks:
+      - internal
+      - public
+    restart: unless-stopped
+
+  prometheus:
+    image: prom/prometheus:v2.55.1
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    ports:
+      - "127.0.0.1:9090:9090"
+    networks:
+      - internal
+    restart: unless-stopped
+
+volumes:
+  pts_ledger_data:
+
+networks:
+  internal:
+    internal: true
+  public:

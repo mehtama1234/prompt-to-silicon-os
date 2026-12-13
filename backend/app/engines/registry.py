@@ -1,0 +1,109 @@
+"""Pluggable simulation plane registry for Prompt-to-Silicon OS."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import Any, Callable
+
+from app.engines.serving import (
+    simulate_ai_fabric,
+    simulate_llm_inference,
+    simulate_slm_serving,
+)
+
+
+@dataclass(frozen=True)
+class PlaneSpec:
+    """Metadata and callable registration for a deterministic simulation plane."""
+
+    id: str
+    name: str
+    course: str
+    simulator_fn: Callable[..., dict[str, Any]]
+    fundamental_limits: tuple[str, ...]
+    sota_file: str = ""
+    labs_file: str = ""
+    description: str = ""
+
+    def to_metadata(self) -> dict[str, Any]:
+        return {
+            "id": self.id,
+            "name": self.name,
+            "course": self.course,
+            "fundamental_limits": list(self.fundamental_limits),
+            "sota_file": self.sota_file,
+            "labs_file": self.labs_file,
+            "description": self.description,
+        }
+
+
+PLANE_REGISTRY: dict[str, PlaneSpec] = {}
+
+
+def register_plane(spec: PlaneSpec) -> PlaneSpec:
+    """Register or replace a simulation plane in the global plane registry."""
+    PLANE_REGISTRY[spec.id] = spec
+    return spec
+
+
+def get_plane(plane_id: str) -> PlaneSpec:
+    if plane_id not in PLANE_REGISTRY:
+        raise KeyError(f"Unknown plane {plane_id!r}. Registered planes: {sorted(PLANE_REGISTRY)}")
+    return PLANE_REGISTRY[plane_id]
+
+
+def list_planes() -> list[dict[str, Any]]:
+    return [spec.to_metadata() for spec in PLANE_REGISTRY.values()]
+
+
+# Register the three core first-principles planes
+register_plane(
+    PlaneSpec(
+        id="llm",
+        name="LLM Inference",
+        course="Stanford CS336 / Systems for LLM Serving",
+        simulator_fn=simulate_llm_inference,
+        fundamental_limits=(
+            "waiting_or_movement",
+            "boundary_constraint",
+            "information",
+        ),
+        sota_file="llm-inference.json",
+        labs_file="llm-inference-labs.json",
+        description="H100 roofline, PagedAttention KV fragmentation, disaggregated xPyD, and SLO goodput.",
+    )
+)
+
+register_plane(
+    PlaneSpec(
+        id="slm",
+        name="SLM Serving",
+        course="Small Language Models & Edge Serving",
+        simulator_fn=simulate_slm_serving,
+        fundamental_limits=(
+            "information",
+            "waiting_or_movement",
+            "incentive_or_proxy_gap",
+        ),
+        sota_file="slm-serving.json",
+        labs_file="slm-serving-labs.json",
+        description="RouteLLM cascade economics, EAGLE-3 speculative decoding, quantization, and VRAM fit.",
+    )
+)
+
+register_plane(
+    PlaneSpec(
+        id="fabric",
+        name="AI Networking & Fabrics",
+        course="MIT 6.829 / Stanford CS244 AI Fabrics",
+        simulator_fn=simulate_ai_fabric,
+        fundamental_limits=(
+            "waiting_or_movement",
+            "feedback_or_delay",
+            "incentive_or_proxy_gap",
+        ),
+        sota_file="networking-fabrics.json",
+        labs_file="networking-fabrics-labs.json",
+        description="RoCEv2 KV transfer vs recompute crossover, L4S vs bufferbloat, AIMD fairness, and RPKI ROV.",
+    )
+)

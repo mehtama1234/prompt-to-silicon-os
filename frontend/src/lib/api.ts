@@ -203,3 +203,149 @@ export function verifyAuditChain(body?: {
     body: JSON.stringify(body || {}),
   });
 }
+
+// ---------------------------------------------------------------------------
+// v2.0 Endpoints: Unified Pipeline, Telemetry Calibration, Audit Export & Reviews
+// ---------------------------------------------------------------------------
+
+export interface PipelineSimulateRequest {
+  qps: number;
+  prompt_tokens: number;
+  kv_hit_rate: number;
+  mode: "colocated" | "disaggregated_xpyd";
+  slm_share_pct: number;
+  quant_bits: 4 | 8 | 16;
+  eagle_alpha: number;
+  link_gbps: number;
+  buffer_bdp: number;
+  rtt_ms: number;
+  kv_gb: number;
+  rpki_enabled: boolean;
+  slo_ttft_ms: number;
+  slo_tpot_ms: number;
+}
+
+export interface PipelineWaterfallMs {
+  wire_and_queue_ms: number;
+  router_and_cascade_ms: number;
+  prefill_compute_ms: number;
+  rdma_kv_transfer_ms: number;
+  decode_first_step_ms: number;
+}
+
+export interface PipelineSimulateResult {
+  waterfall_ms: PipelineWaterfallMs;
+  e2e_ttft_p99_ms: number;
+  e2e_tpot_p99_ms: number;
+  e2e_blended_cost_per_m_usd: number;
+  slo_verdict: string;
+  dominant_bottleneck_layer: string;
+  recommended_action: string;
+  disproof_condition: string;
+  hardware_validated: boolean;
+  claims_allowed: boolean;
+  review_status: string;
+}
+
+export interface PipelineSimulateResponse {
+  result: PipelineSimulateResult;
+  receipt: ReceiptPayload;
+  ledger_head: LedgerHeadSummary | string;
+}
+
+export type TelemetrySourceKind =
+  | "synthetic_replay"
+  | "vllm_trace"
+  | "sglang_trace"
+  | "dcgm_nic_trace";
+
+export interface TelemetryCalibrateRequest {
+  predicted_ttft_ms: number;
+  predicted_tpot_ms: number;
+  observed_ttft_ms: number;
+  observed_tpot_ms: number;
+  observed_gpu_util_pct: number;
+  observed_rdma_gbps: number;
+  source_kind: TelemetrySourceKind;
+  cluster_label: string;
+}
+
+export interface TelemetryCalibrateResponse {
+  id: string;
+  source_kind: TelemetrySourceKind | string;
+  cluster_label: string;
+  ttft_residual_ms: number;
+  ttft_error_pct: number;
+  tpot_residual_ms: number;
+  tpot_error_pct: number;
+  calibration_status: string;
+  diagnosis: string;
+  hardware_validated: boolean;
+  claims_allowed: boolean;
+}
+
+export interface AuditExportBundle {
+  exported_at_utc: string;
+  valid: boolean;
+  checked_count: number;
+  head_hash: string;
+  entries: AuditChainEntry[];
+}
+
+export type ReviewDecision = "accept" | "revise" | "reject";
+
+export interface MeaningReviewRecord {
+  id: string;
+  target_receipt_id: string;
+  decision: ReviewDecision;
+  reviewer_role: string;
+  note: string;
+  claims_allowed: boolean;
+  created_at_utc: string;
+}
+
+export interface ReviewsListResponse {
+  reviews: MeaningReviewRecord[];
+}
+
+export interface SubmitReviewRequest {
+  target_receipt_id: string;
+  decision: ReviewDecision;
+  reviewer_role: string;
+  note: string;
+}
+
+export function runPipeline(
+  body: PipelineSimulateRequest
+): Promise<PipelineSimulateResponse> {
+  return fetchJson<PipelineSimulateResponse>("/api/v1/pipeline/simulate", {
+    method: "POST",
+    body: JSON.stringify(body),
+  });
+}
+
+export function calibrateTelemetry(
+  body: TelemetryCalibrateRequest
+): Promise<TelemetryCalibrateResponse> {
+  return fetchJson<TelemetryCalibrateResponse>("/api/v1/telemetry/calibrate", {
+    method: "POST",
+    body: JSON.stringify(body),
+  });
+}
+
+export function exportAuditBundle(): Promise<AuditExportBundle> {
+  return fetchJson<AuditExportBundle>("/api/v1/audit/export");
+}
+
+export function getReviews(): Promise<ReviewsListResponse> {
+  return fetchJson<ReviewsListResponse>("/api/v1/reviews");
+}
+
+export function submitReview(
+  body: SubmitReviewRequest
+): Promise<MeaningReviewRecord> {
+  return fetchJson<MeaningReviewRecord>("/api/v1/reviews", {
+    method: "POST",
+    body: JSON.stringify(body),
+  });
+}

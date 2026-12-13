@@ -1,0 +1,142 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: prompt-to-silicon-os
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pts-backend
+  namespace: prompt-to-silicon-os
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: pts-backend
+  template:
+    metadata:
+      labels:
+        app: pts-backend
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+      containers:
+        - name: backend
+          image: ghcr.io/mehtama1234/prompt-to-silicon-os-backend:latest
+          ports:
+            - containerPort: 8100
+          env:
+            - name: PTS_DATA_DIR
+              value: /app/data
+            - name: PTS_DB_PATH
+              value: /var/lib/pts/ledger.db
+            - name: PTS_AUTH_MODE
+              value: token
+            - name: PTS_WRITE_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: pts-secrets
+                  key: write-token
+            - name: PTS_SIGNING_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: pts-secrets
+                  key: signing-secret
+          livenessProbe:
+            httpGet:
+              path: /api/v1/health/live
+              port: 8100
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /api/v1/health/ready
+              port: 8100
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: 100m
+              memory: 192Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: pts-backend
+  namespace: prompt-to-silicon-os
+spec:
+  selector:
+    app: pts-backend
+  ports:
+    - port: 8100
+      targetPort: 8100
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pts-frontend
+  namespace: prompt-to-silicon-os
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: pts-frontend
+  template:
+    metadata:
+      labels:
+        app: pts-frontend
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1001
+      containers:
+        - name: frontend
+          image: ghcr.io/mehtama1234/prompt-to-silicon-os-frontend:latest
+          ports:
+            - containerPort: 3000
+          env:
+            - name: PTS_BACKEND_URL
+              value: http://pts-backend:8100
+          resources:
+            requests:
+              cpu: 100m
+              memory: 192Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: pts-frontend
+  namespace: prompt-to-silicon-os
+spec:
+  selector:
+    app: pts-frontend
+  ports:
+    - port: 80
+      targetPort: 3000
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: pts-frontend-hpa
+  namespace: prompt-to-silicon-os
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: pts-frontend
+  minReplicas: 2
+  maxReplicas: 10
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 70

@@ -17,13 +17,28 @@ Prompt-to-Silicon OS brings three interconnected research corpora into one Sense
 
 **Total:** 24 core topics, **96 SOTA subtopics** (each with *Core Why Question*, *Research Problem*, *Solution Approaches*, and *Open Gap*), **24 verified Zero-GPU labs**, and a live **3-Plane Engineering Bench** backed by an append-only SHA-256 hash-chained audit ledger.
 
-## Architectural Sheets
+## Architectural Sheets (6 Sheets)
 
 1. **Sheet 01 (`/`) — The Prompt-to-Silicon Bench:** Interactive **Exploded / Assembled** 5-layer vector stack diagram (`Wire → Router → Disaggregated GPUs → RDMA KV Pool → Silicon Roofline`), `Always · 01..03` invariants, and `GHOSTS` live-hardware honesty cards.
 2. **Sheet 02 (`/bench`) — Live 3-Plane Engineering Bench:** Interactive parameter sliders wired to FastAPI (`POST /api/v1/bench/{llm,slm,fabric}`), inline vector charts, explicit disproof conditions, and deterministic SHA-256 receipts per run.
 3. **Sheet 03 (`/sota`) — 96-Subtopic SOTA Atlas:** Filterable by Plane, Fundamental Limit, or free-text search (plus `⌘K` global quick-jump palette).
-4. **Sheet 04 (`/evidence`) — Provenance, 24 Labs & Audit Vault:** All 24 Zero-GPU lab results, live hash-chained audit ledger, `Verify intact chain`, and `Simulate 1-byte tamper` controls.
+4. **Sheet 04 (`/evidence`) — Provenance, 24 Labs & Audit Vault:** All 24 Zero-GPU lab results, durable SQLite WAL hash-chained audit ledger, `Verify intact chain`, `Simulate 1-byte tamper`, downloadable JSON Audit Bundle, and Human Meaning Review gate (`Accept / Revise / Reject`).
 5. **Sheet 05 (`/deck`) — Executive Architecture Deck:** Printable 6-sheet technical briefing.
+6. **Sheet 06 (`/pipeline`) — Unified End-to-End Pipeline & Telemetry Calibration:** Coupled 5-stage vector latency waterfall (`Wire → Router → Prefill → RDMA KV → Decode`) + Bounded Decision Receipt + Predicted-vs-Observed cluster trace calibration (`vllm_trace` / `sglang_trace` / `dcgm_nic_trace` / `synthetic_replay`).
+
+## Platform Vision & Production Architecture
+
+- **Vision & Epistemic Contract:** [`vision/PLATFORM-VISION.md`](vision/PLATFORM-VISION.md)
+- **Production Readiness & Scalability Matrix:** [`vision/PRODUCTION-READINESS-MATRIX.md`](vision/PRODUCTION-READINESS-MATRIX.md)
+- **Modular Backend:** `backend/app/core/{config,auth,observability}.py`, `backend/app/storage/ledger_store.py` (SQLite WAL durable store), `backend/app/engines/{registry,serving,pipeline,calibration,audit}.py`, and `backend/app/routers/{health,catalog,bench,governance}.py`.
+- **Offline Receipt Verification CLI:**
+  ```bash
+  python3 scripts/verify_receipts.py --bundle audit-bundle.json
+  ```
+- **Production Stack & Kubernetes:**
+  - `deploy/docker-compose.prod.yml` (persistent SQLite WAL volume, `PTS_AUTH_MODE=token`, Prometheus `/metrics` scraping via `deploy/prometheus.yml`)
+  - `deploy/k8s/deployment.yaml` (non-root backend & frontend Deployments, `/api/v1/health/live` & `/ready` probes, HorizontalPodAutoscaler)
+  - `.github/workflows/release.yml` (manual GHCR container image publishing)
 
 ## Quickstart (Local Development)
 
@@ -49,10 +64,10 @@ The FastAPI backend is isolated on the `internal` Docker network; only the non-r
 
 ### 4. Verification & E2E Tests
 ```bash
-# Backend determinism, 96-subtopic API, 24-lab API, and 1-byte tamper tests
+# Backend determinism, 96-subtopic API, 24-lab API, SQLite persistence, auth, and 1-byte tamper tests
 pytest backend/tests/test_api.py -v
 
-# Frontend typecheck, production build, and Playwright desktop + mobile E2E
+# Frontend typecheck, production build, and Playwright desktop + mobile E2E across all 6 sheets
 cd frontend
 npx tsc --noEmit
 npm run build

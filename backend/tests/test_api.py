@@ -1,8 +1,10 @@
-"""Comprehensive pytest suite for Prompt-to-Silicon OS FastAPI backend."""
+"""Comprehensive pytest suite for Prompt-to-Silicon OS FastAPI backend v2.0."""
 
 from __future__ import annotations
 
 import copy
+import json
+import subprocess
 import sys
 from pathlib import Path
 
@@ -10,10 +12,14 @@ from fastapi.testclient import TestClient
 
 # Ensure backend/ is importable when pytest is invoked from repo root or backend/
 BACKEND_DIR = Path(__file__).resolve().parents[1]
+REPO_ROOT = BACKEND_DIR.parent
 if str(BACKEND_DIR) not in sys.path:
     sys.path.insert(0, str(BACKEND_DIR))
 
-from app.main import app  # noqa: E402
+from app.core.config import Settings  # noqa: E402
+from app.engines.audit import verify_chain  # noqa: E402
+from app.main import app, create_app  # noqa: E402
+from app.storage.ledger_store import LedgerStore  # noqa: E402
 
 client = TestClient(app)
 
@@ -30,6 +36,16 @@ def test_health_endpoint() -> None:
     assert body["hardware_validated"] is False
     assert body["claims_allowed"] is False
     assert body["review_status"] == "draft_awaiting_meaning_review"
+    # v2.0 metadata fields
+    assert body["version"] == "2.0.0"
+    assert body["storage_mode"] in {"sqlite_memory", "sqlite_wal"}
+    assert body["auth_mode"] in {"open", "token"}
+    assert set(body["registered_planes"]) >= {"llm", "slm", "fabric"}
+    # Security and observability headers
+    assert resp.headers.get("X-Request-ID")
+    assert resp.headers.get("X-Content-Type-Options") == "nosniff"
+    assert resp.headers.get("X-Frame-Options") == "DENY"
+    assert resp.headers.get("Referrer-Policy") == "strict-origin-when-cross-origin"
 
 
 def test_sota_catalog_and_filters() -> None:
@@ -197,3 +213,245 @@ def test_audit_chain_integrity_and_1byte_tamper_detection() -> None:
     after_resp = client.get("/api/v1/audit/chain")
     assert after_resp.status_code == 200
     assert after_resp.json()["valid"] is True
+
+
+def test_health_probes_metrics_and_planes() -> None:
+    live = client.get("/api/v1/health/live", headers={"X-Request-ID": "req-probe-123"})
+    assert live.status_code == 200
+    assert live.json()["status"] == "alive"
+    assert live.headers["X-Request-ID"] == "req-probe-123"
+
+    ready = client.get("/api/v1/health/ready")
+    assert ready.status_code == 200
+    r_body = ready.json()
+    assert r_body["status"] == "ready"
+    assert r_body["catalog_loaded"] is True
+    assert r_body["ledger_entries"] >= 3
+
+    planes_resp = client.get("/api/v1/planes")
+    assert planes_resp.status_code == 200
+    p_body = planes_resp.json()
+    assert p_body["total_planes"] >= 3
+    plane_ids = {p["id"] for p in p_body["planes"]}
+    assert {"llm", "slm", "fabric"}.issubset(plane_ids)
+
+    metrics_resp = client.get("/metrics")
+    assert metrics_resp.status_code == 200
+    text = metrics_resp.text
+    assert "pts_http_requests_total" in text
+    assert "pts_bench_runs_total" in text
+    assert "pts_pipeline_runs_total" in text
+    assert "pts_telemetry_calibrations_total" in text
+    assert "pts_audit_ledger_entries" in text
+
+
+def test_coupled_end_to_end_pipeline_simulate() -> None:
+    before_count = client.get("/api/v1/health").json()["ledger_entries"]
+    payload = {
+        "qps": 40.0,
+        "prompt_tokens": 2048,
+        "kv_hit_rate": 0.5,
+        "mode": "disaggregated_xpyd",
+        "slm_share_pct": 70.0,
+        "quant_bits": 4,
+        "eagle_alpha": 0.75,
+        "link_gbps": 400.0,
+        "buffer_bdp": 2.0,
+        "rtt_ms": 0.5,
+        "kv_gb": 4.0,
+        "rpki_enabled": True,
+        "slo_ttft_ms": 400.0,
+        "slo_tpot_ms": 35.0,
+    }
+    resp = client.post("/api/v1/pipeline/simulate", json=payload)
+    assert resp.status_code == 200
+    body = resp.json()
+    result = body["result"]
+
+    assert result["simulation_mode"] == "deterministic_zero_gpu_coupled"
+    assert result["hardware_validated"] is False
+    assert result["review_status"] == "draft_awaiting_meaning_review"
+    assert result["claims_allowed"] is False
+    assert abs(result["effective_llm_qps"] - 12.0) < 1e-3
+
+    waterfall = result["waterfall_ms"]
+    expected_stages = {
+        "wire_and_queue_ms",
+        "router_and_cascade_ms",
+        "prefill_compute_ms",
+        "rdma_kv_transfer_ms",
+        "decode_first_step_ms",
+    }
+    assert set(waterfall.keys()) == expected_stages
+    assert abs(sum(waterfall.values()) - result["e2e_ttft_p99_ms"]) < 0.05
+    assert result["slo_verdict"] in {"PASS_SIMULATED_SLO", "BREACH_SIMULATED_SLO"}
+    assert result["dominant_bottleneck_layer"] in {"L1", "L2", "L3", "L4", "L5"}
+    assert result["recommended_action"]
+    assert result["disproof_condition"]
+
+    after_count = client.get("/api/v1/health").json()["ledger_entries"]
+    assert after_count == before_count + 1
+    assert body["receipt"]["plane"] == "pipeline"
+
+
+def test_telemetry_calibrate_residuals_and_drift() -> None:
+    # Within 15% tolerance (synthetic_replay)
+    ok_payload = {
+        "predicted_ttft_ms": 200.0,
+        "predicted_tpot_ms": 20.0,
+        "observed_ttft_ms": 215.0,
+        "observed_tpot_ms": 21.0,
+        "observed_gpu_util_pct": 72.0,
+        "observed_rdma_gbps": 320.0,
+        "source_kind": "synthetic_replay",
+        "cluster_label": "sim-replay-01",
+    }
+    r_ok = client.post("/api/v1/telemetry/calibrate", json=ok_payload)
+    assert r_ok.status_code == 200
+    s_ok = r_ok.json()["summary"]
+    assert s_ok["ttft_residual_ms"] == 15.0
+    assert s_ok["ttft_error_pct"] == 7.5
+    assert s_ok["calibration_status"] == "WITHIN_15PCT_TOLERANCE"
+    assert s_ok["hardware_validated"] is False
+    assert s_ok["awaiting_independent_verification"] is False
+
+    # Model drift detected (vllm_trace)
+    drift_payload = {
+        "predicted_ttft_ms": 180.0,
+        "predicted_tpot_ms": 20.0,
+        "observed_ttft_ms": 270.0,
+        "observed_tpot_ms": 29.0,
+        "observed_gpu_util_pct": 91.0,
+        "observed_rdma_gbps": 95.0,
+        "source_kind": "vllm_trace",
+        "cluster_label": "h100-prod-west",
+    }
+    r_drift = client.post("/api/v1/telemetry/calibrate", json=drift_payload)
+    assert r_drift.status_code == 200
+    s_drift = r_drift.json()["summary"]
+    assert s_drift["ttft_residual_ms"] == 90.0
+    assert s_drift["ttft_error_pct"] == 50.0
+    assert s_drift["calibration_status"] == "MODEL_DRIFT_DETECTED"
+    assert s_drift["hardware_validated"] is False
+    assert s_drift["awaiting_independent_verification"] is True
+    assert s_drift["diagnosis"]
+
+    list_resp = client.get("/api/v1/telemetry/calibrations")
+    assert list_resp.status_code == 200
+    assert list_resp.json()["total_calibrations"] >= 2
+
+
+def test_meaning_reviews_and_token_auth_mode() -> None:
+    # Open mode allows review creation directly
+    review_payload = {
+        "target_receipt_id": "rcpt_llm_genesis",
+        "decision": "accept",
+        "reviewer_role": "principal_systems_architect",
+        "note": "Verified roofline equations against H100 spec.",
+    }
+    r_open = client.post("/api/v1/reviews", json=review_payload)
+    assert r_open.status_code == 200
+    assert r_open.json()["review"]["claims_allowed"] is True
+
+    list_resp = client.get("/api/v1/reviews")
+    assert list_resp.status_code == 200
+    assert list_resp.json()["total_reviews"] >= 1
+
+    # Token-protected app rejects unauthorized writes with 401 and accepts X-PTS-API-Key & Bearer
+    protected_settings = Settings(
+        data_dir=REPO_ROOT / "data",
+        db_path=":memory:",
+        auth_mode="token",
+        write_token="super-secret-write-token",
+    )
+    protected_app = create_app(protected_settings)
+    protected_client = TestClient(protected_app)
+
+    unauth = protected_client.post("/api/v1/reviews", json=review_payload)
+    assert unauth.status_code == 401
+
+    wrong_key = protected_client.post(
+        "/api/v1/reviews",
+        json=review_payload,
+        headers={"X-PTS-API-Key": "wrong-token"},
+    )
+    assert wrong_key.status_code == 401
+
+    ok_api_key = protected_client.post(
+        "/api/v1/reviews",
+        json=review_payload,
+        headers={"X-PTS-API-Key": "super-secret-write-token"},
+    )
+    assert ok_api_key.status_code == 200
+    assert ok_api_key.json()["review"]["decision"] == "accept"
+
+    ok_bearer = protected_client.post(
+        "/api/v1/reviews",
+        json={**review_payload, "decision": "revise"},
+        headers={"Authorization": "Bearer super-secret-write-token"},
+    )
+    assert ok_bearer.status_code == 200
+    assert ok_bearer.json()["review"]["claims_allowed"] is False
+
+
+def test_sqlite_wal_persistence_across_instances(tmp_path: Path) -> None:
+    db_file = tmp_path / "pts_wal_test.db"
+
+    store1 = LedgerStore(db_path=db_file, seed_genesis=True)
+    assert store1.storage_mode == "sqlite_wal"
+    assert len(store1) == 3
+    appended = store1.append("llm", {"qps": 10.0}, {"ttft_p99_ms": 120.0})
+    assert len(store1) == 4
+    head_before = store1.head_hash
+    store1.record_review("rcpt_test_1", "revise", "reviewer", "Needs trace data")
+    store1.close()
+
+    # Re-open a brand-new LedgerStore against the same SQLite file:
+    # must NOT re-seed genesis entries and must preserve the exact hash chain.
+    store2 = LedgerStore(db_path=db_file, seed_genesis=True)
+    assert len(store2) == 4
+    assert store2.head_hash == head_before
+    entries = store2.entries()
+    assert entries[-1]["entry_hash"] == appended["entry_hash"]
+    assert verify_chain(entries, signing_secret=store2.signing_secret)["valid"] is True
+    assert len(store2.list_reviews()) == 1
+    store2.close()
+
+
+def test_offline_verify_receipts_cli(tmp_path: Path) -> None:
+    export_resp = client.get("/api/v1/audit/export")
+    assert export_resp.status_code == 200
+    bundle = export_resp.json()
+    assert bundle["entry_count"] >= 3
+
+    intact_path = tmp_path / "intact_bundle.json"
+    intact_path.write_text(json.dumps(bundle), encoding="utf-8")
+
+    cli_script = REPO_ROOT / "scripts" / "verify_receipts.py"
+    ok_proc = subprocess.run(
+        [sys.executable, str(cli_script), "--bundle", str(intact_path)],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert ok_proc.returncode == 0, ok_proc.stdout + ok_proc.stderr
+    ok_report = json.loads(ok_proc.stdout)
+    assert ok_report["valid"] is True
+    assert ok_report["checked_count"] == bundle["entry_count"]
+
+    # Tamper 1 byte in receipt output and verify CLI exits 1
+    tampered = copy.deepcopy(bundle)
+    tampered["entries"][0]["receipt"]["outputs"]["ttft_p99_ms"] += 0.01
+    tampered_path = tmp_path / "tampered_bundle.json"
+    tampered_path.write_text(json.dumps(tampered), encoding="utf-8")
+
+    bad_proc = subprocess.run(
+        [sys.executable, str(cli_script), "--bundle", str(tampered_path)],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert bad_proc.returncode == 1
+    bad_report = json.loads(bad_proc.stdout)
+    assert bad_report["valid"] is False
+    assert bad_report["first_broken_index"] == 0

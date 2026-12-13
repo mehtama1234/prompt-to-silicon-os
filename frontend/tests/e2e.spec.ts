@@ -1,9 +1,9 @@
 import { expect, test } from "@playwright/test";
 
-const ROUTES = ["/", "/bench", "/sota", "/evidence", "/deck"] as const;
+const ROUTES = ["/", "/pipeline", "/bench", "/sota", "/evidence", "/deck"] as const;
 
-test.describe("Prompt-to-Silicon OS — 5-Sheet E2E Verification", () => {
-  test("all 5 sheets load with zero console errors, zero page errors, and zero horizontal overflow", async ({
+test.describe("Prompt-to-Silicon OS — 6-Sheet E2E Verification", () => {
+  test("all 6 sheets load with zero console errors, zero page errors, and zero horizontal overflow", async ({
     page,
   }) => {
     const consoleErrors: string[] = [];
@@ -86,17 +86,40 @@ test.describe("Prompt-to-Silicon OS — 5-Sheet E2E Verification", () => {
     expect(countText).not.toContain("Showing 0 subtopics");
   });
 
-  test("Sheet 04 Evidence Vault loads 24 labs, verifies intact chain, and detects 1-byte tamper", async ({
+  test("Sheet 04 Evidence Vault loads 24 labs, verifies intact chain, detects 1-byte tamper, and renders review gate", async ({
     page,
   }) => {
     await page.goto("/evidence", { waitUntil: "networkidle" });
 
     await expect(page.getByTestId("lab-card")).toHaveCount(24);
+    await expect(page.getByTestId("download-bundle-btn")).toBeVisible();
+    await expect(page.getByTestId("meaning-review-panel")).toBeVisible();
 
     await page.getByTestId("verify-intact-btn").click();
     await expect(page.getByTestId("audit-verify-result")).toContainText("VALID");
 
     await page.getByTestId("simulate-tamper-btn").click();
     await expect(page.getByTestId("audit-verify-result")).toContainText("TAMPER DETECTED");
+  });
+
+  test("Sheet 06 Unified Pipeline runs coupled 3-plane waterfall, stamps receipt, and executes telemetry calibration", async ({
+    page,
+  }) => {
+    await page.goto("/pipeline", { waitUntil: "networkidle" });
+
+    await expect(page.getByTestId("pipeline-waterfall-svg")).toBeVisible();
+    await expect(page.getByTestId("pipeline-receipt-id")).not.toHaveText("—");
+    await expect(page.getByTestId("pipeline-slo-verdict")).not.toHaveText("PENDING");
+
+    // Re-run coupled simulation explicitly
+    await page.getByTestId("run-pipeline-btn").click();
+    await expect(page.getByTestId("pipeline-receipt-id")).not.toHaveText("—");
+
+    // Load sample trace and run residual calibration
+    await page.getByTestId("load-sample-trace-btn").click();
+    await page.getByTestId("run-calibration-btn").click();
+
+    const calResult = page.getByTestId("calibration-result");
+    await expect(calResult).toContainText(/WITHIN_15PCT_TOLERANCE|MODEL_DRIFT_DETECTED/);
   });
 });

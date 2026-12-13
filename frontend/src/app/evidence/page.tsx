@@ -3,13 +3,18 @@
 import { useEffect, useMemo, useState } from "react";
 import { Accent, TitleBlock } from "@/components/Chrome";
 import {
+  exportAuditBundle,
   getAuditChain,
   getLabs,
+  getReviews,
+  submitReview,
   verifyAuditChain,
   type AuditChainResponse,
   type AuditVerifyResponse,
   type LabItem,
+  type MeaningReviewRecord,
   type PlaneId,
+  type ReviewDecision,
 } from "@/lib/api";
 
 const LAB_PLANES: { id: PlaneId; label: string }[] = [
@@ -61,16 +66,36 @@ export default function Sheet04EvidencePage() {
   const [chain, setChain] = useState<AuditChainResponse | null>(null);
   const [verifyRes, setVerifyRes] = useState<AuditVerifyResponse | null>(null);
   const [verifying, setVerifying] = useState(false);
+  const [exporting, setExporting] = useState(false);
+  const [exportFilename, setExportFilename] = useState<string | null>(null);
+  const [reviews, setReviews] = useState<MeaningReviewRecord[]>([]);
+  const [selectedReceiptId, setSelectedReceiptId] = useState("");
+  const [reviewDecision, setReviewDecision] = useState<ReviewDecision>("accept");
+  const [reviewerRole, setReviewerRole] = useState("Principal Systems Architect");
+  const [reviewNote, setReviewNote] = useState("");
+  const [submittingReview, setSubmittingReview] = useState(false);
+  const [reviewStatusMsg, setReviewStatusMsg] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     setLoading(true);
     setError(null);
-    Promise.all([getLabs("all"), getAuditChain()])
-      .then(([labsData, chainData]) => {
+    Promise.all([
+      getLabs("all"),
+      getAuditChain(),
+      getReviews().catch(() => ({ reviews: [] as MeaningReviewRecord[] })),
+    ])
+      .then(([labsData, chainData, reviewsData]) => {
         setLabs(labsData.labs || []);
         setChain(chainData);
+        setReviews(reviewsData.reviews || []);
+        const entries = chainData.entries || [];
+        if (entries.length > 0) {
+          const latest = entries[entries.length - 1];
+          const latestId = String(latest.receipt?.receipt_id || `entry_${latest.index}`);
+          setSelectedReceiptId(latestId);
+        }
       })
       .catch((err) => {
         setError(err instanceof Error ? err.message : "Failed to load evidence vault.");
@@ -82,6 +107,18 @@ export default function Sheet04EvidencePage() {
     () => (plane === "all" ? labs : labs.filter((l) => l.plane === plane)),
     [labs, plane]
   );
+
+  const receiptOptions = useMemo(() => {
+    const entries = chain?.entries || [];
+    return [...entries]
+      .reverse()
+      .map((entry) => ({
+        id: String(entry.receipt?.receipt_id || `entry_${entry.index}`),
+        label: `#${entry.index} · ${String(entry.receipt?.plane || "ledger")} · ${String(
+          entry.receipt?.receipt_id || `entry_${entry.index}`
+        )}`,
+      }));
+  }, [chain]);
 
   const handleVerifyIntact = async () => {
     setVerifying(true);
@@ -108,6 +145,61 @@ export default function Sheet04EvidencePage() {
     }
   };
 
+  const handleDownloadBundle = async () => {
+    setExporting(true);
+    setError(null);
+    try {
+      const bundle = await exportAuditBundle();
+      const stamp = (bundle.exported_at_utc || new Date().toISOString())
+        .replace(/[:.]/g, "-")
+        .slice(0, 19);
+      const filename = `pts-audit-bundle-${stamp}.json`;
+      const blob = new Blob([JSON.stringify(bundle, null, 2)], {
+        type: "application/json",
+      });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      setExportFilename(filename);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to export signed audit bundle.");
+    } finally {
+      setExporting(false);
+    }
+  };
+
+  const handleSubmitReview = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!selectedReceiptId) return;
+    setSubmittingReview(true);
+    setReviewStatusMsg(null);
+    setError(null);
+    try {
+      const saved = await submitReview({
+        target_receipt_id: selectedReceiptId,
+        decision: reviewDecision,
+        reviewer_role: reviewerRole.trim() || "Systems Reviewer",
+        note: reviewNote.trim() || "Verified deterministic simulation provenance.",
+      });
+      setReviews((prev) => [saved, ...prev]);
+      setReviewNote("");
+      setReviewStatusMsg(
+        `Recorded ${saved.decision.toUpperCase()} for ${saved.target_receipt_id} (claims_allowed: ${String(
+          saved.claims_allowed
+        )}).`
+      );
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to submit meaning review.");
+    } finally {
+      setSubmittingReview(false);
+    }
+  };
+
   return (
     <>
       <section className="dk band band-tight">
@@ -122,20 +214,20 @@ export default function Sheet04EvidencePage() {
             }}
           >
             <div style={{ maxWidth: 720 }}>
-              <p className="eyebrow">Sheet 04 / 05 · Provenance, 24 Labs &amp; Audit Vault</p>
+              <p className="eyebrow">Sheet 04 / 06 · Provenance, 24 Labs &amp; Audit Vault</p>
               <h1 style={{ marginTop: 8 }}>
-                <Accent text="Inspect the *deterministic labs* and test the hash chain." />
+                <Accent text="Inspect the *deterministic labs*, export bundles, and gate claims." />
               </h1>
               <p className="lead">
-                Every Zero-GPU lab reproduces one physical limit without randomness. Below the
-                labs, the SHA-256 append-only ledger lets you prove intact provenance or trigger a
-                1-byte tamper failure live.
+                Every Zero-GPU lab reproduces one physical limit without randomness. Below, you can
+                verify or tamper-test the SHA-256 chain, download a signed audit bundle, and record
+                an explicit Human Meaning Review decision.
               </p>
             </div>
             <TitleBlock
-              sheet="SHEET 04 / 05"
+              sheet="SHEET 04 / 06"
               title="Evidence & Audit Vault"
-              rev="REV 1.0"
+              rev="REV 2.0"
               date="2026-12"
               status="SHA-256 CHAIN"
               dark
@@ -199,7 +291,41 @@ export default function Sheet04EvidencePage() {
                 >
                   Simulate 1-byte tamper
                 </button>
+                <button
+                  type="button"
+                  className="cta ghost"
+                  disabled={exporting}
+                  data-testid="download-bundle-btn"
+                  onClick={() => void handleDownloadBundle()}
+                >
+                  {exporting ? "Exporting Bundle…" : "Download Signed Audit Bundle (.json)"}
+                </button>
               </div>
+            </div>
+
+            <div
+              className="mono"
+              style={{
+                marginTop: 12,
+                padding: "10px 12px",
+                borderRadius: 6,
+                background: "#f4ede1",
+                border: "1px solid #dccfba",
+                fontSize: 12,
+                color: "#5e5045",
+                wordBreak: "break-word",
+              }}
+            >
+              Offline verification:{" "}
+              <code style={{ color: "#211a16" }}>
+                python3 scripts/verify_receipts.py --bundle{" "}
+                {exportFilename || "pts-audit-bundle.json"}
+              </code>
+              {exportFilename && (
+                <span style={{ color: "#266541", marginLeft: 8 }}>
+                  (Downloaded {exportFilename})
+                </span>
+              )}
             </div>
 
             {verifyRes && (
@@ -261,6 +387,194 @@ export default function Sheet04EvidencePage() {
                       </td>
                     </tr>
                   ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          {/* Human Meaning Review Gate */}
+          <div className="sheet" data-testid="meaning-review-panel">
+            <div
+              style={{
+                display: "flex",
+                flexWrap: "wrap",
+                justifyContent: "space-between",
+                alignItems: "flex-start",
+                gap: 12,
+                paddingBottom: 14,
+                borderBottom: "1px solid #dccfba",
+              }}
+            >
+              <div>
+                <p className="eyebrow">Human Meaning Review Gate</p>
+                <h2 style={{ fontSize: 26, marginTop: 4 }}>
+                  Accept / Revise / Reject Audit Sign-Off
+                </h2>
+                <p style={{ margin: "6px 0 0", color: "#5e5045", fontSize: 14 }}>
+                  All drafts hold <code>claims_allowed: false</code> until a human reviewer records
+                  an explicit meaning review decision against a pinned receipt.
+                </p>
+              </div>
+              <span className="badge">
+                Recorded reviews: <strong className="num">{reviews.length}</strong>
+              </span>
+            </div>
+
+            <form
+              onSubmit={(e) => void handleSubmitReview(e)}
+              style={{
+                display: "grid",
+                gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
+                gap: 14,
+                marginTop: 16,
+                alignItems: "end",
+              }}
+            >
+              <div>
+                <label
+                  htmlFor="review-receipt-select"
+                  className="mono"
+                  style={{ fontSize: 12, color: "#5e5045", display: "block", marginBottom: 4 }}
+                >
+                  Target Receipt
+                </label>
+                <select
+                  id="review-receipt-select"
+                  value={selectedReceiptId}
+                  onChange={(e) => setSelectedReceiptId(e.target.value)}
+                >
+                  {receiptOptions.length === 0 ? (
+                    <option value="">No receipts available</option>
+                  ) : (
+                    receiptOptions.map((opt) => (
+                      <option key={opt.id} value={opt.id}>
+                        {opt.label}
+                      </option>
+                    ))
+                  )}
+                </select>
+              </div>
+
+              <div>
+                <label
+                  htmlFor="review-decision-select"
+                  className="mono"
+                  style={{ fontSize: 12, color: "#5e5045", display: "block", marginBottom: 4 }}
+                >
+                  Decision
+                </label>
+                <select
+                  id="review-decision-select"
+                  value={reviewDecision}
+                  onChange={(e) => setReviewDecision(e.target.value as ReviewDecision)}
+                >
+                  <option value="accept">accept (Approve meaning &amp; claims)</option>
+                  <option value="revise">revise (Needs clarification)</option>
+                  <option value="reject">reject (Fails first-principles check)</option>
+                </select>
+              </div>
+
+              <div>
+                <label
+                  htmlFor="review-role-input"
+                  className="mono"
+                  style={{ fontSize: 12, color: "#5e5045", display: "block", marginBottom: 4 }}
+                >
+                  Reviewer Role
+                </label>
+                <input
+                  id="review-role-input"
+                  type="text"
+                  value={reviewerRole}
+                  onChange={(e) => setReviewerRole(e.target.value)}
+                  placeholder="Principal Systems Architect"
+                />
+              </div>
+
+              <div style={{ gridColumn: "1 / -1" }}>
+                <label
+                  htmlFor="review-note-input"
+                  className="mono"
+                  style={{ fontSize: 12, color: "#5e5045", display: "block", marginBottom: 4 }}
+                >
+                  Reviewer Note
+                </label>
+                <input
+                  id="review-note-input"
+                  type="text"
+                  value={reviewNote}
+                  onChange={(e) => setReviewNote(e.target.value)}
+                  placeholder="Short rationale explaining why this receipt is accepted, revised, or rejected..."
+                />
+              </div>
+
+              <div style={{ gridColumn: "1 / -1", display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
+                <button
+                  type="submit"
+                  className="cta"
+                  disabled={submittingReview || !selectedReceiptId}
+                  data-testid="submit-review-btn"
+                >
+                  {submittingReview ? "Recording Decision…" : "Submit Meaning Review"}
+                </button>
+                {reviewStatusMsg && (
+                  <span className="mono" style={{ fontSize: 12, color: "#266541" }}>
+                    {reviewStatusMsg}
+                  </span>
+                )}
+              </div>
+            </form>
+
+            <div className="tbl-wrap" style={{ marginTop: 18 }}>
+              <table>
+                <thead>
+                  <tr>
+                    <th>Receipt</th>
+                    <th>Decision</th>
+                    <th>Claims Allowed</th>
+                    <th>Reviewer Role</th>
+                    <th>Note</th>
+                    <th>Timestamp (UTC)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {reviews.length === 0 ? (
+                    <tr>
+                      <td colSpan={6} style={{ color: "#5e5045", fontSize: 13 }}>
+                        No human meaning reviews recorded yet. Submit a decision above to append to
+                        the review audit trail.
+                      </td>
+                    </tr>
+                  ) : (
+                    reviews.map((rev) => (
+                      <tr key={rev.id}>
+                        <td className="mono" style={{ fontSize: 12 }}>
+                          {rev.target_receipt_id}
+                        </td>
+                        <td>
+                          <span
+                            className={`badge ${
+                              rev.decision === "accept"
+                                ? "ok"
+                                : rev.decision === "revise"
+                                  ? "warn"
+                                  : "err"
+                            }`}
+                          >
+                            {rev.decision.toUpperCase()}
+                          </span>
+                        </td>
+                        <td className="mono" style={{ fontSize: 12 }}>
+                          {String(rev.claims_allowed)}
+                        </td>
+                        <td>{rev.reviewer_role}</td>
+                        <td>{rev.note}</td>
+                        <td className="mono" style={{ fontSize: 12, color: "#5e5045" }}>
+                          {rev.created_at_utc}
+                        </td>
+                      </tr>
+                    ))
+                  )}
                 </tbody>
               </table>
             </div>
