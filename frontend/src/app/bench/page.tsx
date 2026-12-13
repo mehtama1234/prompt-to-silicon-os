@@ -8,14 +8,16 @@ import {
   runLlmBench,
   runSlmBench,
   runStreaming3DBench,
+  runWamMotBench,
   type BenchResponse,
   type FabricBenchRequest,
   type LlmBenchRequest,
   type SlmBenchRequest,
   type Streaming3DBenchRequest,
+  type WamMotBenchRequest,
 } from "@/lib/api";
 
-type BenchTab = "llm" | "slm" | "fabric" | "streaming_3d";
+type BenchTab = "llm" | "slm" | "fabric" | "streaming_3d" | "wam_mot";
 
 function num(obj: Record<string, unknown>, key: string, fallback = 0): number {
   const v = obj[key];
@@ -38,7 +40,8 @@ function BenchContent() {
   const [tab, setTab] = useState<BenchTab>(
     initialPlane === "slm" ||
       initialPlane === "fabric" ||
-      initialPlane === "streaming_3d"
+      initialPlane === "streaming_3d" ||
+      initialPlane === "wam_mot"
       ? initialPlane
       : "llm"
   );
@@ -82,6 +85,16 @@ function BenchContent() {
     gpu_vram_gb: 48,
   });
 
+  // Plane 5: WAM MoT & Expert Pruning (DriveMoT, arXiv:2612.12541)
+  const [wamMot, setWamMot] = useState<WamMotBenchRequest>({
+    expert_mode: "plugin_pruned_at_inference",
+    teacher_type: "dinov3",
+    unlabeled_video_hours: 1000,
+    corruption_severity: 0.0,
+    target_hz: 10,
+    gpu_tier: "orin_agx_64gb",
+  });
+
   const [resp, setResp] = useState<BenchResponse | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -98,8 +111,10 @@ function BenchContent() {
           data = await runSlmBench(slm);
         } else if (activeTab === "fabric") {
           data = await runFabricBench(fabric);
-        } else {
+        } else if (activeTab === "streaming_3d") {
           data = await runStreaming3DBench(streaming3d);
+        } else {
+          data = await runWamMotBench(wamMot);
         }
         setResp(data);
       } catch (err) {
@@ -108,7 +123,7 @@ function BenchContent() {
         setLoading(false);
       }
     },
-    [llm, slm, fabric, streaming3d]
+    [llm, slm, fabric, streaming3d, wamMot]
   );
 
   // Auto-run when switching tabs or on initial mount
@@ -137,7 +152,7 @@ function BenchContent() {
             }}
           >
             <div style={{ maxWidth: 720 }}>
-              <p className="eyebrow">Sheet 02 / 05 · Live 4-Plane Engineering Bench</p>
+              <p className="eyebrow">Sheet 02 / 05 · Live 5-Plane Engineering Bench</p>
               <h1 style={{ marginTop: 8 }}>
                 <Accent text="Move one lever, watch the *physical limit* shift." />
               </h1>
@@ -148,8 +163,8 @@ function BenchContent() {
             </div>
             <TitleBlock
               sheet="SHEET 02 / 05"
-              title="4-Plane Engineering Bench"
-              rev="REV 5.0"
+              title="5-Plane Engineering Bench"
+              rev="REV 6.0"
               date="2026-12"
               status="LIVE API · SIM"
               dark
@@ -202,6 +217,16 @@ function BenchContent() {
             >
               Plane 4 · Streaming 3D &amp; KV Compression (ReCoSplat)
             </button>
+            <button
+              type="button"
+              role="tab"
+              aria-pressed={tab === "wam_mot"}
+              aria-selected={tab === "wam_mot"}
+              data-testid="tab-wammot"
+              onClick={() => setTab("wam_mot")}
+            >
+              Plane 5 · WAM MoT &amp; Expert Pruning (DriveMoT)
+            </button>
           </div>
 
           <div className="split-bench">
@@ -213,6 +238,7 @@ function BenchContent() {
                 {tab === "slm" && "SLM Cascade & Edge Parameters"}
                 {tab === "fabric" && "AI Fabric & Transport Parameters"}
                 {tab === "streaming_3d" && "ReCoSplat Online 3DGS Parameters"}
+                {tab === "wam_mot" && "DriveMoT World Action Parameters"}
               </h2>
 
               {tab === "llm" && (
@@ -637,6 +663,131 @@ function BenchContent() {
                 </div>
               )}
 
+              {tab === "wam_mot" && (
+                <div>
+                  <div className="slider-row">
+                    <div className="slider-head">
+                      <label htmlFor="wam-expert-mode">Expert Mode</label>
+                      <span className="slider-val">{wamMot.expert_mode}</span>
+                    </div>
+                    <select
+                      id="wam-expert-mode"
+                      value={wamMot.expert_mode}
+                      onChange={(e) =>
+                        setWamMot({
+                          ...wamMot,
+                          expert_mode: e.target.value as WamMotBenchRequest["expert_mode"],
+                        })
+                      }
+                    >
+                      <option value="plugin_pruned_at_inference">
+                        plugin_pruned_at_inference (DriveMoT · 0 ms Tax)
+                      </option>
+                      <option value="always_on_visual_expert">
+                        always_on_visual_expert (Coupled at Inference)
+                      </option>
+                      <option value="no_visual_expert">
+                        no_visual_expert (Base MoT WAM Only)
+                      </option>
+                    </select>
+                  </div>
+
+                  <div className="slider-row">
+                    <div className="slider-head">
+                      <label htmlFor="wam-teacher">Frozen Teacher</label>
+                      <span className="slider-val">{wamMot.teacher_type}</span>
+                    </div>
+                    <select
+                      id="wam-teacher"
+                      value={wamMot.teacher_type}
+                      onChange={(e) =>
+                        setWamMot({
+                          ...wamMot,
+                          teacher_type: e.target.value as WamMotBenchRequest["teacher_type"],
+                        })
+                      }
+                    >
+                      <option value="dinov3">dinov3 (DINOv3 Visual Features)</option>
+                      <option value="metric_depth">metric_depth (Metric Depth Teacher)</option>
+                    </select>
+                  </div>
+
+                  <div className="slider-row">
+                    <div className="slider-head">
+                      <label htmlFor="wam-hours">Extra Unlabeled Video Hours</label>
+                      <span className="slider-val num">{wamMot.unlabeled_video_hours} hrs</span>
+                    </div>
+                    <input
+                      id="wam-hours"
+                      type="range"
+                      min={0}
+                      max={2000}
+                      step={100}
+                      value={wamMot.unlabeled_video_hours}
+                      onChange={(e) =>
+                        setWamMot({ ...wamMot, unlabeled_video_hours: Number(e.target.value) })
+                      }
+                    />
+                  </div>
+
+                  <div className="slider-row">
+                    <div className="slider-head">
+                      <label htmlFor="wam-corrupt">Visual Corruption Severity</label>
+                      <span className="slider-val num">{wamMot.corruption_severity.toFixed(2)}</span>
+                    </div>
+                    <input
+                      id="wam-corrupt"
+                      type="range"
+                      min={0}
+                      max={1}
+                      step={0.05}
+                      value={wamMot.corruption_severity}
+                      onChange={(e) =>
+                        setWamMot({ ...wamMot, corruption_severity: Number(e.target.value) })
+                      }
+                    />
+                  </div>
+
+                  <div className="slider-row">
+                    <div className="slider-head">
+                      <label htmlFor="wam-hz">Target Control Hz</label>
+                      <span className="slider-val num">{wamMot.target_hz} Hz</span>
+                    </div>
+                    <input
+                      id="wam-hz"
+                      type="range"
+                      min={5}
+                      max={30}
+                      step={1}
+                      value={wamMot.target_hz}
+                      onChange={(e) => setWamMot({ ...wamMot, target_hz: Number(e.target.value) })}
+                    />
+                  </div>
+
+                  <div className="slider-row">
+                    <div className="slider-head">
+                      <label htmlFor="wam-gpu">Edge/Vehicle GPU Tier</label>
+                      <span className="slider-val">{wamMot.gpu_tier}</span>
+                    </div>
+                    <select
+                      id="wam-gpu"
+                      value={wamMot.gpu_tier}
+                      onChange={(e) =>
+                        setWamMot({
+                          ...wamMot,
+                          gpu_tier: e.target.value as WamMotBenchRequest["gpu_tier"],
+                        })
+                      }
+                    >
+                      <option value="orin_agx_64gb">orin_agx_64gb (NVIDIA Drive Orin AGX 64 GB)</option>
+                      <option value="thor_128gb">thor_128gb (NVIDIA Drive Thor 128 GB)</option>
+                      <option value="rtx_6000_ada">rtx_6000_ada (RTX 6000 Ada 48 GB)</option>
+                      <option value="h100_80gb">h100_80gb (H100 SXM 80 GB)</option>
+                    </select>
+                  </div>
+                </div>
+              )}
+
               <div style={{ marginTop: 18 }}>
                 <button
                   type="button"
@@ -677,6 +828,7 @@ function BenchContent() {
                       {tab === "slm" && "Cascade Economics & Device VRAM Fit"}
                       {tab === "fabric" && "RDMA vs Recompute & Queue Stability"}
                       {tab === "streaming_3d" && "ReCoSplat KV Compression & Render-and-Compare"}
+                      {tab === "wam_mot" && "DriveMoT Zero-Tax Expert Pruning & NAVSIM Scaling"}
                     </h2>
                   </div>
                   <span className="badge warn">hardware_validated: false</span>
@@ -1055,6 +1207,129 @@ function BenchContent() {
                   </>
                 )}
 
+                {/* Plane 5 Visualization: WAM MoT & Expert Pruning (DriveMoT) */}
+                {tab === "wam_mot" && resp && (
+                  <>
+                    <div className="grid g3" style={{ marginBottom: 18 }}>
+                      <div className="card" style={{ padding: 14 }}>
+                        <span className="eyebrow">Total Planning Latency</span>
+                        <strong
+                          className="num"
+                          style={{
+                            fontSize: 26,
+                            fontFamily: "Fraunces, serif",
+                            color: bool(res, "meets_control_hz", true) ? "#266541" : "#a23026",
+                          }}
+                        >
+                          {num(res, "total_planning_latency_ms").toFixed(1)} ms
+                        </strong>
+                        <span className="mono" style={{ fontSize: 12, color: "#5e5045" }}>
+                          Expert tax: +{num(res, "expert_inference_tax_ms").toFixed(1)} ms ·{" "}
+                          {bool(res, "meets_control_hz", true) ? "MEETS HZ" : "MISSES HZ"}
+                        </span>
+                      </div>
+                      <div className="card" style={{ padding: 14 }}>
+                        <span className="eyebrow">Closed-Loop Rate &amp; VRAM</span>
+                        <strong className="num" style={{ fontSize: 26, fontFamily: "Fraunces, serif" }}>
+                          {num(res, "achieved_hz").toFixed(1)} Hz
+                        </strong>
+                        <span className="mono" style={{ fontSize: 12, color: "#5e5045" }}>
+                          VRAM: {num(res, "inference_vram_gb").toFixed(1)} GB · Train +
+                          {num(res, "training_compute_overhead_pct").toFixed(1)}%
+                        </span>
+                      </div>
+                      <div className="card" style={{ padding: 14 }}>
+                        <span className="eyebrow">NAVSIM navhard EPDMS</span>
+                        <strong className="num" style={{ fontSize: 26, fontFamily: "Fraunces, serif" }}>
+                          {num(res, "estimated_navhard_epdms").toFixed(2)}
+                        </strong>
+                        <span className="mono" style={{ fontSize: 12, color: "#5e5045" }}>
+                          Anchors: 38.1 → 41.0 (0h) → 43.9 (1000h)
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* Inline SVG Planning Latency vs Control Period Bar */}
+                    <svg
+                      viewBox="0 0 560 124"
+                      width="560"
+                      height="124"
+                      role="img"
+                      aria-label="DriveMoT Backbone Latency plus Visual Expert Inference Tax versus Control Period Budget"
+                      data-testid="wammot-latency-svg"
+                      style={{
+                        width: "100%",
+                        height: "auto",
+                        background: "#f4ede1",
+                        borderRadius: 6,
+                        border: "1px solid #dccfba",
+                      }}
+                    >
+                      {(() => {
+                        const backboneMs = num(res, "backbone_latency_ms");
+                        const taxMs = num(res, "expert_inference_tax_ms");
+                        const totalMs = num(res, "total_planning_latency_ms");
+                        const budgetMs = Math.max(1, num(res, "control_budget_ms", 100));
+                        const meets = bool(res, "meets_control_hz", true);
+                        const scaleMax = Math.max(budgetMs * 1.2, totalMs * 1.15, 100);
+                        const backboneW = (backboneMs / scaleMax) * 528;
+                        const taxW = (taxMs / scaleMax) * 528;
+                        const budgetX = 16 + (budgetMs / scaleMax) * 528;
+                        return (
+                          <>
+                            <text x="16" y="24" fontFamily="JetBrains Mono, monospace" fontSize="11" fill="#211a16">
+                              Planning Step: {backboneMs.toFixed(1)} ms Backbone + {taxMs.toFixed(1)} ms Expert Tax = {totalMs.toFixed(1)} ms ({meets ? "MEETS" : "EXCEEDS"} {budgetMs.toFixed(1)} ms budget)
+                            </text>
+                            <rect x="16" y="34" width="528" height="24" rx="3" fill="#ece4d5" stroke="#dccfba" />
+                            <rect
+                              x="16"
+                              y="34"
+                              width={Math.max(4, backboneW)}
+                              height="24"
+                              rx="3"
+                              fill={meets ? "#266541" : "#3a2e26"}
+                            />
+                            {taxMs > 0 && (
+                              <rect
+                                x={16 + backboneW}
+                                y="34"
+                                width={Math.max(4, taxW)}
+                                height="24"
+                                rx="2"
+                                fill="#a23026"
+                              />
+                            )}
+                            <line
+                              x1={budgetX}
+                              y1="28"
+                              x2={budgetX}
+                              y2="66"
+                              stroke="#211a16"
+                              strokeWidth="2"
+                              strokeDasharray="3 2"
+                            />
+                            <text x="16" y="84" fontFamily="JetBrains Mono, monospace" fontSize="10.5" fill="#5e5045">
+                              Dashed line = {budgetMs.toFixed(1)} ms Control Period ({num(res, "target_hz").toFixed(0)} Hz) · Mode: {str(res, "expert_mode")}
+                            </text>
+                            <text x="16" y="104" fontFamily="JetBrains Mono, monospace" fontSize="10.5" fill="#211a16">
+                              Teacher: {str(res, "teacher_type")} · GPU: {str(res, "gpu_tier")} · Unlabeled Video: {num(res, "unlabeled_video_hours")} hrs · Corruption: {num(res, "corruption_severity").toFixed(2)}
+                            </text>
+                          </>
+                        );
+                      })()}
+                    </svg>
+
+                    <div className="notice" style={{ marginTop: 14 }}>
+                      <p className="eyebrow" style={{ color: "#211a16" }}>
+                        Published Reference Anchors · {str(res, "source_citation", "DriveMoT (arXiv:2612.12541, 2026)")}
+                      </p>
+                      <p className="mono" style={{ margin: "6px 0 0", fontSize: 12, color: "#5e5045" }}>
+                        NAVSIM navhard EPDMS: DriveMoT-DINO reaches 41.0 (+7.6% over strongest compared WAM) under NAVSIM-only training and scales +7.1% to 43.9 with 1,000 extra hours of unlabeled driving video — with strictly 0 ms inference latency tax because the frozen-teacher plug-in visual expert is omitted at deployment. Also validated on zero-shot nuScenes, closed-loop HUGSIM, and visual corruptions.
+                      </p>
+                    </div>
+                  </>
+                )}
+
                 {disproof && (
                   <div className="notice falsifier" style={{ marginTop: 18 }}>
                     <p className="eyebrow" style={{ color: "#9b4019" }}>
@@ -1099,7 +1374,7 @@ function BenchContent() {
 
 export default function Sheet02BenchPage() {
   return (
-    <Suspense fallback={<div className="wrap band">Loading 3-Plane Engineering Bench…</div>}>
+    <Suspense fallback={<div className="wrap band">Loading 5-Plane Engineering Bench…</div>}>
       <BenchContent />
     </Suspense>
   );

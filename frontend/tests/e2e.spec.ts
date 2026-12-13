@@ -56,7 +56,7 @@ test.describe("Prompt-to-Silicon OS — 8-Sheet E2E Verification", () => {
     await expect(page.getByTestId("diagram-callout")).toContainText("Silicon Roofline");
   });
 
-  test("Sheet 02 4-Plane Bench runs live backend calls across all 4 tabs and renders SHA-256 receipts", async ({
+  test("Sheet 02 5-Plane Bench runs live backend calls across all 5 tabs and renders SHA-256 receipts", async ({
     page,
   }) => {
     await page.goto("/bench", { waitUntil: "networkidle" });
@@ -78,9 +78,15 @@ test.describe("Prompt-to-Silicon OS — 8-Sheet E2E Verification", () => {
     await expect(page.getByTestId("receipt-id")).toContainText("rcpt_streaming_3d_");
     await expect(page.getByTestId("receipt-sha256")).toContainText("sha256:");
 
+    // Plane 5: WAM MoT & Expert Pruning (DriveMoT)
+    await page.getByTestId("tab-wammot").click();
+    await expect(page.getByTestId("wammot-latency-svg")).toBeVisible();
+    await expect(page.getByTestId("receipt-id")).toContainText("rcpt_wam_mot_");
+    await expect(page.getByTestId("receipt-sha256")).toContainText("sha256:");
+
     // Explicit button click stamps a fresh receipt
     await page.getByTestId("run-bench-btn").click();
-    await expect(page.getByTestId("receipt-id")).toContainText("rcpt_streaming_3d_");
+    await expect(page.getByTestId("receipt-id")).toContainText("rcpt_wam_mot_");
   });
 
   test("Sheet 03 SOTA Atlas loads all 96 subtopics and filters by plane and search query", async ({

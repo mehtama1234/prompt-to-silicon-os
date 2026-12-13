@@ -54,6 +54,21 @@ class Streaming3DBenchRequest(BaseModel):
     gpu_vram_gb: float = Field(48.0, gt=0.0, le=512.0)
 
 
+class WamMotBenchRequest(BaseModel):
+    expert_mode: Literal[
+        "no_visual_expert",
+        "always_on_visual_expert",
+        "plugin_pruned_at_inference",
+    ] = "plugin_pruned_at_inference"
+    teacher_type: Literal["dinov3", "metric_depth"] = "dinov3"
+    unlabeled_video_hours: int = Field(1000, ge=0, le=10000)
+    corruption_severity: float = Field(0.0, ge=0.0, le=1.0)
+    target_hz: float = Field(10.0, gt=0.0, le=120.0)
+    gpu_tier: Literal[
+        "orin_agx_64gb", "thor_128gb", "rtx_6000_ada", "h100_80gb"
+    ] = "orin_agx_64gb"
+
+
 class PipelineSimulateRequest(BaseModel):
     qps: float = Field(20.0, gt=0.0, le=100000.0)
     prompt_tokens: int = Field(2048, ge=16, le=262144)
@@ -121,6 +136,14 @@ def bench_streaming_3d(
     state: AppState = Depends(get_app_state),
 ) -> dict[str, Any]:
     return _run_plane_bench("streaming_3d", payload.model_dump(), state)
+
+
+@router.post("/bench/wam-mot", dependencies=[Depends(require_write_auth)])
+def bench_wam_mot(
+    payload: WamMotBenchRequest,
+    state: AppState = Depends(get_app_state),
+) -> dict[str, Any]:
+    return _run_plane_bench("wam_mot", payload.model_dump(), state)
 
 
 @router.post("/pipeline/simulate", dependencies=[Depends(require_write_auth)])

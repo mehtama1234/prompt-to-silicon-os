@@ -36,11 +36,11 @@ def test_health_endpoint() -> None:
     assert body["hardware_validated"] is False
     assert body["claims_allowed"] is False
     assert body["review_status"] == "draft_awaiting_meaning_review"
-    # v5.0 metadata fields
-    assert body["version"] == "5.0.0"
+    # v6.0 metadata fields
+    assert body["version"] == "6.0.0"
     assert body["storage_mode"] in {"sqlite_memory", "sqlite_wal"}
     assert body["auth_mode"] in {"open", "token"}
-    assert set(body["registered_planes"]) >= {"llm", "slm", "fabric", "streaming_3d"}
+    assert set(body["registered_planes"]) >= {"llm", "slm", "fabric", "streaming_3d", "wam_mot"}
     # Security and observability headers
     assert resp.headers.get("X-Request-ID")
     assert resp.headers.get("X-Content-Type-Options") == "nosniff"
@@ -951,6 +951,90 @@ def test_bench_streaming_3d_recosplat_kv_compression_and_render_compare() -> Non
 
     # 6. Audit chain remains valid after all streaming_3d receipts
     assert client.get("/api/v1/audit/chain").json()["valid"] is True
+
+
+def test_bench_wam_mot_zero_inference_tax_and_unlabeled_scaling() -> None:
+    # 1. Verify /api/v1/planes exposes wam_mot as 5th pluggable plane
+    planes_resp = client.get("/api/v1/planes")
+    assert planes_resp.status_code == 200
+    plane_ids = {p["id"] for p in planes_resp.json()["planes"]}
+    assert {"llm", "slm", "fabric", "streaming_3d", "wam_mot"}.issubset(plane_ids)
+
+    # 2. DriveMoT-DINO NAVSIM-only (0 extra unlabeled hrs, plugin_pruned_at_inference)
+    payload_0h = {
+        "expert_mode": "plugin_pruned_at_inference",
+        "teacher_type": "dinov3",
+        "unlabeled_video_hours": 0,
+        "corruption_severity": 0.0,
+        "target_hz": 10.0,
+        "gpu_tier": "orin_agx_64gb",
+    }
+    r1 = client.post("/api/v1/bench/wam-mot", json=payload_0h)
+    r2 = client.post("/api/v1/bench/wam-mot", json=payload_0h)
+    assert r1.status_code == 200
+    assert r2.status_code == 200
+    b1, b2 = r1.json(), r2.json()
+
+    # Deterministic result + SHA-256 receipt with plane="wam_mot"
+    assert b1["result"] == b2["result"]
+    assert b1["receipt"]["plane"] == "wam_mot"
+    assert b1["receipt"]["receipt_id"].startswith("rcpt_wam_mot_")
+    assert b1["receipt"]["sha256"] == b2["receipt"]["sha256"]
+
+    res_0h = b1["result"]
+    assert res_0h["expert_inference_tax_ms"] == 0.0
+    assert res_0h["total_planning_latency_ms"] == res_0h["backbone_latency_ms"]
+    assert res_0h["control_budget_ms"] == 100.0
+    assert res_0h["meets_control_hz"] is True
+    assert abs(res_0h["estimated_navhard_epdms"] - 41.0) < 1e-6
+    assert res_0h["source_citation"] == "DriveMoT (arXiv:2612.12541, 2026)"
+    assert res_0h["simulation_mode"] == "deterministic_zero_gpu_drivemot_model"
+    assert res_0h["hardware_validated"] is False
+    assert res_0h["review_status"] == "draft_awaiting_meaning_review"
+    assert res_0h["claims_allowed"] is False
+    assert res_0h["disproof_condition"]
+
+    # 3. Scaling to 1,000 unlabeled driving video hours lifts navhard EPDMS 41.0 -> 43.9
+    r_1000h = client.post(
+        "/api/v1/bench/wam-mot",
+        json={**payload_0h, "unlabeled_video_hours": 1000},
+    )
+    assert r_1000h.status_code == 200
+    res_1000h = r_1000h.json()["result"]
+    assert res_1000h["expert_inference_tax_ms"] == 0.0
+    assert abs(res_1000h["estimated_navhard_epdms"] - 43.9) < 1e-6
+
+    # 4. Always-on visual expert incurs positive inference tax (> 0 ms) and misses 10 Hz on Orin AGX
+    r_always_on = client.post(
+        "/api/v1/bench/wam-mot",
+        json={**payload_0h, "expert_mode": "always_on_visual_expert"},
+    )
+    assert r_always_on.status_code == 200
+    res_always_on = r_always_on.json()["result"]
+    assert res_always_on["expert_inference_tax_ms"] > 0.0
+    assert res_always_on["total_planning_latency_ms"] > res_0h["total_planning_latency_ms"]
+    assert res_always_on["meets_control_hz"] is False
+
+    # 5. No visual expert has 0 ms tax but lower baseline EPDMS and steeper corruption drop
+    r_no_expert = client.post(
+        "/api/v1/bench/wam-mot",
+        json={**payload_0h, "expert_mode": "no_visual_expert", "corruption_severity": 0.5},
+    )
+    r_pruned_corrupt = client.post(
+        "/api/v1/bench/wam-mot",
+        json={**payload_0h, "corruption_severity": 0.5},
+    )
+    assert r_no_expert.status_code == 200
+    assert r_pruned_corrupt.status_code == 200
+    assert r_no_expert.json()["result"]["expert_inference_tax_ms"] == 0.0
+    assert (
+        r_pruned_corrupt.json()["result"]["estimated_navhard_epdms"]
+        > r_no_expert.json()["result"]["estimated_navhard_epdms"]
+    )
+
+    # 6. Audit chain remains valid after all wam_mot receipts
+    assert client.get("/api/v1/audit/chain").json()["valid"] is True
+
 
 
 

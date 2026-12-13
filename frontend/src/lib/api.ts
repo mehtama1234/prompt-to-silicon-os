@@ -117,6 +117,18 @@ export interface Streaming3DBenchRequest {
   gpu_vram_gb: number;
 }
 
+export interface WamMotBenchRequest {
+  expert_mode:
+    | "no_visual_expert"
+    | "always_on_visual_expert"
+    | "plugin_pruned_at_inference";
+  teacher_type: "dinov3" | "metric_depth";
+  unlabeled_video_hours: number;
+  corruption_severity: number;
+  target_hz: number;
+  gpu_tier: "orin_agx_64gb" | "thor_128gb" | "rtx_6000_ada" | "h100_80gb";
+}
+
 export interface AuditChainEntry {
   index: number;
   prev_hash: string;
@@ -203,6 +215,15 @@ export function runStreaming3DBench(
   body: Streaming3DBenchRequest
 ): Promise<BenchResponse> {
   return fetchJson<BenchResponse>("/api/v1/bench/streaming-3d", {
+    method: "POST",
+    body: JSON.stringify(body),
+  });
+}
+
+export function runWamMotBench(
+  body: WamMotBenchRequest
+): Promise<BenchResponse> {
+  return fetchJson<BenchResponse>("/api/v1/bench/wam-mot", {
     method: "POST",
     body: JSON.stringify(body),
   });

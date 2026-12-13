@@ -11,6 +11,7 @@ from app.engines.serving import (
     simulate_slm_serving,
 )
 from app.engines.streaming_3d import simulate_streaming_3d
+from app.engines.wam_mot import simulate_wam_mot
 
 
 @dataclass(frozen=True)
@@ -123,5 +124,22 @@ register_plane(
         sota_file=None,
         labs_file=None,
         description="Causal anytime online 3D Gaussian Splatting with Render-and-Compare conditioning and Hybrid KV-Cache Compression (>90% KV reduction on 100+ views, <12 GiB at 600 views).",
+    )
+)
+
+register_plane(
+    PlaneSpec(
+        id="wam_mot",
+        name="WAM MoT & Expert Pruning (DriveMoT)",
+        course="Driving World Action Modeling with Plug-in Visual Experts (arXiv:2612.12541)",
+        simulator_fn=simulate_wam_mot,
+        fundamental_limits=(
+            "waiting_or_movement",
+            "information",
+            "sample_support",
+        ),
+        sota_file=None,
+        labs_file=None,
+        description="Mixture-of-Transformers (MoT) driving world action model with training-only plug-in visual experts (DINOv3 / metric depth) pruned at inference for 0 ms planning latency tax and 41.0 -> 43.9 NAVSIM navhard EPDMS scaling.",
     )
 )
