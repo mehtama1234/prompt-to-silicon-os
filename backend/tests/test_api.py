@@ -36,11 +36,11 @@ def test_health_endpoint() -> None:
     assert body["hardware_validated"] is False
     assert body["claims_allowed"] is False
     assert body["review_status"] == "draft_awaiting_meaning_review"
-    # v4.0 metadata fields
-    assert body["version"] == "4.0.0"
+    # v5.0 metadata fields
+    assert body["version"] == "5.0.0"
     assert body["storage_mode"] in {"sqlite_memory", "sqlite_wal"}
     assert body["auth_mode"] in {"open", "token"}
-    assert set(body["registered_planes"]) >= {"llm", "slm", "fabric"}
+    assert set(body["registered_planes"]) >= {"llm", "slm", "fabric", "streaming_3d"}
     # Security and observability headers
     assert resp.headers.get("X-Request-ID")
     assert resp.headers.get("X-Content-Type-Options") == "nosniff"
@@ -874,5 +874,83 @@ def test_rollout_manual_rollback_and_evidence_passport() -> None:
 
     assert client.get("/api/v1/rollouts/rlt_missing/passport").status_code == 404
     assert client.get("/api/v1/audit/chain").json()["valid"] is True
+
+
+def test_bench_streaming_3d_recosplat_kv_compression_and_render_compare() -> None:
+    # 1. Verify /api/v1/planes exposes streaming_3d as 4th pluggable plane
+    planes_resp = client.get("/api/v1/planes")
+    assert planes_resp.status_code == 200
+    plane_ids = {p["id"] for p in planes_resp.json()["planes"]}
+    assert {"llm", "slm", "fabric", "streaming_3d"}.issubset(plane_ids)
+
+    # 2. ReCoSplat 256-view hybrid_selective with Render-and-Compare (RTX 6000 Ada 48 GB profile)
+    payload_256 = {
+        "num_views": 256,
+        "chunk_size": 8,
+        "kv_compression_mode": "hybrid_selective",
+        "render_compare_enabled": True,
+        "pose_mode": "unposed_uncalibrated",
+        "gpu_vram_gb": 48.0,
+    }
+    r1 = client.post("/api/v1/bench/streaming-3d", json=payload_256)
+    r2 = client.post("/api/v1/bench/streaming-3d", json=payload_256)
+    assert r1.status_code == 200
+    assert r2.status_code == 200
+    b1, b2 = r1.json(), r2.json()
+
+    # Deterministic result + SHA-256 receipt with plane="streaming_3d"
+    assert b1["result"] == b2["result"]
+    assert b1["receipt"]["plane"] == "streaming_3d"
+    assert b1["receipt"]["receipt_id"].startswith("rcpt_streaming_3d_")
+    assert b1["receipt"]["sha256"] == b2["receipt"]["sha256"]
+
+    res_256 = b1["result"]
+    assert res_256["kv_reduction_pct"] > 90.0
+    assert res_256["fits_gpu_vram"] is True
+    assert 43.0 <= res_256["avg_fps"] <= 47.0
+    assert 39.0 <= res_256["tail_fps"] <= 43.0
+    assert abs(res_256["estimated_psnr_db"] - 20.220) < 1e-3
+    assert res_256["anytime_renderable"] is True
+    assert res_256["source_citation"] == "Cheng et al., ReCoSplat (arXiv:2603.09968, 2026)"
+    assert res_256["simulation_mode"] == "deterministic_zero_gpu_recosplat_model"
+    assert res_256["hardware_validated"] is False
+    assert res_256["review_status"] == "draft_awaiting_meaning_review"
+    assert res_256["claims_allowed"] is False
+    assert res_256["disproof_condition"]
+
+    # 3. 600-view hybrid_selective stays < 12 GiB peak VRAM with > 90% KV reduction
+    r_600_hybrid = client.post(
+        "/api/v1/bench/streaming-3d",
+        json={**payload_256, "num_views": 600, "kv_compression_mode": "hybrid_selective"},
+    )
+    assert r_600_hybrid.status_code == 200
+    res_600_hybrid = r_600_hybrid.json()["result"]
+    assert res_600_hybrid["kv_reduction_pct"] > 90.0
+    assert res_600_hybrid["peak_vram_gb"] < 12.0
+    assert res_600_hybrid["fits_gpu_vram"] is True
+
+    # 4. 600-view full_kv exceeds 48 GB VRAM (OOM)
+    r_600_full = client.post(
+        "/api/v1/bench/streaming-3d",
+        json={**payload_256, "num_views": 600, "kv_compression_mode": "full_kv"},
+    )
+    assert r_600_full.status_code == 200
+    res_600_full = r_600_full.json()["result"]
+    assert res_600_full["peak_vram_gb"] > 48.0
+    assert res_600_full["fits_gpu_vram"] is False
+
+    # 5. Disabling Render-and-Compare degrades PSNR and increases pose drift residual
+    r_no_rc = client.post(
+        "/api/v1/bench/streaming-3d",
+        json={**payload_256, "render_compare_enabled": False},
+    )
+    assert r_no_rc.status_code == 200
+    res_no_rc = r_no_rc.json()["result"]
+    assert res_256["estimated_psnr_db"] > res_no_rc["estimated_psnr_db"]
+    assert res_256["pose_drift_residual_index"] < res_no_rc["pose_drift_residual_index"]
+
+    # 6. Audit chain remains valid after all streaming_3d receipts
+    assert client.get("/api/v1/audit/chain").json()["valid"] is True
+
 
 

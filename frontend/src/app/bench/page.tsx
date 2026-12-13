@@ -7,13 +7,15 @@ import {
   runFabricBench,
   runLlmBench,
   runSlmBench,
+  runStreaming3DBench,
   type BenchResponse,
   type FabricBenchRequest,
   type LlmBenchRequest,
   type SlmBenchRequest,
+  type Streaming3DBenchRequest,
 } from "@/lib/api";
 
-type BenchTab = "llm" | "slm" | "fabric";
+type BenchTab = "llm" | "slm" | "fabric" | "streaming_3d";
 
 function num(obj: Record<string, unknown>, key: string, fallback = 0): number {
   const v = obj[key];
@@ -34,7 +36,11 @@ function BenchContent() {
   const searchParams = useSearchParams();
   const initialPlane = searchParams.get("plane");
   const [tab, setTab] = useState<BenchTab>(
-    initialPlane === "slm" || initialPlane === "fabric" ? initialPlane : "llm"
+    initialPlane === "slm" ||
+      initialPlane === "fabric" ||
+      initialPlane === "streaming_3d"
+      ? initialPlane
+      : "llm"
   );
 
   // Plane 1: LLM Inference inputs
@@ -66,6 +72,16 @@ function BenchContent() {
     rpki_enabled: true,
   });
 
+  // Plane 4: Streaming 3D & KV Compression (ReCoSplat, arXiv:2603.09968)
+  const [streaming3d, setStreaming3d] = useState<Streaming3DBenchRequest>({
+    num_views: 256,
+    chunk_size: 8,
+    kv_compression_mode: "hybrid_selective",
+    render_compare_enabled: true,
+    pose_mode: "unposed_uncalibrated",
+    gpu_vram_gb: 48,
+  });
+
   const [resp, setResp] = useState<BenchResponse | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -80,8 +96,10 @@ function BenchContent() {
           data = await runLlmBench(llm);
         } else if (activeTab === "slm") {
           data = await runSlmBench(slm);
-        } else {
+        } else if (activeTab === "fabric") {
           data = await runFabricBench(fabric);
+        } else {
+          data = await runStreaming3DBench(streaming3d);
         }
         setResp(data);
       } catch (err) {
@@ -90,7 +108,7 @@ function BenchContent() {
         setLoading(false);
       }
     },
-    [llm, slm, fabric]
+    [llm, slm, fabric, streaming3d]
   );
 
   // Auto-run when switching tabs or on initial mount
@@ -119,7 +137,7 @@ function BenchContent() {
             }}
           >
             <div style={{ maxWidth: 720 }}>
-              <p className="eyebrow">Sheet 02 / 05 · Live 3-Plane Engineering Bench</p>
+              <p className="eyebrow">Sheet 02 / 05 · Live 4-Plane Engineering Bench</p>
               <h1 style={{ marginTop: 8 }}>
                 <Accent text="Move one lever, watch the *physical limit* shift." />
               </h1>
@@ -130,8 +148,8 @@ function BenchContent() {
             </div>
             <TitleBlock
               sheet="SHEET 02 / 05"
-              title="3-Plane Engineering Bench"
-              rev="REV 1.0"
+              title="4-Plane Engineering Bench"
+              rev="REV 5.0"
               date="2026-12"
               status="LIVE API · SIM"
               dark
@@ -174,6 +192,16 @@ function BenchContent() {
             >
               Plane 3 · AI Fabric &amp; Networking (CS144)
             </button>
+            <button
+              type="button"
+              role="tab"
+              aria-pressed={tab === "streaming_3d"}
+              aria-selected={tab === "streaming_3d"}
+              data-testid="tab-streaming3d"
+              onClick={() => setTab("streaming_3d")}
+            >
+              Plane 4 · Streaming 3D &amp; KV Compression (ReCoSplat)
+            </button>
           </div>
 
           <div className="split-bench">
@@ -184,6 +212,7 @@ function BenchContent() {
                 {tab === "llm" && "LLM Serving Parameters"}
                 {tab === "slm" && "SLM Cascade & Edge Parameters"}
                 {tab === "fabric" && "AI Fabric & Transport Parameters"}
+                {tab === "streaming_3d" && "ReCoSplat Online 3DGS Parameters"}
               </h2>
 
               {tab === "llm" && (
@@ -489,6 +518,125 @@ function BenchContent() {
                 </div>
               )}
 
+              {tab === "streaming_3d" && (
+                <div>
+                  <div className="slider-row">
+                    <div className="slider-head">
+                      <label htmlFor="s3d-views">Stream Length (Views)</label>
+                      <span className="slider-val num">{streaming3d.num_views} views</span>
+                    </div>
+                    <input
+                      id="s3d-views"
+                      type="range"
+                      min={32}
+                      max={600}
+                      step={8}
+                      value={streaming3d.num_views}
+                      onChange={(e) =>
+                        setStreaming3d({ ...streaming3d, num_views: Number(e.target.value) })
+                      }
+                    />
+                  </div>
+
+                  <div className="slider-row">
+                    <div className="slider-head">
+                      <label htmlFor="s3d-kv-mode">KV Compression Mode</label>
+                      <span className="slider-val">{streaming3d.kv_compression_mode}</span>
+                    </div>
+                    <select
+                      id="s3d-kv-mode"
+                      value={streaming3d.kv_compression_mode}
+                      onChange={(e) =>
+                        setStreaming3d({
+                          ...streaming3d,
+                          kv_compression_mode:
+                            e.target.value as Streaming3DBenchRequest["kv_compression_mode"],
+                        })
+                      }
+                    >
+                      <option value="hybrid_selective">
+                        hybrid_selective (Early Truncation + Chunk Selective)
+                      </option>
+                      <option value="early_truncation">
+                        early_truncation (Early Layers Pruned Only)
+                      </option>
+                      <option value="full_kv">full_kv (Uncompressed Baseline / AnySplat)</option>
+                    </select>
+                  </div>
+
+                  <div className="slider-row">
+                    <div className="slider-head">
+                      <label htmlFor="s3d-rc">Render-and-Compare Conditioning</label>
+                      <span className="slider-val">
+                        {streaming3d.render_compare_enabled ? "Enabled" : "Disabled"}
+                      </span>
+                    </div>
+                    <label style={{ display: "flex", alignItems: "center", gap: 8, cursor: "pointer" }}>
+                      <input
+                        id="s3d-rc"
+                        type="checkbox"
+                        checked={streaming3d.render_compare_enabled}
+                        onChange={(e) =>
+                          setStreaming3d({
+                            ...streaming3d,
+                            render_compare_enabled: e.target.checked,
+                          })
+                        }
+                      />
+                      <span style={{ fontSize: 14 }}>
+                        Render accumulated Gaussians at estimated pose to close train/inference gap
+                      </span>
+                    </label>
+                  </div>
+
+                  <div className="slider-row">
+                    <div className="slider-head">
+                      <label htmlFor="s3d-pose">Pose Mode</label>
+                      <span className="slider-val">{streaming3d.pose_mode}</span>
+                    </div>
+                    <select
+                      id="s3d-pose"
+                      value={streaming3d.pose_mode}
+                      onChange={(e) =>
+                        setStreaming3d({
+                          ...streaming3d,
+                          pose_mode: e.target.value as Streaming3DBenchRequest["pose_mode"],
+                        })
+                      }
+                    >
+                      <option value="unposed_uncalibrated">
+                        unposed_uncalibrated (No Pose / No Intrinsics)
+                      </option>
+                      <option value="unposed_calibrated">
+                        unposed_calibrated (Known Intrinsics Only)
+                      </option>
+                      <option value="posed_calibrated">
+                        posed_calibrated (Known Poses &amp; Intrinsics)
+                      </option>
+                    </select>
+                  </div>
+
+                  <div className="slider-row">
+                    <div className="slider-head">
+                      <label htmlFor="s3d-vram">GPU VRAM Cap (GiB)</label>
+                      <span className="slider-val num">{streaming3d.gpu_vram_gb} GiB</span>
+                    </div>
+                    <select
+                      id="s3d-vram"
+                      value={streaming3d.gpu_vram_gb}
+                      onChange={(e) =>
+                        setStreaming3d({ ...streaming3d, gpu_vram_gb: Number(e.target.value) })
+                      }
+                    >
+                      <option value={12}>12 GiB (Edge / Consumer GPU)</option>
+                      <option value={24}>24 GiB (RTX 4090 / L4)</option>
+                      <option value={48}>48 GiB (RTX 6000 Ada Reference)</option>
+                      <option value={80}>80 GiB (H100 SXM)</option>
+                    </select>
+                  </div>
+                </div>
+              )}
+
               <div style={{ marginTop: 18 }}>
                 <button
                   type="button"
@@ -528,6 +676,7 @@ function BenchContent() {
                       {tab === "llm" && "TTFT / TPOT SLO & Roofline"}
                       {tab === "slm" && "Cascade Economics & Device VRAM Fit"}
                       {tab === "fabric" && "RDMA vs Recompute & Queue Stability"}
+                      {tab === "streaming_3d" && "ReCoSplat KV Compression & Render-and-Compare"}
                     </h2>
                   </div>
                   <span className="badge warn">hardware_validated: false</span>
@@ -778,6 +927,131 @@ function BenchContent() {
                         );
                       })()}
                     </svg>
+                  </>
+                )}
+
+                {/* Plane 4 Visualization: Streaming 3D & KV Compression (ReCoSplat) */}
+                {tab === "streaming_3d" && resp && (
+                  <>
+                    <div className="grid g3" style={{ marginBottom: 18 }}>
+                      <div className="card" style={{ padding: 14 }}>
+                        <span className="eyebrow">Peak VRAM &amp; KV Saved</span>
+                        <strong
+                          className="num"
+                          style={{
+                            fontSize: 26,
+                            fontFamily: "Fraunces, serif",
+                            color: bool(res, "fits_gpu_vram", true) ? "#266541" : "#a23026",
+                          }}
+                        >
+                          {num(res, "peak_vram_gb").toFixed(2)} GiB
+                        </strong>
+                        <span className="mono" style={{ fontSize: 12, color: "#5e5045" }}>
+                          -{num(res, "kv_reduction_pct").toFixed(1)}% KV ·{" "}
+                          {bool(res, "fits_gpu_vram", true) ? "FITS GPU" : "OOM OVERFLOW"}
+                        </span>
+                      </div>
+                      <div className="card" style={{ padding: 14 }}>
+                        <span className="eyebrow">Online Throughput</span>
+                        <strong className="num" style={{ fontSize: 26, fontFamily: "Fraunces, serif" }}>
+                          {num(res, "avg_fps").toFixed(1)} FPS
+                        </strong>
+                        <span className="mono" style={{ fontSize: 12, color: "#5e5045" }}>
+                          Tail: {num(res, "tail_fps").toFixed(1)} FPS · Anytime 3DGS
+                        </span>
+                      </div>
+                      <div className="card" style={{ padding: 14 }}>
+                        <span className="eyebrow">Est. DL3DV PSNR &amp; Drift</span>
+                        <strong className="num" style={{ fontSize: 26, fontFamily: "Fraunces, serif" }}>
+                          {num(res, "estimated_psnr_db").toFixed(2)} dB
+                        </strong>
+                        <span className="mono" style={{ fontSize: 12, color: "#5e5045" }}>
+                          Drift index: {num(res, "pose_drift_residual_index").toFixed(3)}
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* Inline SVG VRAM Comparison Bar: Full KV vs Hybrid Compressed KV vs GPU Cap */}
+                    <svg
+                      viewBox="0 0 560 128"
+                      width="560"
+                      height="128"
+                      role="img"
+                      aria-label="Full KV VRAM versus Compressed KV Peak VRAM against GPU VRAM Cap"
+                      data-testid="streaming3d-vram-svg"
+                      style={{
+                        width: "100%",
+                        height: "auto",
+                        background: "#f4ede1",
+                        borderRadius: 6,
+                        border: "1px solid #dccfba",
+                      }}
+                    >
+                      {(() => {
+                        const baseGb = num(res, "weights_and_scene_vram_gb");
+                        const fullKvGb = num(res, "full_kv_gb");
+                        const compKvGb = num(res, "compressed_kv_gb");
+                        const fullTotalGb = baseGb + fullKvGb;
+                        const peakGb = num(res, "peak_vram_gb");
+                        const capGb = Math.max(1, num(res, "gpu_vram_gb", 48));
+                        const fits = bool(res, "fits_gpu_vram", true);
+                        const scaleMax = Math.max(capGb * 1.15, fullTotalGb * 1.05, peakGb * 1.05);
+                        const fullW = (fullTotalGb / scaleMax) * 528;
+                        const peakW = (peakGb / scaleMax) * 528;
+                        const capX = 16 + (capGb / scaleMax) * 528;
+                        return (
+                          <>
+                            <text x="16" y="24" fontFamily="JetBrains Mono, monospace" fontSize="11" fill="#211a16">
+                              Full KV Baseline Peak: {fullTotalGb.toFixed(2)} GiB ({fullKvGb.toFixed(2)} GiB KV)
+                            </text>
+                            <rect x="16" y="32" width="528" height="18" rx="3" fill="#ece4d5" stroke="#dccfba" />
+                            <rect
+                              x="16"
+                              y="32"
+                              width={Math.max(4, fullW)}
+                              height="18"
+                              rx="3"
+                              fill={fullTotalGb <= capGb ? "#7b6c5f" : "#a23026"}
+                            />
+
+                            <text x="16" y="74" fontFamily="JetBrains Mono, monospace" fontSize="11" fill="#211a16">
+                              Active Mode ({str(res, "kv_compression_mode")}): {peakGb.toFixed(2)} GiB ({compKvGb.toFixed(2)} GiB KV) vs {capGb.toFixed(0)} GiB Cap
+                            </text>
+                            <rect x="16" y="82" width="528" height="18" rx="3" fill="#ece4d5" stroke="#dccfba" />
+                            <rect
+                              x="16"
+                              y="82"
+                              width={Math.max(4, peakW)}
+                              height="18"
+                              rx="3"
+                              fill={fits ? "#266541" : "#a23026"}
+                            />
+
+                            <line
+                              x1={capX}
+                              y1="26"
+                              x2={capX}
+                              y2="106"
+                              stroke="#211a16"
+                              strokeWidth="2"
+                              strokeDasharray="3 2"
+                            />
+                            <text x="16" y="119" fontFamily="JetBrains Mono, monospace" fontSize="10.5" fill="#5e5045">
+                              Dashed line = {capGb.toFixed(0)} GiB GPU Cap · Base weights + Gaussians: {baseGb.toFixed(2)} GiB
+                            </text>
+                          </>
+                        );
+                      })()}
+                    </svg>
+
+                    <div className="notice" style={{ marginTop: 14 }}>
+                      <p className="eyebrow" style={{ color: "#211a16" }}>
+                        Published Reference Anchors · {str(res, "source_citation", "Cheng et al., ReCoSplat (arXiv:2603.09968, 2026)")}
+                      </p>
+                      <p className="mono" style={{ margin: "6px 0 0", fontSize: 12, color: "#5e5045" }}>
+                        DL3DV unposed-uncalibrated PSNR: ReCoSplat 22.097 dB (32v) / 21.774 dB (64v) / 21.284 dB (128v) / 20.220 dB (256v) vs KV Cache baseline 21.705 / 21.302 / 20.784 / 19.819 dB. RTX 6000 Ada (224×224, chunk 8): 45.1 FPS avg, 41.1 FPS tail @ 256v, &lt;12 GiB peak @ 600v.
+                      </p>
+                    </div>
                   </>
                 )}
 

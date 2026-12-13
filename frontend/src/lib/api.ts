@@ -108,6 +108,15 @@ export interface FabricBenchRequest {
   rpki_enabled: boolean;
 }
 
+export interface Streaming3DBenchRequest {
+  num_views: number;
+  chunk_size: number;
+  kv_compression_mode: "full_kv" | "early_truncation" | "hybrid_selective";
+  render_compare_enabled: boolean;
+  pose_mode: "unposed_uncalibrated" | "unposed_calibrated" | "posed_calibrated";
+  gpu_vram_gb: number;
+}
+
 export interface AuditChainEntry {
   index: number;
   prev_hash: string;
@@ -185,6 +194,15 @@ export function runSlmBench(body: SlmBenchRequest): Promise<BenchResponse> {
 
 export function runFabricBench(body: FabricBenchRequest): Promise<BenchResponse> {
   return fetchJson<BenchResponse>("/api/v1/bench/fabric", {
+    method: "POST",
+    body: JSON.stringify(body),
+  });
+}
+
+export function runStreaming3DBench(
+  body: Streaming3DBenchRequest
+): Promise<BenchResponse> {
+  return fetchJson<BenchResponse>("/api/v1/bench/streaming-3d", {
     method: "POST",
     body: JSON.stringify(body),
   });

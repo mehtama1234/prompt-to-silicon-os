@@ -41,6 +41,19 @@ class FabricBenchRequest(BaseModel):
     rpki_enabled: bool = True
 
 
+class Streaming3DBenchRequest(BaseModel):
+    num_views: int = Field(256, ge=1, le=2000)
+    chunk_size: int = Field(8, ge=1, le=64)
+    kv_compression_mode: Literal[
+        "full_kv", "early_truncation", "hybrid_selective"
+    ] = "hybrid_selective"
+    render_compare_enabled: bool = True
+    pose_mode: Literal[
+        "unposed_uncalibrated", "unposed_calibrated", "posed_calibrated"
+    ] = "unposed_uncalibrated"
+    gpu_vram_gb: float = Field(48.0, gt=0.0, le=512.0)
+
+
 class PipelineSimulateRequest(BaseModel):
     qps: float = Field(20.0, gt=0.0, le=100000.0)
     prompt_tokens: int = Field(2048, ge=16, le=262144)
@@ -100,6 +113,14 @@ def bench_fabric(
     state: AppState = Depends(get_app_state),
 ) -> dict[str, Any]:
     return _run_plane_bench("fabric", payload.model_dump(), state)
+
+
+@router.post("/bench/streaming-3d", dependencies=[Depends(require_write_auth)])
+def bench_streaming_3d(
+    payload: Streaming3DBenchRequest,
+    state: AppState = Depends(get_app_state),
+) -> dict[str, Any]:
+    return _run_plane_bench("streaming_3d", payload.model_dump(), state)
 
 
 @router.post("/pipeline/simulate", dependencies=[Depends(require_write_auth)])

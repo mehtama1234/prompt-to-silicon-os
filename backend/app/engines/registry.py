@@ -10,6 +10,7 @@ from app.engines.serving import (
     simulate_llm_inference,
     simulate_slm_serving,
 )
+from app.engines.streaming_3d import simulate_streaming_3d
 
 
 @dataclass(frozen=True)
@@ -21,8 +22,8 @@ class PlaneSpec:
     course: str
     simulator_fn: Callable[..., dict[str, Any]]
     fundamental_limits: tuple[str, ...]
-    sota_file: str = ""
-    labs_file: str = ""
+    sota_file: str | None = None
+    labs_file: str | None = None
     description: str = ""
 
     def to_metadata(self) -> dict[str, Any]:
@@ -105,5 +106,22 @@ register_plane(
         sota_file="networking-fabrics.json",
         labs_file="networking-fabrics-labs.json",
         description="RoCEv2 KV transfer vs recompute crossover, L4S vs bufferbloat, AIMD fairness, and RPKI ROV.",
+    )
+)
+
+register_plane(
+    PlaneSpec(
+        id="streaming_3d",
+        name="Streaming 3D & KV Compression (ReCoSplat)",
+        course="Online Feed-Forward 3D Gaussian Splatting (arXiv:2603.09968)",
+        simulator_fn=simulate_streaming_3d,
+        fundamental_limits=(
+            "waiting_or_movement",
+            "feedback_or_delay",
+            "boundary_constraint",
+        ),
+        sota_file=None,
+        labs_file=None,
+        description="Causal anytime online 3D Gaussian Splatting with Render-and-Compare conditioning and Hybrid KV-Cache Compression (>90% KV reduction on 100+ views, <12 GiB at 600 views).",
     )
 )
