@@ -56,6 +56,13 @@ class LedgerStore:
     def storage_mode(self) -> str:
         return "sqlite_memory" if self.db_path == ":memory:" else "sqlite_wal"
 
+    def _ensure_workspace_column(self, cur: sqlite3.Cursor, table_name: str) -> None:
+        cols = {str(r["name"]) for r in cur.execute(f"PRAGMA table_info({table_name})").fetchall()}
+        if "workspace_id" not in cols:
+            cur.execute(
+                f"ALTER TABLE {table_name} ADD COLUMN workspace_id TEXT NOT NULL DEFAULT 'default'"
+            )
+
     def _init_schema(self) -> None:
         with self._lock:
             cur = self._conn.cursor()
@@ -70,7 +77,8 @@ class LedgerStore:
                     entry_hash TEXT NOT NULL,
                     signature TEXT NOT NULL,
                     receipt_json TEXT NOT NULL,
-                    created_at_utc TEXT NOT NULL
+                    created_at_utc TEXT NOT NULL,
+                    workspace_id TEXT NOT NULL DEFAULT 'default'
                 )
                 """
             )
@@ -83,7 +91,8 @@ class LedgerStore:
                     reviewer_role TEXT NOT NULL,
                     note TEXT NOT NULL,
                     claims_allowed INTEGER NOT NULL,
-                    created_at_utc TEXT NOT NULL
+                    created_at_utc TEXT NOT NULL,
+                    workspace_id TEXT NOT NULL DEFAULT 'default'
                 )
                 """
             )
@@ -93,7 +102,8 @@ class LedgerStore:
                     id TEXT PRIMARY KEY,
                     source_kind TEXT NOT NULL,
                     summary_json TEXT NOT NULL,
-                    created_at_utc TEXT NOT NULL
+                    created_at_utc TEXT NOT NULL,
+                    workspace_id TEXT NOT NULL DEFAULT 'default'
                 )
                 """
             )
@@ -110,10 +120,13 @@ class LedgerStore:
                     history_json TEXT NOT NULL,
                     receipt_id TEXT NOT NULL,
                     created_at_utc TEXT NOT NULL,
-                    updated_at_utc TEXT NOT NULL
+                    updated_at_utc TEXT NOT NULL,
+                    workspace_id TEXT NOT NULL DEFAULT 'default'
                 )
                 """
             )
+            for tbl in ("audit_entries", "meaning_reviews", "telemetry_calibrations", "rollouts"):
+                self._ensure_workspace_column(cur, tbl)
             self._conn.commit()
 
     def _seed_genesis_if_empty(self) -> None:
@@ -207,8 +220,10 @@ class LedgerStore:
         inputs: dict[str, Any],
         outputs: dict[str, Any],
         created_at_utc: str | None = None,
+        workspace_id: str = "default",
     ) -> dict[str, Any]:
         """Append a new content-addressed, HMAC-signed receipt to the SQLite ledger."""
+        ws = (workspace_id or "default").strip() or "default"
         with self._lock:
             last = self._conn.execute(
                 "SELECT idx, entry_hash FROM audit_entries ORDER BY idx DESC LIMIT 1"
@@ -228,10 +243,10 @@ class LedgerStore:
 
             self._conn.execute(
                 """
-                INSERT INTO audit_entries (idx, prev_hash, entry_hash, signature, receipt_json, created_at_utc)
-                VALUES (?, ?, ?, ?, ?, ?)
+                INSERT INTO audit_entries (idx, prev_hash, entry_hash, signature, receipt_json, created_at_utc, workspace_id)
+                VALUES (?, ?, ?, ?, ?, ?, ?)
                 """,
-                (index, prev_hash, entry_hash, signature, receipt_json, ts),
+                (index, prev_hash, entry_hash, signature, receipt_json, ts, ws),
             )
             self._conn.commit()
 
@@ -243,12 +258,20 @@ class LedgerStore:
                 "receipt": copy.deepcopy(receipt),
             }
 
-    def entries(self) -> list[dict[str, Any]]:
-        """Return all ledger entries ordered by ascending index."""
+    def entries(self, workspace_id: str | None = None) -> list[dict[str, Any]]:
+        """Return ledger entries ordered by ascending index, optionally filtered by workspace_id."""
         with self._lock:
-            rows = self._conn.execute(
-                "SELECT idx, prev_hash, entry_hash, signature, receipt_json FROM audit_entries ORDER BY idx ASC"
-            ).fetchall()
+            if workspace_id is not None:
+                rows = self._conn.execute(
+                    "SELECT idx, prev_hash, entry_hash, signature, receipt_json "
+                    "FROM audit_entries WHERE workspace_id = ? ORDER BY idx ASC",
+                    (workspace_id,),
+                ).fetchall()
+            else:
+                rows = self._conn.execute(
+                    "SELECT idx, prev_hash, entry_hash, signature, receipt_json "
+                    "FROM audit_entries ORDER BY idx ASC"
+                ).fetchall()
             return [
                 {
                     "index": int(row["idx"]),
@@ -291,12 +314,14 @@ class LedgerStore:
         decision: str,
         reviewer_role: str,
         note: str,
+        workspace_id: str = "default",
     ) -> dict[str, Any]:
         """Record a human Meaning Review decision (claims_allowed=True only on accept)."""
         normalized = decision.strip().lower()
         if normalized not in {"accept", "revise", "reject"}:
             raise ValueError(f"Unsupported review decision: {decision!r}. Expected accept, revise, or reject.")
 
+        ws = (workspace_id or "default").strip() or "default"
         review_id = f"rev_{uuid.uuid4().hex[:12]}"
         claims_allowed = 1 if normalized == "accept" else 0
         created_at_utc = datetime.now(timezone.utc).isoformat()
@@ -304,10 +329,10 @@ class LedgerStore:
         with self._lock:
             self._conn.execute(
                 """
-                INSERT INTO meaning_reviews (id, target_receipt_id, decision, reviewer_role, note, claims_allowed, created_at_utc)
-                VALUES (?, ?, ?, ?, ?, ?, ?)
+                INSERT INTO meaning_reviews (id, target_receipt_id, decision, reviewer_role, note, claims_allowed, created_at_utc, workspace_id)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
                 """,
-                (review_id, target_receipt_id, normalized, reviewer_role, note, claims_allowed, created_at_utc),
+                (review_id, target_receipt_id, normalized, reviewer_role, note, claims_allowed, created_at_utc, ws),
             )
             self._conn.commit()
 
@@ -319,17 +344,29 @@ class LedgerStore:
             "note": note,
             "claims_allowed": bool(claims_allowed),
             "created_at_utc": created_at_utc,
+            "workspace_id": ws,
         }
 
-    def list_reviews(self) -> list[dict[str, Any]]:
+    def list_reviews(self, workspace_id: str | None = None) -> list[dict[str, Any]]:
         with self._lock:
-            rows = self._conn.execute(
-                """
-                SELECT id, target_receipt_id, decision, reviewer_role, note, claims_allowed, created_at_utc
-                FROM meaning_reviews
-                ORDER BY created_at_utc DESC, rowid DESC
-                """
-            ).fetchall()
+            if workspace_id is not None:
+                rows = self._conn.execute(
+                    """
+                    SELECT id, target_receipt_id, decision, reviewer_role, note, claims_allowed, created_at_utc, workspace_id
+                    FROM meaning_reviews
+                    WHERE workspace_id = ?
+                    ORDER BY created_at_utc DESC, rowid DESC
+                    """,
+                    (workspace_id,),
+                ).fetchall()
+            else:
+                rows = self._conn.execute(
+                    """
+                    SELECT id, target_receipt_id, decision, reviewer_role, note, claims_allowed, created_at_utc, workspace_id
+                    FROM meaning_reviews
+                    ORDER BY created_at_utc DESC, rowid DESC
+                    """
+                ).fetchall()
             return [
                 {
                     "id": str(row["id"]),
@@ -339,12 +376,19 @@ class LedgerStore:
                     "note": str(row["note"]),
                     "claims_allowed": bool(row["claims_allowed"]),
                     "created_at_utc": str(row["created_at_utc"]),
+                    "workspace_id": str(row["workspace_id"]),
                 }
                 for row in rows
             ]
 
-    def record_calibration(self, source_kind: str, summary: dict[str, Any]) -> dict[str, Any]:
+    def record_calibration(
+        self,
+        source_kind: str,
+        summary: dict[str, Any],
+        workspace_id: str = "default",
+    ) -> dict[str, Any]:
         """Persist a telemetry calibration summary record."""
+        ws = (workspace_id or "default").strip() or "default"
         cal_id = f"cal_{uuid.uuid4().hex[:12]}"
         created_at_utc = datetime.now(timezone.utc).isoformat()
         summary_json = canonical_json(summary)
@@ -352,10 +396,10 @@ class LedgerStore:
         with self._lock:
             self._conn.execute(
                 """
-                INSERT INTO telemetry_calibrations (id, source_kind, summary_json, created_at_utc)
-                VALUES (?, ?, ?, ?)
+                INSERT INTO telemetry_calibrations (id, source_kind, summary_json, created_at_utc, workspace_id)
+                VALUES (?, ?, ?, ?, ?)
                 """,
-                (cal_id, source_kind, summary_json, created_at_utc),
+                (cal_id, source_kind, summary_json, created_at_utc, ws),
             )
             self._conn.commit()
 
@@ -364,23 +408,36 @@ class LedgerStore:
             "source_kind": source_kind,
             "summary": copy.deepcopy(summary),
             "created_at_utc": created_at_utc,
+            "workspace_id": ws,
         }
 
-    def list_calibrations(self) -> list[dict[str, Any]]:
+    def list_calibrations(self, workspace_id: str | None = None) -> list[dict[str, Any]]:
         with self._lock:
-            rows = self._conn.execute(
-                """
-                SELECT id, source_kind, summary_json, created_at_utc
-                FROM telemetry_calibrations
-                ORDER BY created_at_utc DESC, rowid DESC
-                """
-            ).fetchall()
+            if workspace_id is not None:
+                rows = self._conn.execute(
+                    """
+                    SELECT id, source_kind, summary_json, created_at_utc, workspace_id
+                    FROM telemetry_calibrations
+                    WHERE workspace_id = ?
+                    ORDER BY created_at_utc DESC, rowid DESC
+                    """,
+                    (workspace_id,),
+                ).fetchall()
+            else:
+                rows = self._conn.execute(
+                    """
+                    SELECT id, source_kind, summary_json, created_at_utc, workspace_id
+                    FROM telemetry_calibrations
+                    ORDER BY created_at_utc DESC, rowid DESC
+                    """
+                ).fetchall()
             return [
                 {
                     "id": str(row["id"]),
                     "source_kind": str(row["source_kind"]),
                     "summary": json.loads(row["summary_json"]),
                     "created_at_utc": str(row["created_at_utc"]),
+                    "workspace_id": str(row["workspace_id"]),
                 }
                 for row in rows
             ]
@@ -399,6 +456,7 @@ class LedgerStore:
             "receipt_id": str(row["receipt_id"]),
             "created_at_utc": str(row["created_at_utc"]),
             "updated_at_utc": str(row["updated_at_utc"]),
+            "workspace_id": str(row["workspace_id"]),
         }
 
     def create_rollout(
@@ -413,8 +471,10 @@ class LedgerStore:
         status: str = "ACTIVE",
         history: list[dict[str, Any]] | None = None,
         created_at_utc: str | None = None,
+        workspace_id: str = "default",
     ) -> dict[str, Any]:
         """Persist a new staged fleet rollout record."""
+        ws = (workspace_id or "default").strip() or "default"
         rid = rollout_id or f"rlt_{uuid.uuid4().hex[:12]}"
         ts = created_at_utc or datetime.now(timezone.utc).isoformat()
         initial_history = (
@@ -438,9 +498,9 @@ class LedgerStore:
                 """
                 INSERT INTO rollouts (
                     id, name, candidate_label, baseline_label, stage, status,
-                    guardrails_json, history_json, receipt_id, created_at_utc, updated_at_utc
+                    guardrails_json, history_json, receipt_id, created_at_utc, updated_at_utc, workspace_id
                 )
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
                     rid,
@@ -454,6 +514,7 @@ class LedgerStore:
                     receipt_id,
                     ts,
                     ts,
+                    ws,
                 ),
             )
             self._conn.commit()
@@ -470,18 +531,31 @@ class LedgerStore:
             "receipt_id": receipt_id,
             "created_at_utc": ts,
             "updated_at_utc": ts,
+            "workspace_id": ws,
         }
 
-    def list_rollouts(self) -> list[dict[str, Any]]:
+    def list_rollouts(self, workspace_id: str | None = None) -> list[dict[str, Any]]:
         with self._lock:
-            rows = self._conn.execute(
-                """
-                SELECT id, name, candidate_label, baseline_label, stage, status,
-                       guardrails_json, history_json, receipt_id, created_at_utc, updated_at_utc
-                FROM rollouts
-                ORDER BY updated_at_utc DESC, rowid DESC
-                """
-            ).fetchall()
+            if workspace_id is not None:
+                rows = self._conn.execute(
+                    """
+                    SELECT id, name, candidate_label, baseline_label, stage, status,
+                           guardrails_json, history_json, receipt_id, created_at_utc, updated_at_utc, workspace_id
+                    FROM rollouts
+                    WHERE workspace_id = ?
+                    ORDER BY updated_at_utc DESC, rowid DESC
+                    """,
+                    (workspace_id,),
+                ).fetchall()
+            else:
+                rows = self._conn.execute(
+                    """
+                    SELECT id, name, candidate_label, baseline_label, stage, status,
+                           guardrails_json, history_json, receipt_id, created_at_utc, updated_at_utc, workspace_id
+                    FROM rollouts
+                    ORDER BY updated_at_utc DESC, rowid DESC
+                    """
+                ).fetchall()
             return [self._row_to_rollout(row) for row in rows]
 
     def get_rollout(self, rollout_id: str) -> dict[str, Any] | None:
@@ -489,7 +563,7 @@ class LedgerStore:
             row = self._conn.execute(
                 """
                 SELECT id, name, candidate_label, baseline_label, stage, status,
-                       guardrails_json, history_json, receipt_id, created_at_utc, updated_at_utc
+                       guardrails_json, history_json, receipt_id, created_at_utc, updated_at_utc, workspace_id
                 FROM rollouts
                 WHERE id = ?
                 """,

@@ -135,6 +135,14 @@ test.describe("Prompt-to-Silicon OS — 8-Sheet E2E Verification", () => {
     await page.getByTestId("run-pipeline-btn").click();
     await expect(page.getByTestId("pipeline-receipt-id")).not.toHaveText("—");
 
+    // 5-Plane Embodied Physical-AI (ReCoSplat + DriveMoT) mode tab
+    await page.getByTestId("embodied-mode-tab").click();
+    await expect(page.getByTestId("embodied-waterfall-svg")).toBeVisible();
+    await expect(page.getByTestId("embodied-verdict")).toContainText(
+      /PASS_EMBODIED_BUDGET|BREACH_CONTROL_HZ|BREACH_EDGE_VRAM/
+    );
+    await expect(page.getByTestId("embodied-receipt-id")).toContainText("rcpt_embodied_5plane_");
+
     // Manual metrics calibration
     await page.getByTestId("load-sample-trace-btn").click();
     await page.getByTestId("run-calibration-btn").click();

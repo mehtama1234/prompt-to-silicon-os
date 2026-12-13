@@ -9,7 +9,7 @@ from fastapi import APIRouter, Depends
 from app.engines.registry import PLANE_REGISTRY, list_planes
 from app.state import REVIEW_STATUS, AppState, get_app_state
 
-API_VERSION = "6.0.0"
+API_VERSION = "7.0.0"
 router = APIRouter(prefix="/api/v1", tags=["health"])
 
 

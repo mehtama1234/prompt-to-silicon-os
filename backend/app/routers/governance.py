@@ -27,6 +27,7 @@ class MeaningReviewRequest(BaseModel):
     decision: Literal["accept", "revise", "reject"]
     reviewer_role: str = Field("domain_reviewer", min_length=1, max_length=128)
     note: str = Field(..., min_length=1, max_length=2000)
+    workspace_id: str = Field("default", min_length=1, max_length=64)
 
 
 class TelemetryCalibrateRequest(BaseModel):
@@ -38,6 +39,7 @@ class TelemetryCalibrateRequest(BaseModel):
     observed_rdma_gbps: float = Field(..., ge=0.0)
     source_kind: Literal["synthetic_replay", "vllm_trace", "sglang_trace", "dcgm_nic_trace"]
     cluster_label: str = Field("unspecified-cluster", min_length=1, max_length=128)
+    workspace_id: str = Field("default", min_length=1, max_length=64)
 
 
 class TelemetryIngestRequest(BaseModel):
@@ -47,21 +49,29 @@ class TelemetryIngestRequest(BaseModel):
     predicted_tpot_ms: float = Field(..., gt=0.0)
     source_kind: Literal["synthetic_replay", "vllm_trace", "sglang_trace", "dcgm_nic_trace"] = "vllm_trace"
     cluster_label: str = Field("unspecified-cluster", min_length=1, max_length=128)
+    workspace_id: str = Field("default", min_length=1, max_length=64)
 
 
 @router.get("/audit/chain")
-def get_audit_chain(state: AppState = Depends(get_app_state)) -> dict[str, Any]:
-    entries = state.ledger.entries()
-    verification = verify_chain(entries, signing_secret=state.settings.signing_secret)
-    return {
+def get_audit_chain(
+    workspace_id: str | None = None,
+    state: AppState = Depends(get_app_state),
+) -> dict[str, Any]:
+    all_entries = state.ledger.entries()
+    verification = verify_chain(all_entries, signing_secret=state.settings.signing_secret)
+    entries = state.ledger.entries(workspace_id=workspace_id) if workspace_id is not None else all_entries
+    resp: dict[str, Any] = {
         "valid": verification["valid"],
-        "checked_count": verification["checked_count"],
+        "checked_count": len(entries) if workspace_id is not None else verification["checked_count"],
         "entries": entries,
         "head_hash": state.ledger.head_hash,
         "signing_mode": state.settings.signing_mode,
         "hardware_validated": False,
         "claims_allowed": False,
     }
+    if workspace_id is not None:
+        resp["workspace_id"] = workspace_id
+    return resp
 
 
 @router.post("/audit/verify")
@@ -95,12 +105,18 @@ def get_audit_export(state: AppState = Depends(get_app_state)) -> dict[str, Any]
 
 
 @router.get("/reviews")
-def list_meaning_reviews(state: AppState = Depends(get_app_state)) -> dict[str, Any]:
-    reviews = state.ledger.list_reviews()
-    return {
+def list_meaning_reviews(
+    workspace_id: str | None = None,
+    state: AppState = Depends(get_app_state),
+) -> dict[str, Any]:
+    reviews = state.ledger.list_reviews(workspace_id=workspace_id)
+    resp: dict[str, Any] = {
         "total_reviews": len(reviews),
         "reviews": reviews,
     }
+    if workspace_id is not None:
+        resp["workspace_id"] = workspace_id
+    return resp
 
 
 @router.post("/reviews", dependencies=[Depends(require_write_auth)])
@@ -113,6 +129,7 @@ def create_meaning_review(
         decision=payload.decision,
         reviewer_role=payload.reviewer_role,
         note=payload.note,
+        workspace_id=payload.workspace_id,
     )
     return {
         **review,
@@ -122,14 +139,20 @@ def create_meaning_review(
 
 
 @router.get("/telemetry/calibrations")
-def list_telemetry_calibrations(state: AppState = Depends(get_app_state)) -> dict[str, Any]:
-    calibrations = state.ledger.list_calibrations()
-    return {
+def list_telemetry_calibrations(
+    workspace_id: str | None = None,
+    state: AppState = Depends(get_app_state),
+) -> dict[str, Any]:
+    calibrations = state.ledger.list_calibrations(workspace_id=workspace_id)
+    resp: dict[str, Any] = {
         "total_calibrations": len(calibrations),
         "calibrations": calibrations,
         "hardware_validated": False,
         "claims_allowed": False,
     }
+    if workspace_id is not None:
+        resp["workspace_id"] = workspace_id
+    return resp
 
 
 @router.post("/telemetry/calibrate", dependencies=[Depends(require_write_auth)])
@@ -137,12 +160,18 @@ def post_telemetry_calibrate(
     payload: TelemetryCalibrateRequest,
     state: AppState = Depends(get_app_state),
 ) -> dict[str, Any]:
-    summary = calibrate_telemetry(**payload.model_dump())
-    record = state.ledger.record_calibration(payload.source_kind, summary)
+    cal_inputs = payload.model_dump(exclude={"workspace_id"})
+    summary = calibrate_telemetry(**cal_inputs)
+    record = state.ledger.record_calibration(
+        payload.source_kind,
+        summary,
+        workspace_id=payload.workspace_id,
+    )
     state.metrics.inc_telemetry_calibration()
     return {
         **summary,
         "id": record["id"],
+        "workspace_id": record["workspace_id"],
         "created_at_utc": record["created_at_utc"],
         "calibration": record,
         "summary": summary,
@@ -169,11 +198,16 @@ def post_telemetry_ingest(
         source_kind=payload.source_kind,
         cluster_label=payload.cluster_label,
     )
-    record = state.ledger.record_calibration(payload.source_kind, summary)
+    record = state.ledger.record_calibration(
+        payload.source_kind,
+        summary,
+        workspace_id=payload.workspace_id,
+    )
     state.metrics.inc_telemetry_calibration()
     return {
         **summary,
         "id": record["id"],
+        "workspace_id": record["workspace_id"],
         "created_at_utc": record["created_at_utc"],
         "parsed": parsed,
         "calibration": record,

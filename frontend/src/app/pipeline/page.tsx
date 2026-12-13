@@ -5,7 +5,10 @@ import { Accent, TitleBlock } from "@/components/Chrome";
 import {
   calibrateTelemetry,
   ingestRawTelemetry,
+  runEmbodiedPipeline,
   runPipeline,
+  type EmbodiedPipelineRequest,
+  type EmbodiedPipelineResponse,
   type PipelineSimulateRequest,
   type PipelineSimulateResponse,
   type TelemetryCalibrateRequest,
@@ -31,6 +34,24 @@ const INITIAL_PIPELINE: PipelineSimulateRequest = {
   rpki_enabled: true,
   slo_ttft_ms: 250,
   slo_tpot_ms: 35,
+};
+
+const INITIAL_EMBODIED: EmbodiedPipelineRequest = {
+  workspace_id: "default",
+  qps: 10,
+  prompt_tokens: 1024,
+  slm_share_pct: 80,
+  link_gbps: 400,
+  rtt_ms: 0.5,
+  num_views: 256,
+  kv_compression_mode: "hybrid_selective",
+  render_compare_enabled: true,
+  expert_mode: "plugin_pruned_at_inference",
+  teacher_type: "dinov3",
+  unlabeled_video_hours: 1000,
+  corruption_severity: 0.0,
+  target_hz: 10,
+  gpu_tier: "thor_128gb",
 };
 
 const INITIAL_OBSERVED = {
@@ -73,10 +94,17 @@ const INPUT_STYLE: React.CSSProperties = {
 };
 
 export default function Sheet06PipelinePage() {
+  const [pipelineMode, setPipelineMode] = useState<"classic" | "embodied">("classic");
+
   const [params, setParams] = useState<PipelineSimulateRequest>(INITIAL_PIPELINE);
   const [pipeResp, setPipeResp] = useState<PipelineSimulateResponse | null>(null);
   const [pipeLoading, setPipeLoading] = useState(false);
   const [pipeError, setPipeError] = useState<string | null>(null);
+
+  const [embodiedParams, setEmbodiedParams] = useState<EmbodiedPipelineRequest>(INITIAL_EMBODIED);
+  const [embodiedResp, setEmbodiedResp] = useState<EmbodiedPipelineResponse | null>(null);
+  const [embodiedLoading, setEmbodiedLoading] = useState(false);
+  const [embodiedError, setEmbodiedError] = useState<string | null>(null);
 
   const [observed, setObserved] = useState(INITIAL_OBSERVED);
   const [calResp, setCalResp] = useState<TelemetryCalibrateResponse | null>(null);
@@ -101,10 +129,32 @@ export default function Sheet06PipelinePage() {
     }
   }, []);
 
+  const executeEmbodied = useCallback(async (req: EmbodiedPipelineRequest) => {
+    setEmbodiedLoading(true);
+    setEmbodiedError(null);
+    try {
+      const data = await runEmbodiedPipeline(req);
+      setEmbodiedResp(data);
+    } catch (err) {
+      setEmbodiedError(
+        err instanceof Error ? err.message : "Failed to run 5-plane embodied pipeline."
+      );
+    } finally {
+      setEmbodiedLoading(false);
+    }
+  }, []);
+
   // Auto-run on initial mount
   useEffect(() => {
     void executePipeline(INITIAL_PIPELINE);
   }, [executePipeline]);
+
+  const handleSelectEmbodiedMode = () => {
+    setPipelineMode("embodied");
+    if (!embodiedResp && !embodiedLoading) {
+      void executeEmbodied(embodiedParams);
+    }
+  };
 
   const handleLoadSampleTrace = () => {
     const predTtft = pipeResp?.result?.e2e_ttft_p99_ms ?? 130.0;
@@ -253,6 +303,46 @@ export default function Sheet06PipelinePage() {
   const rcptId = String(rcpt?.receipt_id || "—");
   const rcptSha = String(rcpt?.sha256 || rcpt?.entry_hash || "—");
 
+  const embRes = embodiedResp?.result;
+  const embRcpt = embodiedResp?.receipt;
+  const embWf = embRes?.embodied_waterfall_ms;
+  const embodiedStages = [
+    {
+      key: "wire_and_fabric_ms",
+      label: "L1 Wire & RoCEv2",
+      ms: embWf?.wire_and_fabric_ms ?? 0,
+    },
+    {
+      key: "slm_router_ms",
+      label: "L2 SLM Cmd Router",
+      ms: embWf?.slm_router_ms ?? 0,
+    },
+    {
+      key: "streaming_3d_update_ms",
+      label: "L3 ReCoSplat 3D",
+      ms: embWf?.streaming_3d_update_ms ?? 0,
+    },
+    {
+      key: "wam_backbone_ms",
+      label: "L4 DriveMoT WAM",
+      ms: embWf?.wam_backbone_ms ?? 0,
+    },
+    {
+      key: "wam_expert_tax_ms",
+      label: "L5 Expert Tax",
+      ms: embWf?.wam_expert_tax_ms ?? 0,
+    },
+  ];
+  const totalEmbodiedMs = Math.max(
+    0.01,
+    embodiedStages.reduce((acc, s) => acc + s.ms, 0)
+  );
+  const embRcptId = String(embRcpt?.receipt_id || "—");
+  const embRcptSha = String(embRcpt?.sha256 || embRcpt?.entry_hash || "—");
+  const embVramPct = embRes
+    ? Math.min(100, Math.round((embRes.combined_peak_vram_gb / Math.max(1, embRes.gpu_vram_cap_gb)) * 100))
+    : 0;
+
   return (
     <>
       {/* Dark-ink Espresso Hero */}
@@ -270,37 +360,79 @@ export default function Sheet06PipelinePage() {
             <div style={{ maxWidth: 740, minWidth: 0 }}>
               <p className="eyebrow">Sheet 06 / 07 · Unified End-to-End Pipeline</p>
               <h1 style={{ marginTop: 8 }}>
-                <Accent text="Couple *all three planes* into one latency waterfall, then calibrate." />
+                <Accent text="Couple *all five planes* into one latency waterfall, then calibrate." />
               </h1>
               <p className="lead">
-                Adjust serving topology, SLM cascade share, quantization, and RoCEv2 fabric limits
-                together. The engine computes a 5-stage prompt-to-silicon waterfall, stamps a
-                SHA-256 decision receipt, and lets you measure residual drift against real cluster
-                traces.
+                Adjust serving topology, SLM cascade share, RoCEv2 fabric, ReCoSplat streaming 3D,
+                and DriveMoT WAM planning together. Every run stamps a SHA-256 decision receipt and
+                supports predicted-vs-observed calibration against real cluster traces.
               </p>
             </div>
             <TitleBlock
               sheet="SHEET 06 / 07"
               title="End-to-End Pipeline"
-              rev="REV 3.0"
+              rev="REV 7.0"
               date="2026-12"
-              status="COUPLED SIM"
+              status="5-PLANE SIM"
               dark
             />
           </div>
         </div>
       </section>
 
-      {/* Section A: Coupled 3-Plane Control Deck + 5-Stage SVG Latency Waterfall */}
+      {/* Section A: Coupled 3-Plane & 5-Plane Embodied Control Deck + SVG Latency Waterfall */}
       <section className="band">
         <div className="wrap">
-          <div style={{ marginBottom: 20 }}>
-            <p className="eyebrow">Section A · Coupled 3-Plane Simulation</p>
-            <h2 style={{ marginTop: 4 }}>
-              <Accent text="Five physical stages, *one* bounded decision receipt." />
-            </h2>
+          <div
+            style={{
+              display: "flex",
+              flexWrap: "wrap",
+              justifyContent: "space-between",
+              alignItems: "flex-end",
+              gap: 16,
+              marginBottom: 20,
+            }}
+          >
+            <div>
+              <p className="eyebrow">
+                {pipelineMode === "classic"
+                  ? "Section A · Coupled 3-Plane Simulation"
+                  : "Section A · 5-Plane Embodied Physical-AI Simulation"}
+              </p>
+              <h2 style={{ marginTop: 4 }}>
+                <Accent
+                  text={
+                    pipelineMode === "classic"
+                      ? "Five physical stages, *one* bounded decision receipt."
+                      : "Sensor to 3D Splat to WAM Action, *one* edge control budget."
+                  }
+                />
+              </h2>
+            </div>
+
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+              <button
+                type="button"
+                className={pipelineMode === "classic" ? "cta rust" : "cta"}
+                data-testid="classic-mode-tab"
+                onClick={() => setPipelineMode("classic")}
+                style={{ minHeight: 40, padding: "8px 14px", fontSize: 13 }}
+              >
+                3-Plane LLM/SLM/Fabric Pipeline
+              </button>
+              <button
+                type="button"
+                className={pipelineMode === "embodied" ? "cta rust" : "cta"}
+                data-testid="embodied-mode-tab"
+                onClick={handleSelectEmbodiedMode}
+                style={{ minHeight: 40, padding: "8px 14px", fontSize: 13 }}
+              >
+                5-Plane Embodied Physical-AI (ReCoSplat + DriveMoT)
+              </button>
+            </div>
           </div>
 
+          {pipelineMode === "classic" ? (
           <div className="split-bench">
             {/* Left Coupled Control Deck */}
             <div className="sheet">
@@ -785,6 +917,472 @@ export default function Sheet06PipelinePage() {
               </div>
             </div>
           </div>
+          ) : (
+          <div className="split-bench">
+            {/* Left Embodied 5-Plane Control Deck */}
+            <div className="sheet">
+              <p className="eyebrow">5-Plane Embodied Control Deck</p>
+              <h3 style={{ fontSize: 22, marginTop: 4, marginBottom: 12 }}>
+                Fabric + SLM + ReCoSplat + DriveMoT
+              </h3>
+
+              <div className="slider-row">
+                <div className="slider-head">
+                  <label htmlFor="emb-gpu-tier">GPU Tier</label>
+                  <span className="slider-val">{embodiedParams.gpu_tier}</span>
+                </div>
+                <select
+                  id="emb-gpu-tier"
+                  value={embodiedParams.gpu_tier}
+                  onChange={(e) =>
+                    setEmbodiedParams({
+                      ...embodiedParams,
+                      gpu_tier: e.target.value as EmbodiedPipelineRequest["gpu_tier"],
+                    })
+                  }
+                >
+                  <option value="thor_128gb">NVIDIA DRIVE Thor (128 GB)</option>
+                  <option value="orin_agx_64gb">NVIDIA Jetson Orin AGX (64 GB)</option>
+                  <option value="rtx_6000_ada">NVIDIA RTX 6000 Ada (48 GB)</option>
+                  <option value="h100_80gb">NVIDIA H100 SXM (80 GB)</option>
+                </select>
+              </div>
+
+              <div className="slider-row">
+                <div className="slider-head">
+                  <label htmlFor="emb-target-hz">Target Control Hz</label>
+                  <span className="slider-val num">{embodiedParams.target_hz} Hz</span>
+                </div>
+                <input
+                  id="emb-target-hz"
+                  type="range"
+                  min={5}
+                  max={30}
+                  step={1}
+                  value={embodiedParams.target_hz}
+                  onChange={(e) =>
+                    setEmbodiedParams({ ...embodiedParams, target_hz: Number(e.target.value) })
+                  }
+                />
+              </div>
+
+              <div className="slider-row">
+                <div className="slider-head">
+                  <label htmlFor="emb-views">Stream Views (ReCoSplat)</label>
+                  <span className="slider-val num">{embodiedParams.num_views} views</span>
+                </div>
+                <input
+                  id="emb-views"
+                  type="range"
+                  min={32}
+                  max={600}
+                  step={32}
+                  value={embodiedParams.num_views}
+                  onChange={(e) =>
+                    setEmbodiedParams({ ...embodiedParams, num_views: Number(e.target.value) })
+                  }
+                />
+              </div>
+
+              <div className="slider-row">
+                <div className="slider-head">
+                  <label htmlFor="emb-kv-mode">KV Compression Mode</label>
+                  <span className="slider-val">{embodiedParams.kv_compression_mode}</span>
+                </div>
+                <select
+                  id="emb-kv-mode"
+                  value={embodiedParams.kv_compression_mode}
+                  onChange={(e) =>
+                    setEmbodiedParams({
+                      ...embodiedParams,
+                      kv_compression_mode: e.target
+                        .value as EmbodiedPipelineRequest["kv_compression_mode"],
+                    })
+                  }
+                >
+                  <option value="hybrid_selective">hybrid_selective (&gt;90% KV reduction)</option>
+                  <option value="early_truncation">early_truncation (48% KV reduction)</option>
+                  <option value="full_kv">full_kv (uncompressed baseline)</option>
+                </select>
+              </div>
+
+              <div className="slider-row">
+                <div className="slider-head">
+                  <label htmlFor="emb-expert-mode">DriveMoT Expert Mode</label>
+                  <span className="slider-val">{embodiedParams.expert_mode}</span>
+                </div>
+                <select
+                  id="emb-expert-mode"
+                  value={embodiedParams.expert_mode}
+                  onChange={(e) =>
+                    setEmbodiedParams({
+                      ...embodiedParams,
+                      expert_mode: e.target.value as EmbodiedPipelineRequest["expert_mode"],
+                    })
+                  }
+                >
+                  <option value="plugin_pruned_at_inference">
+                    plugin_pruned_at_inference (0 ms tax)
+                  </option>
+                  <option value="always_on_visual_expert">
+                    always_on_visual_expert (pays inference tax)
+                  </option>
+                  <option value="no_visual_expert">no_visual_expert (baseline WAM)</option>
+                </select>
+              </div>
+
+              <div className="slider-row">
+                <div className="slider-head">
+                  <label htmlFor="emb-video-hrs">Unlabeled Video Hours</label>
+                  <span className="slider-val num">{embodiedParams.unlabeled_video_hours} hrs</span>
+                </div>
+                <input
+                  id="emb-video-hrs"
+                  type="range"
+                  min={0}
+                  max={2000}
+                  step={100}
+                  value={embodiedParams.unlabeled_video_hours}
+                  onChange={(e) =>
+                    setEmbodiedParams({
+                      ...embodiedParams,
+                      unlabeled_video_hours: Number(e.target.value),
+                    })
+                  }
+                />
+              </div>
+
+              <div className="slider-row">
+                <div className="slider-head">
+                  <label htmlFor="emb-link-gbps">RoCEv2 Link Gbps</label>
+                  <span className="slider-val num">{embodiedParams.link_gbps} Gbps</span>
+                </div>
+                <input
+                  id="emb-link-gbps"
+                  type="range"
+                  min={100}
+                  max={1600}
+                  step={100}
+                  value={embodiedParams.link_gbps}
+                  onChange={(e) =>
+                    setEmbodiedParams({ ...embodiedParams, link_gbps: Number(e.target.value) })
+                  }
+                />
+              </div>
+
+              <div style={{ paddingTop: 8 }}>
+                <label
+                  htmlFor="emb-workspace"
+                  className="mono"
+                  style={{ fontSize: 12, color: "#5e5045", display: "block", marginBottom: 4 }}
+                >
+                  Workspace ID
+                </label>
+                <input
+                  id="emb-workspace"
+                  type="text"
+                  value={embodiedParams.workspace_id}
+                  onChange={(e) =>
+                    setEmbodiedParams({
+                      ...embodiedParams,
+                      workspace_id: e.target.value || "default",
+                    })
+                  }
+                  style={INPUT_STYLE}
+                />
+              </div>
+
+              <button
+                type="button"
+                className="cta rust"
+                disabled={embodiedLoading}
+                data-testid="run-embodied-btn"
+                onClick={() => void executeEmbodied(embodiedParams)}
+                style={{ width: "100%", marginTop: 18 }}
+              >
+                {embodiedLoading
+                  ? "Running 5-Plane Embodied Pipeline…"
+                  : "Run 5-Plane Embodied Pipeline"}
+              </button>
+            </div>
+
+            {/* Right Embodied Results + 5-Stage Waterfall SVG + VRAM Ceiling + Receipt */}
+            <div style={{ display: "flex", flexDirection: "column", gap: 20, minWidth: 0 }}>
+              {embodiedError && (
+                <div className="notice" style={{ borderColor: "#a23026", color: "#a23026" }}>
+                  <strong>Embodied Pipeline Error:</strong> {embodiedError}
+                </div>
+              )}
+
+              <div className="sheet">
+                <div
+                  style={{
+                    display: "flex",
+                    flexWrap: "wrap",
+                    justifyContent: "space-between",
+                    alignItems: "center",
+                    gap: 12,
+                    marginBottom: 16,
+                  }}
+                >
+                  <div>
+                    <p className="eyebrow">5-Plane Embodied Verdict</p>
+                    <h3 style={{ fontSize: 24, marginTop: 2 }}>
+                      Embodied Control-Cycle Waterfall
+                    </h3>
+                  </div>
+                  <span
+                    className={`badge ${embRes ? verdictTone(embRes.embodied_verdict) : ""}`}
+                    data-testid="embodied-verdict"
+                  >
+                    {embRes ? embRes.embodied_verdict : "PENDING"}
+                  </span>
+                </div>
+
+                {/* 3 Embodied KPI Tiles */}
+                <div className="grid g3" style={{ marginBottom: 18 }}>
+                  <div className="card" style={{ padding: 14 }}>
+                    <span className="eyebrow">Control Cycle</span>
+                    <strong className="num" style={{ fontSize: 26, fontFamily: "Fraunces, serif" }}>
+                      {embRes ? `${embRes.e2e_control_cycle_ms.toFixed(1)} ms` : "—"}
+                    </strong>
+                    <span className="mono" style={{ fontSize: 12, color: "#5e5045" }}>
+                      {embRes
+                        ? `${embRes.achieved_control_hz.toFixed(1)} Hz / budget ≤ ${embRes.control_budget_ms} ms`
+                        : "Target budget"}
+                    </span>
+                  </div>
+                  <div className="card" style={{ padding: 14 }}>
+                    <span className="eyebrow">Edge VRAM Ceiling</span>
+                    <strong className="num" style={{ fontSize: 26, fontFamily: "Fraunces, serif" }}>
+                      {embRes ? `${embRes.combined_peak_vram_gb.toFixed(1)} GB` : "—"}
+                    </strong>
+                    <span
+                      className="mono"
+                      style={{
+                        fontSize: 12,
+                        color: embRes && !embRes.fits_edge_vram ? "#a23026" : "#5e5045",
+                      }}
+                    >
+                      {embRes
+                        ? `Cap ${embRes.gpu_vram_cap_gb} GB (${embVramPct}%) · ${
+                            embRes.fits_edge_vram ? "FITS" : "OOM BREACH"
+                          }`
+                        : "Edge VRAM cap"}
+                    </span>
+                  </div>
+                  <div className="card" style={{ padding: 14 }}>
+                    <span className="eyebrow">Planning &amp; 3D Quality</span>
+                    <strong className="num" style={{ fontSize: 26, fontFamily: "Fraunces, serif" }}>
+                      {embRes ? `${embRes.estimated_navhard_epdms.toFixed(1)} EPDMS` : "—"}
+                    </strong>
+                    <span className="mono" style={{ fontSize: 12, color: "#5e5045" }}>
+                      {embRes
+                        ? `${embRes.estimated_psnr_db.toFixed(2)} dB PSNR · ${embRes.kv_reduction_pct.toFixed(1)}% KV cut`
+                        : "NAVSIM + DL3DV"}
+                    </span>
+                  </div>
+                </div>
+
+                {/* Inline 5-Stage Embodied Control-Cycle Waterfall SVG */}
+                <svg
+                  viewBox="0 0 640 246"
+                  width="640"
+                  height="246"
+                  role="img"
+                  aria-label="5-stage embodied physical-AI control-cycle latency waterfall"
+                  data-testid="embodied-waterfall-svg"
+                  style={{
+                    width: "100%",
+                    height: "auto",
+                    background: "#f4ede1",
+                    borderRadius: 6,
+                    border: "1px solid #dccfba",
+                  }}
+                >
+                  <text
+                    x="16"
+                    y="22"
+                    fontFamily="JetBrains Mono, monospace"
+                    fontSize="10"
+                    fill="#5e5045"
+                    letterSpacing="0.8"
+                  >
+                    EMBODIED STAGE (L1 → L5)
+                  </text>
+                  <text
+                    x="184"
+                    y="22"
+                    fontFamily="JetBrains Mono, monospace"
+                    fontSize="10"
+                    fill="#5e5045"
+                    letterSpacing="0.8"
+                  >
+                    CONTROL-CYCLE WATERFALL (MS)
+                  </text>
+                  <text
+                    x="624"
+                    y="22"
+                    textAnchor="end"
+                    fontFamily="JetBrains Mono, monospace"
+                    fontSize="10"
+                    fill="#5e5045"
+                    letterSpacing="0.8"
+                  >
+                    DURATION
+                  </text>
+                  <line x1="16" y1="30" x2="624" y2="30" stroke="#dccfba" strokeWidth="1" />
+
+                  {(() => {
+                    const trackX = 184;
+                    const trackW = 340;
+                    let cumulativeMs = 0;
+
+                    return embodiedStages.map((stage, idx) => {
+                      const y = 44 + idx * 38;
+                      const startRatio = cumulativeMs / totalEmbodiedMs;
+                      const widthRatio = stage.ms / totalEmbodiedMs;
+                      cumulativeMs += stage.ms;
+
+                      const barX = trackX + startRatio * trackW;
+                      const barW = stage.ms > 0 ? Math.max(4, widthRatio * trackW) : 2;
+                      const dominant = embRes?.dominant_bottleneck_stage === stage.key;
+                      const pct = Math.round(widthRatio * 100);
+
+                      return (
+                        <g key={stage.key}>
+                          <text
+                            x="16"
+                            y={y + 15}
+                            fontFamily="JetBrains Mono, monospace"
+                            fontSize="11"
+                            fontWeight={dominant ? "500" : "400"}
+                            fill={dominant ? "#9b4019" : "#211a16"}
+                          >
+                            {stage.label}
+                          </text>
+                          <rect
+                            x={trackX}
+                            y={y}
+                            width={trackW}
+                            height="22"
+                            rx="3"
+                            fill="#ece4d5"
+                            stroke="#dccfba"
+                            strokeWidth="1"
+                          />
+                          <rect
+                            x={barX}
+                            y={y}
+                            width={Math.min(barW, trackX + trackW - barX)}
+                            height="22"
+                            rx="3"
+                            fill={dominant ? "#9b4019" : "#3a2e26"}
+                          />
+                          <text
+                            x="624"
+                            y={y + 15}
+                            textAnchor="end"
+                            fontFamily="JetBrains Mono, monospace"
+                            fontSize="11"
+                            fontWeight={dominant ? "500" : "400"}
+                            fill={dominant ? "#9b4019" : "#211a16"}
+                          >
+                            {stage.ms.toFixed(1)} ms ({pct}%)
+                          </text>
+                        </g>
+                      );
+                    });
+                  })()}
+
+                  <line x1="16" y1="230" x2="624" y2="230" stroke="#dccfba" strokeWidth="1" />
+                  <text
+                    x="16"
+                    y="241"
+                    fontFamily="JetBrains Mono, monospace"
+                    fontSize="10"
+                    fill="#9b4019"
+                  >
+                    RUST BAR = DOMINANT BOTTLENECK · BUDGET {embRes?.control_budget_ms ?? 100} MS
+                  </text>
+                  <text
+                    x="624"
+                    y="241"
+                    textAnchor="end"
+                    fontFamily="JetBrains Mono, monospace"
+                    fontSize="10"
+                    fill="#5e5045"
+                  >
+                    CYCLE SUM: {totalEmbodiedMs.toFixed(1)} ms
+                  </text>
+                </svg>
+
+                {embRes && (
+                  <div className="grid g2" style={{ marginTop: 18 }}>
+                    <div className="card" style={{ padding: 14 }}>
+                      <span className="eyebrow">Dominant Bottleneck</span>
+                      <span className="badge rust" style={{ alignSelf: "flex-start" }}>
+                        {embRes.dominant_bottleneck_layer}
+                      </span>
+                      <p style={{ fontSize: 14, color: "#211a16" }}>
+                        Workspace: <code>{embRes.workspace_id}</code> · GPU:{" "}
+                        <code>{embRes.gpu_tier}</code>
+                      </p>
+                    </div>
+                    <div className="card" style={{ padding: 14 }}>
+                      <span className="eyebrow">Recommended Action</span>
+                      <p style={{ fontSize: 14, color: "#211a16" }}>{embRes.recommended_action}</p>
+                    </div>
+                  </div>
+                )}
+
+                {embRes?.disproof_condition && (
+                  <div className="notice falsifier" style={{ marginTop: 16 }}>
+                    <p className="eyebrow" style={{ color: "#9b4019" }}>
+                      Disproof Condition (What Would Prove This Wrong)
+                    </p>
+                    <p style={{ margin: "6px 0 0", fontSize: 14, color: "#211a16" }}>
+                      {embRes.disproof_condition}
+                    </p>
+                  </div>
+                )}
+              </div>
+
+              {/* Stamped Embodied Bounded Decision Receipt */}
+              <div className="receipt-box" data-testid="embodied-receipt">
+                <div
+                  style={{
+                    display: "flex",
+                    flexWrap: "wrap",
+                    justifyContent: "space-between",
+                    gap: 8,
+                  }}
+                >
+                  <strong>BOUNDED DECISION RECEIPT (EMBODIED 5-PLANE)</strong>
+                  <span>
+                    hardware_validated: {String(embRes?.hardware_validated ?? false)} ·
+                    claims_allowed: {String(embRes?.claims_allowed ?? false)} · status:{" "}
+                    {embRes?.review_status ?? "draft_awaiting_meaning_review"}
+                  </span>
+                </div>
+                <div>
+                  receipt_id: <strong data-testid="embodied-receipt-id">{embRcptId}</strong>
+                </div>
+                <div className="receipt-hash" data-testid="embodied-receipt-sha256">
+                  sha256: {embRcptSha}
+                </div>
+                {embodiedResp?.ledger_head && (
+                  <div style={{ color: "#5e5045", wordBreak: "break-all" }}>
+                    ledger_head:{" "}
+                    {typeof embodiedResp.ledger_head === "string"
+                      ? `${embodiedResp.ledger_head.slice(0, 24)}…`
+                      : `#${embodiedResp.ledger_head.index} · ${embodiedResp.ledger_head.entry_hash.slice(0, 24)}…`}
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+          )}
         </div>
       </section>
 

@@ -14,7 +14,7 @@ RUN pip install --no-cache-dir -r /app/requirements.txt
 COPY backend/app /app/app
 COPY data /app/data
 
-RUN chown -R appuser:appuser /app
+RUN mkdir -p /var/lib/pts && chown -R appuser:appuser /app /var/lib/pts
 
 USER appuser
 

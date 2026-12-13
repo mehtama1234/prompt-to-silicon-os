@@ -678,4 +678,80 @@ export function getRolloutPassport(
   );
 }
 
+// ---------------------------------------------------------------------------
+// v7.0 Endpoints: 5-Plane Embodied Physical-AI Pipeline (ReCoSplat + DriveMoT)
+// ---------------------------------------------------------------------------
+
+export interface EmbodiedPipelineRequest {
+  workspace_id: string;
+  qps: number;
+  prompt_tokens: number;
+  slm_share_pct: number;
+  link_gbps: number;
+  rtt_ms: number;
+  num_views: number;
+  kv_compression_mode: "full_kv" | "early_truncation" | "hybrid_selective";
+  render_compare_enabled: boolean;
+  expert_mode:
+    | "no_visual_expert"
+    | "always_on_visual_expert"
+    | "plugin_pruned_at_inference";
+  teacher_type: "dinov3" | "metric_depth";
+  unlabeled_video_hours: number;
+  corruption_severity: number;
+  target_hz: number;
+  gpu_tier: "orin_agx_64gb" | "thor_128gb" | "rtx_6000_ada" | "h100_80gb";
+}
+
+export interface EmbodiedWaterfallMs {
+  wire_and_fabric_ms: number;
+  slm_router_ms: number;
+  streaming_3d_update_ms: number;
+  wam_backbone_ms: number;
+  wam_expert_tax_ms: number;
+}
+
+export interface EmbodiedPipelineResult {
+  plane: string;
+  workspace_id: string;
+  gpu_tier: string;
+  target_hz: number;
+  control_budget_ms: number;
+  embodied_waterfall_ms: EmbodiedWaterfallMs;
+  e2e_control_cycle_ms: number;
+  achieved_control_hz: number;
+  meets_control_hz: boolean;
+  combined_peak_vram_gb: number;
+  gpu_vram_cap_gb: number;
+  fits_edge_vram: boolean;
+  estimated_navhard_epdms: number;
+  estimated_psnr_db: number;
+  kv_reduction_pct: number;
+  embodied_verdict: "PASS_EMBODIED_BUDGET" | "BREACH_CONTROL_HZ" | "BREACH_EDGE_VRAM" | string;
+  dominant_bottleneck_layer: string;
+  dominant_bottleneck_stage: string;
+  recommended_action: string;
+  disproof_condition: string;
+  simulation_mode: string;
+  hardware_validated: boolean;
+  review_status: string;
+  claims_allowed: boolean;
+}
+
+export interface EmbodiedPipelineResponse {
+  result: EmbodiedPipelineResult;
+  receipt: ReceiptPayload;
+  ledger_head: LedgerHeadSummary | string;
+}
+
+export function runEmbodiedPipeline(
+  body: EmbodiedPipelineRequest
+): Promise<EmbodiedPipelineResponse> {
+  return fetchJson<EmbodiedPipelineResponse>("/api/v1/pipeline/embodied", {
+    method: "POST",
+    body: JSON.stringify(body),
+  });
+}
+
+
 

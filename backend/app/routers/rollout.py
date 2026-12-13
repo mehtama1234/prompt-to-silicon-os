@@ -28,6 +28,7 @@ class RolloutCreateRequest(BaseModel):
     candidate_label: str = Field(..., min_length=1, max_length=200)
     baseline_label: str = Field(..., min_length=1, max_length=200)
     guardrails: RolloutGuardrails = Field(default_factory=RolloutGuardrails)
+    workspace_id: str = Field("default", min_length=1, max_length=64)
 
 
 class RolloutEvaluateRequest(BaseModel):
@@ -51,15 +52,21 @@ def _ledger_head_summary(entry: dict[str, Any]) -> dict[str, Any]:
 
 
 @router.get("/rollouts")
-def list_rollouts(state: AppState = Depends(get_app_state)) -> dict[str, Any]:
-    rollouts = state.ledger.list_rollouts()
-    return {
+def list_rollouts(
+    workspace_id: str | None = None,
+    state: AppState = Depends(get_app_state),
+) -> dict[str, Any]:
+    rollouts = state.ledger.list_rollouts(workspace_id=workspace_id)
+    resp: dict[str, Any] = {
         "total_rollouts": len(rollouts),
         "stages": list(STAGES),
         "rollouts": rollouts,
         "hardware_validated": False,
         "claims_allowed": False,
     }
+    if workspace_id is not None:
+        resp["workspace_id"] = workspace_id
+    return resp
 
 
 @router.post("/rollouts", dependencies=[Depends(require_write_auth)])
@@ -77,6 +84,7 @@ def create_rollout(
         "candidate_label": payload.candidate_label,
         "baseline_label": payload.baseline_label,
         "guardrails": guardrails,
+        "workspace_id": payload.workspace_id,
     }
     receipt_outputs = {
         "rollout_id": rollout_id,
@@ -90,6 +98,7 @@ def create_rollout(
         receipt_inputs,
         receipt_outputs,
         created_at_utc=created_at_utc,
+        workspace_id=payload.workspace_id,
     )
     rollout = state.ledger.create_rollout(
         name=payload.name,
@@ -101,6 +110,7 @@ def create_rollout(
         stage="SHADOW_0PCT",
         status="ACTIVE",
         created_at_utc=created_at_utc,
+        workspace_id=payload.workspace_id,
     )
     state.metrics.inc_bench_run("rollout_create")
     return {

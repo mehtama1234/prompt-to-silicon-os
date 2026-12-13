@@ -36,8 +36,8 @@ def test_health_endpoint() -> None:
     assert body["hardware_validated"] is False
     assert body["claims_allowed"] is False
     assert body["review_status"] == "draft_awaiting_meaning_review"
-    # v6.0 metadata fields
-    assert body["version"] == "6.0.0"
+    # v7.0 metadata fields
+    assert body["version"] == "7.0.0"
     assert body["storage_mode"] in {"sqlite_memory", "sqlite_wal"}
     assert body["auth_mode"] in {"open", "token"}
     assert set(body["registered_planes"]) >= {"llm", "slm", "fabric", "streaming_3d", "wam_mot"}
@@ -1034,6 +1034,330 @@ def test_bench_wam_mot_zero_inference_tax_and_unlabeled_scaling() -> None:
 
     # 6. Audit chain remains valid after all wam_mot receipts
     assert client.get("/api/v1/audit/chain").json()["valid"] is True
+
+
+def test_embodied_5plane_pipeline_pass_and_breaches() -> None:
+    # 1. Passing embodied budget on Thor 128 GB (10 Hz, 256 views, hybrid_selective, pruned expert)
+    pass_payload = {
+        "workspace_id": "default",
+        "qps": 10.0,
+        "prompt_tokens": 1024,
+        "slm_share_pct": 80.0,
+        "link_gbps": 400.0,
+        "rtt_ms": 0.5,
+        "num_views": 256,
+        "kv_compression_mode": "hybrid_selective",
+        "render_compare_enabled": True,
+        "expert_mode": "plugin_pruned_at_inference",
+        "teacher_type": "dinov3",
+        "unlabeled_video_hours": 1000,
+        "corruption_severity": 0.0,
+        "target_hz": 10.0,
+        "gpu_tier": "thor_128gb",
+    }
+    r1 = client.post("/api/v1/pipeline/embodied", json=pass_payload)
+    r2 = client.post("/api/v1/pipeline/embodied", json=pass_payload)
+    assert r1.status_code == 200
+    assert r2.status_code == 200
+    b1, b2 = r1.json(), r2.json()
+
+    assert b1["result"] == b2["result"]
+    assert b1["receipt"]["plane"] == "embodied_5plane"
+    assert b1["receipt"]["receipt_id"].startswith("rcpt_embodied_5plane_")
+    assert b1["receipt"]["sha256"] == b2["receipt"]["sha256"]
+
+    res = b1["result"]
+    assert res["simulation_mode"] == "deterministic_zero_gpu_5plane_embodied"
+    assert res["hardware_validated"] is False
+    assert res["review_status"] == "draft_awaiting_meaning_review"
+    assert res["claims_allowed"] is False
+    assert res["control_budget_ms"] == 100.0
+    assert res["meets_control_hz"] is True
+    assert res["fits_edge_vram"] is True
+    assert res["embodied_verdict"] == "PASS_EMBODIED_BUDGET"
+    assert res["kv_reduction_pct"] > 90.0
+    assert abs(res["estimated_navhard_epdms"] - 43.9) < 1e-6
+    assert abs(res["estimated_psnr_db"] - 20.220) < 1e-3
+
+    wf = res["embodied_waterfall_ms"]
+    expected_keys = {
+        "wire_and_fabric_ms",
+        "slm_router_ms",
+        "streaming_3d_update_ms",
+        "wam_backbone_ms",
+        "wam_expert_tax_ms",
+    }
+    assert set(wf.keys()) == expected_keys
+    assert wf["wam_expert_tax_ms"] == 0.0
+    assert abs(sum(wf.values()) - res["e2e_control_cycle_ms"]) < 0.05
+
+    # 2. Control Hz breach: Orin AGX 64 GB with always_on_visual_expert at 10 Hz
+    hz_breach_resp = client.post(
+        "/api/v1/pipeline/embodied",
+        json={
+            **pass_payload,
+            "gpu_tier": "orin_agx_64gb",
+            "expert_mode": "always_on_visual_expert",
+            "target_hz": 10.0,
+        },
+    )
+    assert hz_breach_resp.status_code == 200
+    hz_res = hz_breach_resp.json()["result"]
+    assert hz_res["fits_edge_vram"] is True
+    assert hz_res["meets_control_hz"] is False
+    assert hz_res["embodied_waterfall_ms"]["wam_expert_tax_ms"] > 0.0
+    assert hz_res["embodied_verdict"] == "BREACH_CONTROL_HZ"
+
+    # 3. Edge VRAM breach: RTX 6000 Ada (48 GB) with 600 views and full_kv
+    vram_breach_resp = client.post(
+        "/api/v1/pipeline/embodied",
+        json={
+            **pass_payload,
+            "gpu_tier": "rtx_6000_ada",
+            "num_views": 600,
+            "kv_compression_mode": "full_kv",
+        },
+    )
+    assert vram_breach_resp.status_code == 200
+    vram_res = vram_breach_resp.json()["result"]
+    assert vram_res["fits_edge_vram"] is False
+    assert vram_res["combined_peak_vram_gb"] > vram_res["gpu_vram_cap_gb"]
+    assert vram_res["embodied_verdict"] == "BREACH_EDGE_VRAM"
+
+
+def test_multi_workspace_isolation_and_v6_sqlite_migration(tmp_path: Path) -> None:
+    ws_pod = "robot-pod-a"
+
+    # Stamp workspace-scoped records across all 4 tables via API
+    emb_resp = client.post(
+        "/api/v1/pipeline/embodied",
+        json={"workspace_id": ws_pod, "gpu_tier": "thor_128gb", "target_hz": 10.0},
+    )
+    assert emb_resp.status_code == 200
+    pod_receipt_id = emb_resp.json()["receipt"]["receipt_id"]
+
+    rollout_resp = client.post(
+        "/api/v1/rollouts",
+        json={
+            "name": "Robot Pod A Embodied Rollout",
+            "candidate_label": "thor_128gb_recosplat_drivemot",
+            "baseline_label": "orin_agx_baseline",
+            "workspace_id": ws_pod,
+        },
+    )
+    assert rollout_resp.status_code == 200
+    assert rollout_resp.json()["rollout"]["workspace_id"] == ws_pod
+
+    rev_resp = client.post(
+        "/api/v1/reviews",
+        json={
+            "target_receipt_id": pod_receipt_id,
+            "decision": "revise",
+            "reviewer_role": "robotics_lead",
+            "note": "Awaiting live Thor hardware trace.",
+            "workspace_id": ws_pod,
+        },
+    )
+    assert rev_resp.status_code == 200
+    assert rev_resp.json()["review"]["workspace_id"] == ws_pod
+
+    cal_resp = client.post(
+        "/api/v1/telemetry/calibrate",
+        json={
+            "predicted_ttft_ms": 65.0,
+            "predicted_tpot_ms": 12.0,
+            "observed_ttft_ms": 68.0,
+            "observed_tpot_ms": 12.5,
+            "observed_gpu_util_pct": 71.0,
+            "observed_rdma_gbps": 280.0,
+            "source_kind": "synthetic_replay",
+            "cluster_label": "robot-pod-a-sim",
+            "workspace_id": ws_pod,
+        },
+    )
+    assert cal_resp.status_code == 200
+    assert cal_resp.json()["workspace_id"] == ws_pod
+
+    # Query with ?workspace_id=robot-pod-a returns ONLY robot-pod-a records
+    pod_chain = client.get(f"/api/v1/audit/chain?workspace_id={ws_pod}").json()
+    default_chain = client.get("/api/v1/audit/chain?workspace_id=default").json()
+    assert pod_chain["valid"] is True
+    assert pod_chain["workspace_id"] == ws_pod
+    assert len(pod_chain["entries"]) >= 2
+    assert all(
+        e["receipt"]["inputs"].get("workspace_id") == ws_pod
+        for e in pod_chain["entries"]
+    )
+    assert len(default_chain["entries"]) >= 3
+    assert all(
+        e["receipt"]["receipt_id"] != pod_receipt_id
+        for e in default_chain["entries"]
+    )
+
+    pod_rollouts = client.get(f"/api/v1/rollouts?workspace_id={ws_pod}").json()
+    assert pod_rollouts["total_rollouts"] == 1
+    assert pod_rollouts["rollouts"][0]["workspace_id"] == ws_pod
+
+    pod_reviews = client.get(f"/api/v1/reviews?workspace_id={ws_pod}").json()
+    assert pod_reviews["total_reviews"] == 1
+    assert pod_reviews["reviews"][0]["workspace_id"] == ws_pod
+
+    pod_cals = client.get(f"/api/v1/telemetry/calibrations?workspace_id={ws_pod}").json()
+    assert pod_cals["total_calibrations"] == 1
+    assert pod_cals["calibrations"][0]["workspace_id"] == ws_pod
+
+    # Verify automatic ALTER TABLE migration on a legacy v6 SQLite DB without workspace_id
+    import sqlite3
+
+    legacy_db = tmp_path / "legacy_v6.db"
+    conn = sqlite3.connect(str(legacy_db))
+    conn.execute(
+        """
+        CREATE TABLE audit_entries (
+            idx INTEGER PRIMARY KEY,
+            prev_hash TEXT NOT NULL,
+            entry_hash TEXT NOT NULL,
+            signature TEXT NOT NULL,
+            receipt_json TEXT NOT NULL,
+            created_at_utc TEXT NOT NULL
+        )
+        """
+    )
+    conn.execute(
+        """
+        CREATE TABLE meaning_reviews (
+            id TEXT PRIMARY KEY,
+            target_receipt_id TEXT NOT NULL,
+            decision TEXT NOT NULL,
+            reviewer_role TEXT NOT NULL,
+            note TEXT NOT NULL,
+            claims_allowed INTEGER NOT NULL,
+            created_at_utc TEXT NOT NULL
+        )
+        """
+    )
+    conn.execute(
+        """
+        CREATE TABLE telemetry_calibrations (
+            id TEXT PRIMARY KEY,
+            source_kind TEXT NOT NULL,
+            summary_json TEXT NOT NULL,
+            created_at_utc TEXT NOT NULL
+        )
+        """
+    )
+    conn.execute(
+        """
+        CREATE TABLE rollouts (
+            id TEXT PRIMARY KEY,
+            name TEXT NOT NULL,
+            candidate_label TEXT NOT NULL,
+            baseline_label TEXT NOT NULL,
+            stage TEXT NOT NULL,
+            status TEXT NOT NULL,
+            guardrails_json TEXT NOT NULL,
+            history_json TEXT NOT NULL,
+            receipt_id TEXT NOT NULL,
+            created_at_utc TEXT NOT NULL,
+            updated_at_utc TEXT NOT NULL
+        )
+        """
+    )
+    conn.commit()
+    conn.close()
+
+    migrated = LedgerStore(db_path=legacy_db, seed_genesis=True)
+    assert len(migrated.entries(workspace_id="default")) == 3
+    assert len(migrated.entries(workspace_id="robot-pod-a")) == 0
+    migrated.append("embodied_5plane", {"k": 1}, {"v": 2}, workspace_id="robot-pod-a")
+    assert len(migrated.entries(workspace_id="robot-pod-a")) == 1
+    migrated.close()
+
+
+def test_real_silicon_capture_kit_dry_runs(tmp_path: Path) -> None:
+    # 1. capture_vllm_trace.py --sample-file ... --dry-run
+    sample_prom = tmp_path / "sample_vllm.prom"
+    sample_prom.write_text(
+        'vllm:time_to_first_token_seconds{quantile="0.99"} 0.185\n'
+        'vllm:time_per_output_token_seconds{quantile="0.99"} 0.019\n'
+        'DCGM_FI_DEV_GPU_UTIL{gpu="0"} 81.2\n'
+        'pts_rdma_gbps{nic="mlx5_0"} 325.0\n',
+        encoding="utf-8",
+    )
+    p_vllm = subprocess.run(
+        [
+            sys.executable,
+            str(REPO_ROOT / "scripts" / "capture_vllm_trace.py"),
+            "--sample-file",
+            str(sample_prom),
+            "--predicted-ttft",
+            "180.0",
+            "--predicted-tpot",
+            "20.0",
+            "--cluster",
+            "h100-pod-01",
+            "--workspace-id",
+            "robot-pod-a",
+            "--dry-run",
+        ],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert p_vllm.returncode == 0, p_vllm.stdout + p_vllm.stderr
+    vllm_out = json.loads(p_vllm.stdout)
+    assert vllm_out["mode"] == "dry_run"
+    assert vllm_out["extracted_metrics"]["observed_ttft_ms"] == 185.0
+    assert vllm_out["extracted_metrics"]["observed_tpot_ms"] == 19.0
+    assert vllm_out["ingest_payload"]["workspace_id"] == "robot-pod-a"
+
+    # 2. capture_dcgm_nic.py --dry-run
+    p_dcgm = subprocess.run(
+        [
+            sys.executable,
+            str(REPO_ROOT / "scripts" / "capture_dcgm_nic.py"),
+            "--cluster",
+            "cpu-devbox",
+            "--workspace-id",
+            "robot-pod-a",
+            "--dry-run",
+        ],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert p_dcgm.returncode == 0, p_dcgm.stdout + p_dcgm.stderr
+    dcgm_out = json.loads(p_dcgm.stdout)
+    assert dcgm_out["mode"] == "dry_run"
+    assert isinstance(dcgm_out["hardware_detected"], bool)
+    assert dcgm_out["hardware_validated"] is False
+    assert dcgm_out["operator_schema_template"]["source_kind"] == "dcgm_nic_trace"
+    assert dcgm_out["operator_schema_template"]["workspace_id"] == "robot-pod-a"
+
+    # 3. replay_wam_stream.py --dry-run
+    p_wam = subprocess.run(
+        [
+            sys.executable,
+            str(REPO_ROOT / "scripts" / "replay_wam_stream.py"),
+            "--workspace-id",
+            "robot-pod-a",
+            "--gpu-tier",
+            "thor_128gb",
+            "--target-hz",
+            "10.0",
+            "--dry-run",
+        ],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert p_wam.returncode == 0, p_wam.stdout + p_wam.stderr
+    wam_out = json.loads(p_wam.stdout)
+    assert wam_out["mode"] == "dry_run"
+    assert wam_out["request_payload"]["workspace_id"] == "robot-pod-a"
+    assert wam_out["request_payload"]["gpu_tier"] == "thor_128gb"
+    assert wam_out["request_payload"]["target_hz"] == 10.0
+
 
 
 

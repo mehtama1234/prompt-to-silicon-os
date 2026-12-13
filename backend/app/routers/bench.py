@@ -8,7 +8,7 @@ from fastapi import APIRouter, Depends
 from pydantic import BaseModel, Field
 
 from app.core.auth import require_write_auth
-from app.engines.pipeline import simulate_end_to_end_pipeline
+from app.engines.pipeline import simulate_embodied_pipeline, simulate_end_to_end_pipeline
 from app.engines.registry import get_plane
 from app.state import AppState, get_app_state
 
@@ -86,6 +86,32 @@ class PipelineSimulateRequest(BaseModel):
     slo_tpot_ms: float = Field(35.0, gt=0.0, le=5000.0)
 
 
+class EmbodiedPipelineRequest(BaseModel):
+    workspace_id: str = Field("default", min_length=1, max_length=64)
+    qps: float = Field(10.0, gt=0.0, le=100000.0)
+    prompt_tokens: int = Field(1024, ge=16, le=262144)
+    slm_share_pct: float = Field(80.0, ge=0.0, le=100.0)
+    link_gbps: float = Field(400.0, gt=0.0, le=3200.0)
+    rtt_ms: float = Field(0.5, gt=0.0, le=500.0)
+    num_views: int = Field(256, ge=1, le=2000)
+    kv_compression_mode: Literal[
+        "full_kv", "early_truncation", "hybrid_selective"
+    ] = "hybrid_selective"
+    render_compare_enabled: bool = True
+    expert_mode: Literal[
+        "no_visual_expert",
+        "always_on_visual_expert",
+        "plugin_pruned_at_inference",
+    ] = "plugin_pruned_at_inference"
+    teacher_type: Literal["dinov3", "metric_depth"] = "dinov3"
+    unlabeled_video_hours: int = Field(1000, ge=0, le=10000)
+    corruption_severity: float = Field(0.0, ge=0.0, le=1.0)
+    target_hz: float = Field(10.0, gt=0.0, le=120.0)
+    gpu_tier: Literal[
+        "orin_agx_64gb", "thor_128gb", "rtx_6000_ada", "h100_80gb"
+    ] = "thor_128gb"
+
+
 def _ledger_head_summary(entry: dict[str, Any]) -> dict[str, Any]:
     return {
         "index": entry["index"],
@@ -154,6 +180,27 @@ def pipeline_simulate(
     inputs = payload.model_dump()
     result = simulate_end_to_end_pipeline(**inputs)
     entry = state.ledger.append("pipeline", inputs, result)
+    state.metrics.inc_pipeline_run()
+    return {
+        "result": result,
+        "receipt": entry["receipt"],
+        "ledger_head": _ledger_head_summary(entry),
+    }
+
+
+@router.post("/pipeline/embodied", dependencies=[Depends(require_write_auth)])
+def pipeline_embodied(
+    payload: EmbodiedPipelineRequest,
+    state: AppState = Depends(get_app_state),
+) -> dict[str, Any]:
+    inputs = payload.model_dump()
+    result = simulate_embodied_pipeline(**inputs)
+    entry = state.ledger.append(
+        "embodied_5plane",
+        inputs,
+        result,
+        workspace_id=payload.workspace_id,
+    )
     state.metrics.inc_pipeline_run()
     return {
         "result": result,
