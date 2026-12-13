@@ -4,11 +4,15 @@ import { useCallback, useEffect, useState } from "react";
 import { Accent, TitleBlock } from "@/components/Chrome";
 import {
   calibrateTelemetry,
+  ingestRawTelemetry,
   runPipeline,
   type PipelineSimulateRequest,
   type PipelineSimulateResponse,
   type TelemetryCalibrateRequest,
   type TelemetryCalibrateResponse,
+  type TelemetryFormatHint,
+  type TelemetryIngestRequest,
+  type TelemetryIngestResponse,
   type TelemetrySourceKind,
 } from "@/lib/api";
 
@@ -76,8 +80,13 @@ export default function Sheet06PipelinePage() {
 
   const [observed, setObserved] = useState(INITIAL_OBSERVED);
   const [calResp, setCalResp] = useState<TelemetryCalibrateResponse | null>(null);
+  const [rawParsed, setRawParsed] = useState<TelemetryIngestResponse["parsed"] | null>(null);
   const [calLoading, setCalLoading] = useState(false);
   const [calError, setCalError] = useState<string | null>(null);
+
+  const [telemetryMode, setTelemetryMode] = useState<"manual" | "raw">("manual");
+  const [formatHint, setFormatHint] = useState<TelemetryFormatHint>("auto");
+  const [rawPayload, setRawPayload] = useState<string>("");
 
   const executePipeline = useCallback(async (req: PipelineSimulateRequest) => {
     setPipeLoading(true);
@@ -110,9 +119,35 @@ export default function Sheet06PipelinePage() {
     });
   };
 
+  const handleLoadSampleProm = () => {
+    const predTtftSec = ((pipeResp?.result?.e2e_ttft_p99_ms ?? 130.0) * 1.07) / 1000;
+    const predTpotSec = ((pipeResp?.result?.e2e_tpot_p99_ms ?? 19.5) * 1.08) / 1000;
+    const rdmaGbps = Number((params.link_gbps * 0.79).toFixed(1));
+    const sample = [
+      "# HELP vllm:time_to_first_token_seconds Time to first token in seconds",
+      "# TYPE vllm:time_to_first_token_seconds gauge",
+      `vllm:time_to_first_token_seconds{model_name="llama-3.1-70b",quantile="0.99"} ${predTtftSec.toFixed(4)}`,
+      "# HELP vllm:time_per_output_token_seconds Time per output token in seconds",
+      "# TYPE vllm:time_per_output_token_seconds gauge",
+      `vllm:time_per_output_token_seconds{model_name="llama-3.1-70b",quantile="0.99"} ${predTpotSec.toFixed(4)}`,
+      "# HELP DCGM_FI_DEV_GPU_UTIL GPU utilization percentage",
+      `DCGM_FI_DEV_GPU_UTIL{gpu="0",Hostname="h100-sxm-pod04"} 76.4`,
+      "# HELP pts_rdma_gbps Observed RoCEv2 RDMA throughput in Gbps",
+      `pts_rdma_gbps{nic="mlx5_0",fabric="rocev2"} ${rdmaGbps}`,
+    ].join("\n");
+    setRawPayload(sample);
+    setFormatHint("prometheus_vllm");
+    setObserved((prev) => ({
+      ...prev,
+      source_kind: "vllm_trace",
+      cluster_label: "h100-sxm-pod04-rocev2",
+    }));
+  };
+
   const handleCalibrate = async () => {
     setCalLoading(true);
     setCalError(null);
+    setRawParsed(null);
     try {
       const payload: TelemetryCalibrateRequest = {
         predicted_ttft_ms: pipeResp?.result?.e2e_ttft_p99_ms ?? 130.0,
@@ -128,6 +163,35 @@ export default function Sheet06PipelinePage() {
       setCalResp(data);
     } catch (err) {
       setCalError(err instanceof Error ? err.message : "Telemetry calibration failed.");
+    } finally {
+      setCalLoading(false);
+    }
+  };
+
+  const handleRawIngest = async () => {
+    setCalLoading(true);
+    setCalError(null);
+    try {
+      const payload: TelemetryIngestRequest = {
+        raw_payload: rawPayload,
+        format_hint: formatHint,
+        predicted_ttft_ms: pipeResp?.result?.e2e_ttft_p99_ms ?? 130.0,
+        predicted_tpot_ms: pipeResp?.result?.e2e_tpot_p99_ms ?? 19.5,
+        source_kind: observed.source_kind,
+        cluster_label: observed.cluster_label.trim() || "unnamed-cluster",
+      };
+      const data = await ingestRawTelemetry(payload);
+      setCalResp(data);
+      setRawParsed(data.parsed);
+      setObserved((prev) => ({
+        ...prev,
+        observed_ttft_ms: data.parsed.observed_ttft_ms,
+        observed_tpot_ms: data.parsed.observed_tpot_ms,
+        observed_gpu_util_pct: data.parsed.observed_gpu_util_pct,
+        observed_rdma_gbps: data.parsed.observed_rdma_gbps,
+      }));
+    } catch (err) {
+      setCalError(err instanceof Error ? err.message : "Raw trace ingestion failed.");
     } finally {
       setCalLoading(false);
     }
@@ -204,7 +268,7 @@ export default function Sheet06PipelinePage() {
             }}
           >
             <div style={{ maxWidth: 740, minWidth: 0 }}>
-              <p className="eyebrow">Sheet 06 / 06 · Unified End-to-End Pipeline</p>
+              <p className="eyebrow">Sheet 06 / 07 · Unified End-to-End Pipeline</p>
               <h1 style={{ marginTop: 8 }}>
                 <Accent text="Couple *all three planes* into one latency waterfall, then calibrate." />
               </h1>
@@ -216,9 +280,9 @@ export default function Sheet06PipelinePage() {
               </p>
             </div>
             <TitleBlock
-              sheet="SHEET 06 / 06"
+              sheet="SHEET 06 / 07"
               title="End-to-End Pipeline"
-              rev="REV 2.0"
+              rev="REV 3.0"
               date="2026-12"
               status="COUPLED SIM"
               dark
@@ -734,7 +798,7 @@ export default function Sheet06PipelinePage() {
               justifyContent: "space-between",
               alignItems: "flex-end",
               gap: 16,
-              marginBottom: 24,
+              marginBottom: 20,
             }}
           >
             <div>
@@ -748,172 +812,323 @@ export default function Sheet06PipelinePage() {
                 diagnosis.
               </p>
             </div>
+            {telemetryMode === "manual" ? (
+              <button
+                type="button"
+                className="cta ghost"
+                data-testid="load-sample-trace-btn"
+                onClick={handleLoadSampleTrace}
+              >
+                Load Sample vLLM/NIC Trace
+              </button>
+            ) : (
+              <button
+                type="button"
+                className="cta ghost"
+                data-testid="load-sample-prom-btn"
+                onClick={handleLoadSampleProm}
+              >
+                Load Sample vLLM /metrics
+              </button>
+            )}
+          </div>
+
+          {/* Mode Toggle: Manual Metrics vs Raw Prometheus / JSON Trace */}
+          <div className="seg" role="group" aria-label="Telemetry input mode" style={{ marginBottom: 20 }}>
             <button
               type="button"
-              className="cta ghost"
-              data-testid="load-sample-trace-btn"
-              onClick={handleLoadSampleTrace}
+              aria-pressed={telemetryMode === "manual"}
+              data-testid="manual-metrics-tab"
+              onClick={() => setTelemetryMode("manual")}
             >
-              Load Sample vLLM/NIC Trace
+              Manual Metrics
+            </button>
+            <button
+              type="button"
+              aria-pressed={telemetryMode === "raw"}
+              data-testid="raw-trace-tab"
+              onClick={() => setTelemetryMode("raw")}
+            >
+              Raw Prometheus / JSON Trace
             </button>
           </div>
 
           <div className="grid g2">
             {/* Left: Observed Trace Ingestion Form */}
             <div className="sheet">
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
                 <div>
                   <p className="eyebrow">Ingested Cluster Trace</p>
-                  <h3 style={{ fontSize: 22, marginTop: 4 }}>OBSERVED (Ingested Trace)</h3>
+                  <h3 style={{ fontSize: 22, marginTop: 4 }}>
+                    {telemetryMode === "manual"
+                      ? "OBSERVED (Manual Counters)"
+                      : "OBSERVED (Raw /metrics or JSON)"}
+                  </h3>
                 </div>
-                <span className="badge">INPUT TRACE</span>
+                <span className="badge">
+                  {telemetryMode === "manual" ? "INPUT TRACE" : "RAW PARSER"}
+                </span>
               </div>
 
-              <div
-                style={{
-                  display: "grid",
-                  gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))",
-                  gap: 12,
-                  marginTop: 16,
-                }}
-              >
-                <div>
-                  <label
-                    htmlFor="cal-source-kind"
-                    className="mono"
-                    style={{ fontSize: 12, color: "#5e5045", display: "block", marginBottom: 4 }}
+              {telemetryMode === "manual" ? (
+                <>
+                  <div
+                    style={{
+                      display: "grid",
+                      gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))",
+                      gap: 12,
+                      marginTop: 16,
+                    }}
                   >
-                    Source Kind
-                  </label>
-                  <select
-                    id="cal-source-kind"
-                    value={observed.source_kind}
-                    onChange={(e) =>
-                      setObserved({
-                        ...observed,
-                        source_kind: e.target.value as TelemetrySourceKind,
-                      })
-                    }
-                  >
-                    <option value="vllm_trace">vllm_trace</option>
-                    <option value="sglang_trace">sglang_trace</option>
-                    <option value="dcgm_nic_trace">dcgm_nic_trace</option>
-                    <option value="synthetic_replay">synthetic_replay</option>
-                  </select>
-                </div>
+                    <div>
+                      <label
+                        htmlFor="cal-source-kind"
+                        className="mono"
+                        style={{ fontSize: 12, color: "#5e5045", display: "block", marginBottom: 4 }}
+                      >
+                        Source Kind
+                      </label>
+                      <select
+                        id="cal-source-kind"
+                        value={observed.source_kind}
+                        onChange={(e) =>
+                          setObserved({
+                            ...observed,
+                            source_kind: e.target.value as TelemetrySourceKind,
+                          })
+                        }
+                      >
+                        <option value="vllm_trace">vllm_trace</option>
+                        <option value="sglang_trace">sglang_trace</option>
+                        <option value="dcgm_nic_trace">dcgm_nic_trace</option>
+                        <option value="synthetic_replay">synthetic_replay</option>
+                      </select>
+                    </div>
 
-                <div>
-                  <label
-                    htmlFor="cal-cluster-label"
-                    className="mono"
-                    style={{ fontSize: 12, color: "#5e5045", display: "block", marginBottom: 4 }}
-                  >
-                    Cluster Label
-                  </label>
-                  <input
-                    id="cal-cluster-label"
-                    type="text"
-                    value={observed.cluster_label}
-                    onChange={(e) => setObserved({ ...observed, cluster_label: e.target.value })}
-                  />
-                </div>
+                    <div>
+                      <label
+                        htmlFor="cal-cluster-label"
+                        className="mono"
+                        style={{ fontSize: 12, color: "#5e5045", display: "block", marginBottom: 4 }}
+                      >
+                        Cluster Label
+                      </label>
+                      <input
+                        id="cal-cluster-label"
+                        type="text"
+                        value={observed.cluster_label}
+                        onChange={(e) => setObserved({ ...observed, cluster_label: e.target.value })}
+                      />
+                    </div>
 
-                <div>
-                  <label
-                    htmlFor="cal-obs-ttft"
-                    className="mono"
-                    style={{ fontSize: 12, color: "#5e5045", display: "block", marginBottom: 4 }}
-                  >
-                    Observed TTFT (ms)
-                  </label>
-                  <input
-                    id="cal-obs-ttft"
-                    type="number"
-                    step="0.1"
-                    min="0.1"
-                    value={observed.observed_ttft_ms}
-                    onChange={(e) =>
-                      setObserved({ ...observed, observed_ttft_ms: Number(e.target.value) })
-                    }
-                    style={INPUT_STYLE}
-                  />
-                </div>
+                    <div>
+                      <label
+                        htmlFor="cal-obs-ttft"
+                        className="mono"
+                        style={{ fontSize: 12, color: "#5e5045", display: "block", marginBottom: 4 }}
+                      >
+                        Observed TTFT (ms)
+                      </label>
+                      <input
+                        id="cal-obs-ttft"
+                        type="number"
+                        step="0.1"
+                        min="0.1"
+                        value={observed.observed_ttft_ms}
+                        onChange={(e) =>
+                          setObserved({ ...observed, observed_ttft_ms: Number(e.target.value) })
+                        }
+                        style={INPUT_STYLE}
+                      />
+                    </div>
 
-                <div>
-                  <label
-                    htmlFor="cal-obs-tpot"
-                    className="mono"
-                    style={{ fontSize: 12, color: "#5e5045", display: "block", marginBottom: 4 }}
-                  >
-                    Observed TPOT (ms)
-                  </label>
-                  <input
-                    id="cal-obs-tpot"
-                    type="number"
-                    step="0.1"
-                    min="0.1"
-                    value={observed.observed_tpot_ms}
-                    onChange={(e) =>
-                      setObserved({ ...observed, observed_tpot_ms: Number(e.target.value) })
-                    }
-                    style={INPUT_STYLE}
-                  />
-                </div>
+                    <div>
+                      <label
+                        htmlFor="cal-obs-tpot"
+                        className="mono"
+                        style={{ fontSize: 12, color: "#5e5045", display: "block", marginBottom: 4 }}
+                      >
+                        Observed TPOT (ms)
+                      </label>
+                      <input
+                        id="cal-obs-tpot"
+                        type="number"
+                        step="0.1"
+                        min="0.1"
+                        value={observed.observed_tpot_ms}
+                        onChange={(e) =>
+                          setObserved({ ...observed, observed_tpot_ms: Number(e.target.value) })
+                        }
+                        style={INPUT_STYLE}
+                      />
+                    </div>
 
-                <div>
-                  <label
-                    htmlFor="cal-obs-gpu"
-                    className="mono"
-                    style={{ fontSize: 12, color: "#5e5045", display: "block", marginBottom: 4 }}
-                  >
-                    Observed GPU Util (%)
-                  </label>
-                  <input
-                    id="cal-obs-gpu"
-                    type="number"
-                    step="0.5"
-                    min="0"
-                    max="100"
-                    value={observed.observed_gpu_util_pct}
-                    onChange={(e) =>
-                      setObserved({ ...observed, observed_gpu_util_pct: Number(e.target.value) })
-                    }
-                    style={INPUT_STYLE}
-                  />
-                </div>
+                    <div>
+                      <label
+                        htmlFor="cal-obs-gpu"
+                        className="mono"
+                        style={{ fontSize: 12, color: "#5e5045", display: "block", marginBottom: 4 }}
+                      >
+                        Observed GPU Util (%)
+                      </label>
+                      <input
+                        id="cal-obs-gpu"
+                        type="number"
+                        step="0.5"
+                        min="0"
+                        max="100"
+                        value={observed.observed_gpu_util_pct}
+                        onChange={(e) =>
+                          setObserved({ ...observed, observed_gpu_util_pct: Number(e.target.value) })
+                        }
+                        style={INPUT_STYLE}
+                      />
+                    </div>
 
-                <div>
-                  <label
-                    htmlFor="cal-obs-rdma"
-                    className="mono"
-                    style={{ fontSize: 12, color: "#5e5045", display: "block", marginBottom: 4 }}
-                  >
-                    Observed RDMA (Gbps)
-                  </label>
-                  <input
-                    id="cal-obs-rdma"
-                    type="number"
-                    step="1"
-                    min="0"
-                    value={observed.observed_rdma_gbps}
-                    onChange={(e) =>
-                      setObserved({ ...observed, observed_rdma_gbps: Number(e.target.value) })
-                    }
-                    style={INPUT_STYLE}
-                  />
-                </div>
-              </div>
+                    <div>
+                      <label
+                        htmlFor="cal-obs-rdma"
+                        className="mono"
+                        style={{ fontSize: 12, color: "#5e5045", display: "block", marginBottom: 4 }}
+                      >
+                        Observed RDMA (Gbps)
+                      </label>
+                      <input
+                        id="cal-obs-rdma"
+                        type="number"
+                        step="1"
+                        min="0"
+                        value={observed.observed_rdma_gbps}
+                        onChange={(e) =>
+                          setObserved({ ...observed, observed_rdma_gbps: Number(e.target.value) })
+                        }
+                        style={INPUT_STYLE}
+                      />
+                    </div>
+                  </div>
 
-              <button
-                type="button"
-                className="cta"
-                disabled={calLoading}
-                data-testid="run-calibration-btn"
-                onClick={() => void handleCalibrate()}
-                style={{ width: "100%", marginTop: 18 }}
-              >
-                {calLoading ? "Running Residual Calibration…" : "Run Residual Calibration"}
-              </button>
+                  <button
+                    type="button"
+                    className="cta"
+                    disabled={calLoading}
+                    data-testid="run-calibration-btn"
+                    onClick={() => void handleCalibrate()}
+                    style={{ width: "100%", marginTop: 18 }}
+                  >
+                    {calLoading ? "Running Residual Calibration…" : "Run Residual Calibration"}
+                  </button>
+                </>
+              ) : (
+                <>
+                  <div
+                    style={{
+                      display: "grid",
+                      gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))",
+                      gap: 12,
+                      marginTop: 16,
+                    }}
+                  >
+                    <div>
+                      <label
+                        htmlFor="raw-format-hint"
+                        className="mono"
+                        style={{ fontSize: 12, color: "#5e5045", display: "block", marginBottom: 4 }}
+                      >
+                        Format Hint
+                      </label>
+                      <select
+                        id="raw-format-hint"
+                        value={formatHint}
+                        onChange={(e) => setFormatHint(e.target.value as TelemetryFormatHint)}
+                      >
+                        <option value="auto">auto (Detect Format)</option>
+                        <option value="prometheus_vllm">prometheus_vllm</option>
+                        <option value="json_trace">json_trace</option>
+                      </select>
+                    </div>
+
+                    <div>
+                      <label
+                        htmlFor="raw-source-kind"
+                        className="mono"
+                        style={{ fontSize: 12, color: "#5e5045", display: "block", marginBottom: 4 }}
+                      >
+                        Source Kind
+                      </label>
+                      <select
+                        id="raw-source-kind"
+                        value={observed.source_kind}
+                        onChange={(e) =>
+                          setObserved({
+                            ...observed,
+                            source_kind: e.target.value as TelemetrySourceKind,
+                          })
+                        }
+                      >
+                        <option value="vllm_trace">vllm_trace</option>
+                        <option value="sglang_trace">sglang_trace</option>
+                        <option value="dcgm_nic_trace">dcgm_nic_trace</option>
+                        <option value="synthetic_replay">synthetic_replay</option>
+                      </select>
+                    </div>
+
+                    <div>
+                      <label
+                        htmlFor="raw-cluster-label"
+                        className="mono"
+                        style={{ fontSize: 12, color: "#5e5045", display: "block", marginBottom: 4 }}
+                      >
+                        Cluster Label
+                      </label>
+                      <input
+                        id="raw-cluster-label"
+                        type="text"
+                        value={observed.cluster_label}
+                        onChange={(e) => setObserved({ ...observed, cluster_label: e.target.value })}
+                      />
+                    </div>
+                  </div>
+
+                  <div style={{ marginTop: 14 }}>
+                    <label
+                      htmlFor="raw-trace-payload"
+                      className="mono"
+                      style={{ fontSize: 12, color: "#5e5045", display: "block", marginBottom: 4 }}
+                    >
+                      Raw Prometheus /metrics or JSON Trace Payload
+                    </label>
+                    <textarea
+                      id="raw-trace-payload"
+                      data-testid="raw-trace-textarea"
+                      rows={8}
+                      value={rawPayload}
+                      onChange={(e) => setRawPayload(e.target.value)}
+                      placeholder="Paste Prometheus /metrics lines (vllm:time_to_first_token_seconds, DCGM_FI_DEV_GPU_UTIL, pts_rdma_gbps) or click 'Load Sample vLLM /metrics' above..."
+                      style={{
+                        font: "400 12px/1.5 'JetBrains Mono', monospace",
+                        color: "#211a16",
+                        background: "#f4ede1",
+                        border: "1.5px solid #211a16",
+                        borderRadius: 6,
+                        padding: 12,
+                        width: "100%",
+                        resize: "vertical",
+                      }}
+                    />
+                  </div>
+
+                  <button
+                    type="button"
+                    className="cta rust"
+                    disabled={calLoading || !rawPayload.trim()}
+                    data-testid="run-raw-ingest-btn"
+                    onClick={() => void handleRawIngest()}
+                    style={{ width: "100%", marginTop: 14 }}
+                  >
+                    {calLoading ? "Parsing & Calibrating…" : "Parse & Calibrate Raw Trace"}
+                  </button>
+                </>
+              )}
             </div>
 
             {/* Right: Predicted vs Observed Residual Output */}
@@ -935,6 +1150,27 @@ export default function Sheet06PipelinePage() {
               {calError && (
                 <div className="notice" style={{ marginTop: 14, borderColor: "#a23026", color: "#a23026" }}>
                   <strong>Calibration Error:</strong> {calError}
+                </div>
+              )}
+
+              {rawParsed && (
+                <div
+                  className="notice"
+                  data-testid="raw-parsed-summary"
+                  style={{ marginTop: 14, background: "#f4ede1", padding: "10px 14px" }}
+                >
+                  <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", gap: 8, alignItems: "center" }}>
+                    <span className="eyebrow">Parsed Raw Trace</span>
+                    <span className="badge rust">
+                      {rawParsed.detected_format} · {rawParsed.parsed_metric_count} metrics
+                    </span>
+                  </div>
+                  <p className="mono" style={{ margin: "6px 0 0", fontSize: 12, color: "#211a16" }}>
+                    TTFT: <strong>{rawParsed.observed_ttft_ms.toFixed(2)} ms</strong> · TPOT:{" "}
+                    <strong>{rawParsed.observed_tpot_ms.toFixed(2)} ms</strong> · GPU Util:{" "}
+                    <strong>{rawParsed.observed_gpu_util_pct.toFixed(1)}%</strong> · RDMA:{" "}
+                    <strong>{rawParsed.observed_rdma_gbps.toFixed(1)} Gbps</strong>
+                  </p>
                 </div>
               )}
 
@@ -1001,9 +1237,8 @@ export default function Sheet06PipelinePage() {
                 </div>
               ) : (
                 <p style={{ marginTop: 16, fontSize: 14, color: "#5e5045" }}>
-                  Load a sample trace or enter observed cluster latencies on the left, then click{" "}
-                  <strong>Run Residual Calibration</strong> to compute signed residuals and detect
-                  model drift.
+                  Load a sample trace or paste raw Prometheus /metrics on the left, then run
+                  calibration to compute signed residuals and detect model drift.
                 </p>
               )}
             </div>

@@ -349,3 +349,139 @@ export function submitReview(
     body: JSON.stringify(body),
   });
 }
+
+// ---------------------------------------------------------------------------
+// v3.0 Endpoints: Pareto Optimizer, A/B Counterfactual Diff & Raw Trace Ingest
+// ---------------------------------------------------------------------------
+
+export interface ParetoSweepRequest {
+  qps: number;
+  prompt_tokens: number;
+  kv_hit_rate: number;
+  slo_ttft_ms: number;
+  slo_tpot_ms: number;
+}
+
+export interface ParetoCandidate {
+  label: string;
+  mode: "colocated" | "disaggregated_xpyd" | string;
+  slm_share_pct: number;
+  quant_bits: number;
+  link_gbps: number;
+  e2e_ttft_p99_ms: number;
+  e2e_tpot_p99_ms: number;
+  e2e_blended_cost_per_m_usd: number;
+  slo_verdict: string;
+  dominant_bottleneck_layer: string;
+  is_pareto_optimal: boolean;
+}
+
+export interface ParetoFrontierData {
+  total_candidates: number;
+  pareto_count: number;
+  passing_count: number;
+  slo_ttft_ms: number;
+  slo_tpot_ms: number;
+  smallest_physical_experiment: string;
+  recommended_candidate: ParetoCandidate | null;
+  candidates: ParetoCandidate[];
+  hardware_validated?: boolean;
+  claims_allowed?: boolean;
+}
+
+export interface ParetoSweepResponse {
+  frontier: ParetoFrontierData;
+  receipt: ReceiptPayload;
+  ledger_head: LedgerHeadSummary | string;
+}
+
+export interface CompareArchitecturesRequest {
+  baseline: PipelineSimulateRequest;
+  candidate: PipelineSimulateRequest;
+}
+
+export interface ArchitectureComparison {
+  ttft_delta_ms: number;
+  ttft_change_pct: number;
+  tpot_delta_ms: number;
+  tpot_change_pct: number;
+  cost_delta_usd_per_m: number;
+  cost_change_pct: number;
+  estimated_annual_cost_delta_usd: number;
+  slo_transition: string;
+  winner_verdict: string;
+  smallest_physical_experiment: string;
+  baseline_result: PipelineSimulateResult;
+  candidate_result: PipelineSimulateResult;
+  hardware_validated: boolean;
+  claims_allowed: boolean;
+}
+
+export interface CompareArchitecturesResponse {
+  comparison: ArchitectureComparison;
+  receipt: ReceiptPayload;
+  ledger_head: LedgerHeadSummary | string;
+}
+
+export type TelemetryFormatHint = "auto" | "prometheus_vllm" | "json_trace";
+
+export interface TelemetryIngestRequest {
+  raw_payload: string;
+  format_hint: TelemetryFormatHint;
+  predicted_ttft_ms: number;
+  predicted_tpot_ms: number;
+  source_kind: TelemetrySourceKind;
+  cluster_label: string;
+}
+
+export interface TelemetryParsedSummary {
+  detected_format: string;
+  observed_ttft_ms: number;
+  observed_tpot_ms: number;
+  observed_gpu_util_pct: number;
+  observed_rdma_gbps: number;
+  parsed_metric_count: number;
+}
+
+export interface TelemetryIngestResponse {
+  id: string;
+  source_kind: TelemetrySourceKind | string;
+  cluster_label: string;
+  ttft_residual_ms: number;
+  ttft_error_pct: number;
+  tpot_residual_ms: number;
+  tpot_error_pct: number;
+  calibration_status: string;
+  diagnosis: string;
+  parsed: TelemetryParsedSummary;
+  hardware_validated: boolean;
+  claims_allowed: boolean;
+}
+
+export function runParetoSweep(
+  body: ParetoSweepRequest
+): Promise<ParetoSweepResponse> {
+  return fetchJson<ParetoSweepResponse>("/api/v1/optimizer/pareto", {
+    method: "POST",
+    body: JSON.stringify(body),
+  });
+}
+
+export function compareArchitectures(
+  body: CompareArchitecturesRequest
+): Promise<CompareArchitecturesResponse> {
+  return fetchJson<CompareArchitecturesResponse>("/api/v1/optimizer/compare", {
+    method: "POST",
+    body: JSON.stringify(body),
+  });
+}
+
+export function ingestRawTelemetry(
+  body: TelemetryIngestRequest
+): Promise<TelemetryIngestResponse> {
+  return fetchJson<TelemetryIngestResponse>("/api/v1/telemetry/ingest", {
+    method: "POST",
+    body: JSON.stringify(body),
+  });
+}
+

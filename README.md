@@ -17,23 +17,25 @@ Prompt-to-Silicon OS brings three interconnected research corpora into one Sense
 
 **Total:** 24 core topics, **96 SOTA subtopics** (each with *Core Why Question*, *Research Problem*, *Solution Approaches*, and *Open Gap*), **24 verified Zero-GPU labs**, and a live **3-Plane Engineering Bench** backed by an append-only SHA-256 hash-chained audit ledger.
 
-## Architectural Sheets (6 Sheets)
+## Architectural Sheets (7 Sheets)
 
 1. **Sheet 01 (`/`) — The Prompt-to-Silicon Bench:** Interactive **Exploded / Assembled** 5-layer vector stack diagram (`Wire → Router → Disaggregated GPUs → RDMA KV Pool → Silicon Roofline`), `Always · 01..03` invariants, and `GHOSTS` live-hardware honesty cards.
 2. **Sheet 02 (`/bench`) — Live 3-Plane Engineering Bench:** Interactive parameter sliders wired to FastAPI (`POST /api/v1/bench/{llm,slm,fabric}`), inline vector charts, explicit disproof conditions, and deterministic SHA-256 receipts per run.
 3. **Sheet 03 (`/sota`) — 96-Subtopic SOTA Atlas:** Filterable by Plane, Fundamental Limit, or free-text search (plus `⌘K` global quick-jump palette).
 4. **Sheet 04 (`/evidence`) — Provenance, 24 Labs & Audit Vault:** All 24 Zero-GPU lab results, durable SQLite WAL hash-chained audit ledger, `Verify intact chain`, `Simulate 1-byte tamper`, downloadable JSON Audit Bundle, and Human Meaning Review gate (`Accept / Revise / Reject`).
 5. **Sheet 05 (`/deck`) — Executive Architecture Deck:** Printable 6-sheet technical briefing.
-6. **Sheet 06 (`/pipeline`) — Unified End-to-End Pipeline & Telemetry Calibration:** Coupled 5-stage vector latency waterfall (`Wire → Router → Prefill → RDMA KV → Decode`) + Bounded Decision Receipt + Predicted-vs-Observed cluster trace calibration (`vllm_trace` / `sglang_trace` / `dcgm_nic_trace` / `synthetic_replay`).
+6. **Sheet 06 (`/pipeline`) — Unified End-to-End Pipeline & Telemetry Calibration:** Coupled 5-stage vector latency waterfall (`Wire → Router → Prefill → RDMA KV → Decode`) + Bounded Decision Receipt + Predicted-vs-Observed calibration supporting manual metrics and raw Prometheus/vLLM or SGLang JSON traces (`POST /api/v1/telemetry/ingest`).
+7. **Sheet 07 (`/optimizer`) — Counterfactual Diff & Pareto Frontier Studio:** Live 24-candidate Cost-vs-TTFT SVG Pareto frontier sweep (`POST /api/v1/optimizer/pareto`) + side-by-side Candidate A vs Candidate B Counterfactual Diff with SHA-256 Diff Receipt and smallest physical experiment recommendation (`POST /api/v1/optimizer/compare`).
 
 ## Platform Vision & Production Architecture
 
 - **Vision & Epistemic Contract:** [`vision/PLATFORM-VISION.md`](vision/PLATFORM-VISION.md)
 - **Production Readiness & Scalability Matrix:** [`vision/PRODUCTION-READINESS-MATRIX.md`](vision/PRODUCTION-READINESS-MATRIX.md)
-- **Modular Backend:** `backend/app/core/{config,auth,observability}.py`, `backend/app/storage/ledger_store.py` (SQLite WAL durable store), `backend/app/engines/{registry,serving,pipeline,calibration,audit}.py`, and `backend/app/routers/{health,catalog,bench,governance}.py`.
-- **Offline Receipt Verification CLI:**
+- **Modular Backend:** `backend/app/core/{config,auth,observability}.py`, `backend/app/storage/ledger_store.py` (SQLite WAL durable store), `backend/app/engines/{registry,serving,pipeline,optimizer,calibration,trace_adapters,audit}.py`, and `backend/app/routers/{health,catalog,bench,optimizer,governance}.py`.
+- **Offline Receipt Verification & Edge Telemetry CLIs:**
   ```bash
   python3 scripts/verify_receipts.py --bundle audit-bundle.json
+  python3 scripts/ship_telemetry.py --input metrics.prom --predicted-ttft 180 --predicted-tpot 18 --dry-run
   ```
 - **Production Stack & Kubernetes:**
   - `deploy/docker-compose.prod.yml` (persistent SQLite WAL volume, `PTS_AUTH_MODE=token`, Prometheus `/metrics` scraping via `deploy/prometheus.yml`)

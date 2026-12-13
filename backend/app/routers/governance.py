@@ -11,6 +11,7 @@ from pydantic import BaseModel, Field
 from app.core.auth import require_write_auth
 from app.engines.audit import verify_chain
 from app.engines.calibration import calibrate_telemetry
+from app.engines.trace_adapters import parse_telemetry_payload
 from app.state import AppState, get_app_state
 
 router = APIRouter(prefix="/api/v1", tags=["governance"])
@@ -36,6 +37,15 @@ class TelemetryCalibrateRequest(BaseModel):
     observed_gpu_util_pct: float = Field(..., ge=0.0, le=100.0)
     observed_rdma_gbps: float = Field(..., ge=0.0)
     source_kind: Literal["synthetic_replay", "vllm_trace", "sglang_trace", "dcgm_nic_trace"]
+    cluster_label: str = Field("unspecified-cluster", min_length=1, max_length=128)
+
+
+class TelemetryIngestRequest(BaseModel):
+    raw_payload: str = Field(..., min_length=1)
+    format_hint: Literal["auto", "prometheus_vllm", "json_trace"] = "auto"
+    predicted_ttft_ms: float = Field(..., gt=0.0)
+    predicted_tpot_ms: float = Field(..., gt=0.0)
+    source_kind: Literal["synthetic_replay", "vllm_trace", "sglang_trace", "dcgm_nic_trace"] = "vllm_trace"
     cluster_label: str = Field("unspecified-cluster", min_length=1, max_length=128)
 
 
@@ -134,6 +144,38 @@ def post_telemetry_calibrate(
         **summary,
         "id": record["id"],
         "created_at_utc": record["created_at_utc"],
+        "calibration": record,
+        "summary": summary,
+    }
+
+
+@router.post("/telemetry/ingest", dependencies=[Depends(require_write_auth)])
+def post_telemetry_ingest(
+    payload: TelemetryIngestRequest,
+    state: AppState = Depends(get_app_state),
+) -> dict[str, Any]:
+    try:
+        parsed = parse_telemetry_payload(payload.raw_payload, format_hint=payload.format_hint)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+    summary = calibrate_telemetry(
+        predicted_ttft_ms=payload.predicted_ttft_ms,
+        predicted_tpot_ms=payload.predicted_tpot_ms,
+        observed_ttft_ms=parsed["observed_ttft_ms"],
+        observed_tpot_ms=parsed["observed_tpot_ms"],
+        observed_gpu_util_pct=parsed["observed_gpu_util_pct"],
+        observed_rdma_gbps=parsed["observed_rdma_gbps"],
+        source_kind=payload.source_kind,
+        cluster_label=payload.cluster_label,
+    )
+    record = state.ledger.record_calibration(payload.source_kind, summary)
+    state.metrics.inc_telemetry_calibration()
+    return {
+        **summary,
+        "id": record["id"],
+        "created_at_utc": record["created_at_utc"],
+        "parsed": parsed,
         "calibration": record,
         "summary": summary,
     }

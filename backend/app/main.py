@@ -8,14 +8,14 @@ from fastapi.responses import PlainTextResponse
 
 from app.core.config import Settings
 from app.core.observability import MetricsCollector, ObservabilityMiddleware
-from app.routers import bench, catalog, governance, health
+from app.routers import bench, catalog, governance, health, optimizer
 from app.state import AppState, get_app_state
 from app.storage.catalog import load_catalog
 from app.storage.ledger_store import LedgerStore
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
-    """Construct and wire a Prompt-to-Silicon OS v2.0 FastAPI application."""
+    """Construct and wire a Prompt-to-Silicon OS v3.0 FastAPI application."""
     cfg = settings or Settings.from_env()
     sota_topics, verified_labs = load_catalog(cfg.data_dir)
     ledger = LedgerStore(
@@ -31,7 +31,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         version=cfg.version,
         description=(
             "Modular deterministic zero-GPU serving simulators, coupled end-to-end "
-            "pipeline solver, telemetry calibration, SOTA taxonomy API, and durable "
+            "pipeline solver, counterfactual architecture optimizer, Pareto frontier "
+            "sweep, real-format telemetry calibration, SOTA taxonomy API, and durable "
             "SQLite WAL SHA-256 hash-chained audit ledger."
         ),
     )
@@ -57,6 +58,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     application.include_router(catalog.router)
     application.include_router(bench.router)
     application.include_router(governance.router)
+    application.include_router(optimizer.router)
 
     @application.get("/metrics", include_in_schema=False)
     def prometheus_metrics(state: AppState = Depends(get_app_state)) -> PlainTextResponse:

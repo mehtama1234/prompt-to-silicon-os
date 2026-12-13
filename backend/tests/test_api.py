@@ -36,8 +36,8 @@ def test_health_endpoint() -> None:
     assert body["hardware_validated"] is False
     assert body["claims_allowed"] is False
     assert body["review_status"] == "draft_awaiting_meaning_review"
-    # v2.0 metadata fields
-    assert body["version"] == "2.0.0"
+    # v3.0 metadata fields
+    assert body["version"] == "3.0.0"
     assert body["storage_mode"] in {"sqlite_memory", "sqlite_wal"}
     assert body["auth_mode"] in {"open", "token"}
     assert set(body["registered_planes"]) >= {"llm", "slm", "fabric"}
@@ -455,3 +455,269 @@ def test_offline_verify_receipts_cli(tmp_path: Path) -> None:
     bad_report = json.loads(bad_proc.stdout)
     assert bad_report["valid"] is False
     assert bad_report["first_broken_index"] == 0
+
+
+def test_optimizer_compare_counterfactual_and_receipt() -> None:
+    before_count = client.get("/api/v1/health").json()["ledger_entries"]
+    payload = {
+        "baseline": {
+            "qps": 40.0,
+            "prompt_tokens": 2048,
+            "kv_hit_rate": 0.4,
+            "mode": "colocated",
+            "slm_share_pct": 0.0,
+            "quant_bits": 16,
+            "eagle_alpha": 0.5,
+            "link_gbps": 100.0,
+            "buffer_bdp": 4.0,
+            "rtt_ms": 0.5,
+            "kv_gb": 4.0,
+            "rpki_enabled": True,
+            "slo_ttft_ms": 400.0,
+            "slo_tpot_ms": 35.0,
+        },
+        "candidate": {
+            "qps": 40.0,
+            "prompt_tokens": 2048,
+            "kv_hit_rate": 0.6,
+            "mode": "disaggregated_xpyd",
+            "slm_share_pct": 75.0,
+            "quant_bits": 4,
+            "eagle_alpha": 0.75,
+            "link_gbps": 400.0,
+            "buffer_bdp": 2.0,
+            "rtt_ms": 0.5,
+            "kv_gb": 4.0,
+            "rpki_enabled": True,
+            "slo_ttft_ms": 400.0,
+            "slo_tpot_ms": 35.0,
+        },
+    }
+    resp = client.post("/api/v1/optimizer/compare", json=payload)
+    assert resp.status_code == 200
+    body = resp.json()
+
+    comp = body["comparison"]
+    assert comp["ttft_delta_ms"] < 0.0
+    assert comp["cost_delta_usd_per_m"] < 0.0
+    assert comp["annualized_tokens_m"] > 0.0
+    assert comp["estimated_annual_cost_delta_usd"] < 0.0
+    assert comp["slo_transition"] in {
+        "BREACH_TO_PASS",
+        "PASS_TO_PASS",
+        "PASS_TO_BREACH",
+        "BREACH_TO_BREACH",
+    }
+    assert comp["winner_verdict"] == "CANDIDATE_DOMINATES"
+    assert comp["smallest_physical_experiment"]
+    assert comp["simulation_mode"] == "deterministic_zero_gpu_counterfactual"
+    assert comp["hardware_validated"] is False
+    assert comp["review_status"] == "draft_awaiting_meaning_review"
+    assert comp["claims_allowed"] is False
+
+    assert body["receipt"]["plane"] == "optimizer_diff"
+    assert body["ledger_head"]["index"] >= 3
+    after_count = client.get("/api/v1/health").json()["ledger_entries"]
+    assert after_count == before_count + 1
+    assert client.get("/api/v1/audit/chain").json()["valid"] is True
+
+
+def test_optimizer_pareto_frontier_sweep() -> None:
+    before_count = client.get("/api/v1/health").json()["ledger_entries"]
+    payload = {
+        "qps": 30.0,
+        "prompt_tokens": 2048,
+        "kv_hit_rate": 0.5,
+        "slo_ttft_ms": 400.0,
+        "slo_tpot_ms": 35.0,
+    }
+    resp = client.post("/api/v1/optimizer/pareto", json=payload)
+    assert resp.status_code == 200
+    body = resp.json()
+    frontier = body["frontier"]
+
+    assert frontier["total_candidates"] == 24
+    assert len(frontier["candidates"]) == 24
+    assert frontier["pareto_count"] >= 1
+    assert frontier["pareto_count"] == len(frontier["pareto_frontier"])
+    assert frontier["hardware_validated"] is False
+    assert frontier["claims_allowed"] is False
+    assert frontier["smallest_physical_experiment"]
+
+    # Verify non-dominance invariant across all 24 candidates
+    cands = frontier["candidates"]
+    for cand in cands:
+        dominated = any(
+            other["e2e_blended_cost_per_m_usd"] <= cand["e2e_blended_cost_per_m_usd"]
+            and other["e2e_ttft_p99_ms"] <= cand["e2e_ttft_p99_ms"]
+            and (
+                other["e2e_blended_cost_per_m_usd"] < cand["e2e_blended_cost_per_m_usd"]
+                or other["e2e_ttft_p99_ms"] < cand["e2e_ttft_p99_ms"]
+            )
+            for other in cands
+        )
+        assert cand["is_pareto_optimal"] is (not dominated)
+
+    # Verify recommended candidate is cheapest SLO-passing candidate (when any pass)
+    rec = frontier["recommended_candidate"]
+    passing = [c for c in cands if c["slo_verdict"] == "PASS_SIMULATED_SLO"]
+    if passing:
+        assert rec["slo_verdict"] == "PASS_SIMULATED_SLO"
+        assert rec["e2e_blended_cost_per_m_usd"] == min(
+            c["e2e_blended_cost_per_m_usd"] for c in passing
+        )
+    else:
+        assert rec["e2e_ttft_p99_ms"] == min(c["e2e_ttft_p99_ms"] for c in cands)
+
+    assert body["receipt"]["plane"] == "optimizer_pareto"
+    after_count = client.get("/api/v1/health").json()["ledger_entries"]
+    assert after_count == before_count + 1
+
+
+def test_telemetry_ingest_prometheus_json_and_errors() -> None:
+    prom_text = "\n".join(
+        [
+            "# HELP vllm:time_to_first_token_seconds Time to first token",
+            "# TYPE vllm:time_to_first_token_seconds summary",
+            'vllm:time_to_first_token_seconds{model="llama3-70b",quantile="0.50"} 0.120',
+            'vllm:time_to_first_token_seconds{model="llama3-70b",quantile="0.99"} 0.210',
+            'vllm:time_per_output_token_seconds{model="llama3-70b",quantile="0.99"} 0.022',
+            'DCGM_FI_DEV_GPU_UTIL{gpu="0"} 84.5',
+            'pts_rdma_gbps{nic="mlx5_0"} 340.0',
+        ]
+    )
+    r_prom = client.post(
+        "/api/v1/telemetry/ingest",
+        json={
+            "raw_payload": prom_text,
+            "format_hint": "auto",
+            "predicted_ttft_ms": 200.0,
+            "predicted_tpot_ms": 20.0,
+            "source_kind": "vllm_trace",
+            "cluster_label": "h100-prom-west",
+        },
+    )
+    assert r_prom.status_code == 200
+    b_prom = r_prom.json()
+    assert b_prom["parsed"]["detected_format"] == "prometheus_vllm"
+    assert b_prom["parsed"]["observed_ttft_ms"] == 210.0
+    assert b_prom["parsed"]["observed_tpot_ms"] == 22.0
+    assert b_prom["parsed"]["observed_gpu_util_pct"] == 84.5
+    assert b_prom["parsed"]["observed_rdma_gbps"] == 340.0
+    assert b_prom["parsed"]["parsed_metric_count"] >= 4
+    assert b_prom["calibration_status"] == "WITHIN_15PCT_TOLERANCE"
+    assert b_prom["id"].startswith("cal_")
+    assert b_prom["summary"]["observed_ttft_ms"] == 210.0
+
+    # JSON benchmark trace (SGLang style)
+    json_trace = json.dumps(
+        {
+            "ttft_p99_ms": 280.0,
+            "tpot_p99_ms": 31.0,
+            "gpu_util_pct": 92.0,
+            "rdma_gbps": 110.0,
+        }
+    )
+    r_json = client.post(
+        "/api/v1/telemetry/ingest",
+        json={
+            "raw_payload": json_trace,
+            "format_hint": "auto",
+            "predicted_ttft_ms": 190.0,
+            "predicted_tpot_ms": 20.0,
+            "source_kind": "sglang_trace",
+            "cluster_label": "h100-sglang-east",
+        },
+    )
+    assert r_json.status_code == 200
+    b_json = r_json.json()
+    assert b_json["parsed"]["detected_format"] == "json_trace"
+    assert b_json["parsed"]["observed_ttft_ms"] == 280.0
+    assert b_json["parsed"]["observed_tpot_ms"] == 31.0
+    assert b_json["calibration_status"] == "MODEL_DRIFT_DETECTED"
+    assert b_json["awaiting_independent_verification"] is True
+
+    # Malformed payload without TTFT/TPOT returns HTTP 422
+    r_bad = client.post(
+        "/api/v1/telemetry/ingest",
+        json={
+            "raw_payload": "# just a comment\nunrelated_metric 42\n",
+            "format_hint": "auto",
+            "predicted_ttft_ms": 200.0,
+            "predicted_tpot_ms": 20.0,
+            "source_kind": "vllm_trace",
+            "cluster_label": "broken-node",
+        },
+    )
+    assert r_bad.status_code == 422
+
+
+def test_ship_telemetry_cli_dry_run_and_spool(tmp_path: Path) -> None:
+    metrics_file = tmp_path / "vllm_metrics.prom"
+    metrics_file.write_text(
+        'vllm:time_to_first_token_seconds{quantile="0.99"} 0.215\n'
+        'vllm:time_per_output_token_seconds{quantile="0.99"} 0.021\n'
+        'DCGM_FI_DEV_GPU_UTIL{gpu="0"} 79.0\n',
+        encoding="utf-8",
+    )
+    cli_script = REPO_ROOT / "scripts" / "ship_telemetry.py"
+
+    proc = subprocess.run(
+        [
+            sys.executable,
+            str(cli_script),
+            "--input",
+            str(metrics_file),
+            "--predicted-ttft",
+            "200.0",
+            "--predicted-tpot",
+            "20.0",
+            "--cluster",
+            "edge-h100-01",
+            "--source-kind",
+            "vllm_trace",
+            "--dry-run",
+        ],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+    emitted = json.loads(proc.stdout)
+    assert emitted["predicted_ttft_ms"] == 200.0
+    assert emitted["predicted_tpot_ms"] == 20.0
+    assert emitted["cluster_label"] == "edge-h100-01"
+    assert emitted["source_kind"] == "vllm_trace"
+    assert "vllm:time_to_first_token_seconds" in emitted["raw_payload"]
+
+    # Verify atomic failure spooling when endpoint is unreachable
+    spool_dir = tmp_path / "spool"
+    spool_proc = subprocess.run(
+        [
+            sys.executable,
+            str(cli_script),
+            "--input",
+            str(metrics_file),
+            "--endpoint",
+            "http://127.0.0.1:1/api/v1/telemetry/ingest",
+            "--predicted-ttft",
+            "200.0",
+            "--predicted-tpot",
+            "20.0",
+            "--cluster",
+            "edge-h100-01",
+            "--spool-dir",
+            str(spool_dir),
+            "--timeout",
+            "1.0",
+        ],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert spool_proc.returncode == 1
+    spooled_files = list(spool_dir.glob("pending_*.json"))
+    assert len(spooled_files) == 1
+    spooled_payload = json.loads(spooled_files[0].read_text(encoding="utf-8"))
+    assert spooled_payload["cluster_label"] == "edge-h100-01"
+

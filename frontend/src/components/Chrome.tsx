@@ -8,10 +8,11 @@ import { getSota, type SotaTopicItem } from "@/lib/api";
 export const NAV_SHEETS = [
   { href: "/", code: "01", label: "Overview", desc: "Prompt-to-Silicon stack, invariants & honesty gates" },
   { href: "/pipeline", code: "06", label: "Pipeline", desc: "Coupled 3-plane waterfall & live telemetry calibration" },
+  { href: "/optimizer", code: "07", label: "Optimizer", desc: "24-architecture Pareto frontier & A/B counterfactual diff" },
   { href: "/bench", code: "02", label: "3-Plane Bench", desc: "Live Zero-GPU calculators for LLM, SLM & AI Fabric" },
   { href: "/sota", code: "03", label: "96-Subtopic SOTA", desc: "Searchable 24-topic, 96-subtopic systems atlas" },
   { href: "/evidence", code: "04", label: "Evidence & Audit", desc: "24 verified labs, SHA-256 ledger & meaning review" },
-  { href: "/deck", code: "05", label: "Deck", desc: "6-sheet executive architecture briefing" },
+  { href: "/deck", code: "05", label: "Deck", desc: "Executive architecture briefing" },
 ] as const;
 
 /** Renders "Plain text *italic accent*" as text with an <em>. */

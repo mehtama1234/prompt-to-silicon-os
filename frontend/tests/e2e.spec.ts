@@ -1,9 +1,9 @@
 import { expect, test } from "@playwright/test";
 
-const ROUTES = ["/", "/pipeline", "/bench", "/sota", "/evidence", "/deck"] as const;
+const ROUTES = ["/", "/pipeline", "/optimizer", "/bench", "/sota", "/evidence", "/deck"] as const;
 
-test.describe("Prompt-to-Silicon OS — 6-Sheet E2E Verification", () => {
-  test("all 6 sheets load with zero console errors, zero page errors, and zero horizontal overflow", async ({
+test.describe("Prompt-to-Silicon OS — 7-Sheet E2E Verification", () => {
+  test("all 7 sheets load with zero console errors, zero page errors, and zero horizontal overflow", async ({
     page,
   }) => {
     const consoleErrors: string[] = [];
@@ -102,7 +102,7 @@ test.describe("Prompt-to-Silicon OS — 6-Sheet E2E Verification", () => {
     await expect(page.getByTestId("audit-verify-result")).toContainText("TAMPER DETECTED");
   });
 
-  test("Sheet 06 Unified Pipeline runs coupled 3-plane waterfall, stamps receipt, and executes telemetry calibration", async ({
+  test("Sheet 06 Unified Pipeline runs coupled 3-plane waterfall, stamps receipt, and executes manual + raw Prometheus telemetry calibration", async ({
     page,
   }) => {
     await page.goto("/pipeline", { waitUntil: "networkidle" });
@@ -115,11 +115,43 @@ test.describe("Prompt-to-Silicon OS — 6-Sheet E2E Verification", () => {
     await page.getByTestId("run-pipeline-btn").click();
     await expect(page.getByTestId("pipeline-receipt-id")).not.toHaveText("—");
 
-    // Load sample trace and run residual calibration
+    // Manual metrics calibration
     await page.getByTestId("load-sample-trace-btn").click();
     await page.getByTestId("run-calibration-btn").click();
 
     const calResult = page.getByTestId("calibration-result");
     await expect(calResult).toContainText(/WITHIN_15PCT_TOLERANCE|MODEL_DRIFT_DETECTED/);
+
+    // Raw Prometheus / JSON trace ingestion flow
+    await page.getByTestId("raw-trace-tab").click();
+    await page.getByTestId("load-sample-prom-btn").click();
+    await page.getByTestId("run-raw-ingest-btn").click();
+
+    await expect(page.getByTestId("raw-parsed-summary")).toBeVisible();
+    await expect(calResult).toContainText(/prometheus/i);
+    await expect(calResult).toContainText(/WITHIN_15PCT_TOLERANCE|MODEL_DRIFT_DETECTED/);
+  });
+
+  test("Sheet 07 Optimizer sweeps 24-point Pareto frontier and runs A/B counterfactual diff with SHA-256 receipt", async ({
+    page,
+  }) => {
+    await page.goto("/optimizer", { waitUntil: "networkidle" });
+
+    // Section A: 24-point Pareto frontier scatter plot + summary
+    await expect(page.getByTestId("pareto-scatter-svg")).toBeVisible();
+    await expect(page.getByTestId("pareto-summary")).toContainText("24");
+
+    await page.getByTestId("run-pareto-btn").click();
+    await expect(page.getByTestId("pareto-summary")).toContainText("24");
+    await expect(page.getByTestId("selected-candidate-callout")).toBeVisible();
+
+    // Section B: Side-by-side A/B counterfactual diff + SHA-256 receipt
+    await expect(page.getByTestId("compare-verdict")).not.toHaveText("PENDING");
+    await expect(page.getByTestId("compare-receipt-id")).not.toHaveText("—");
+
+    await page.getByTestId("run-compare-btn").click();
+    await expect(page.getByTestId("compare-verdict")).not.toHaveText("PENDING");
+    await expect(page.getByTestId("compare-receipt-id")).not.toHaveText("—");
+    await expect(page.getByTestId("compare-receipt-sha256")).toContainText("sha256:");
   });
 });
