@@ -1,0 +1,102 @@
+import { expect, test } from "@playwright/test";
+
+const ROUTES = ["/", "/bench", "/sota", "/evidence", "/deck"] as const;
+
+test.describe("Prompt-to-Silicon OS — 5-Sheet E2E Verification", () => {
+  test("all 5 sheets load with zero console errors, zero page errors, and zero horizontal overflow", async ({
+    page,
+  }) => {
+    const consoleErrors: string[] = [];
+    const pageErrors: string[] = [];
+
+    page.on("console", (msg) => {
+      if (msg.type() === "error") consoleErrors.push(msg.text());
+    });
+    page.on("pageerror", (err) => {
+      pageErrors.push(err.message);
+    });
+
+    for (const route of ROUTES) {
+      await page.goto(route, { waitUntil: "networkidle" });
+      await expect(page.getByTestId("pts-root")).toBeVisible();
+
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - window.innerWidth
+      );
+      expect(overflow, `Horizontal overflow on ${route}`).toBeLessThanOrEqual(1);
+    }
+
+    expect(consoleErrors, "Console errors").toEqual([]);
+    expect(pageErrors, "Uncaught page errors").toEqual([]);
+  });
+
+  test("Sheet 01 interactive Exploded/Assembled diagram toggle and layer selection work", async ({
+    page,
+  }) => {
+    await page.goto("/", { waitUntil: "networkidle" });
+
+    const toggle = page.getByTestId("diagram-toggle");
+    await expect(toggle).toHaveText("Assembled view");
+    await toggle.click();
+    await expect(toggle).toHaveText("Exploded view");
+
+    await page.getByTestId("diagram-layer-l1").click();
+    await expect(page.getByTestId("diagram-callout")).toContainText("Wire & Transport");
+
+    await page.getByTestId("diagram-layer-l5").click();
+    await expect(page.getByTestId("diagram-callout")).toContainText("Silicon Roofline");
+  });
+
+  test("Sheet 02 3-Plane Bench runs live backend calls across all 3 tabs and renders SHA-256 receipts", async ({
+    page,
+  }) => {
+    await page.goto("/bench", { waitUntil: "networkidle" });
+
+    // Plane 1: LLM
+    await expect(page.getByTestId("receipt-id")).toContainText("rcpt_llm_");
+    await expect(page.getByTestId("receipt-sha256")).toContainText("sha256:");
+
+    // Plane 2: SLM
+    await page.getByTestId("tab-slm").click();
+    await expect(page.getByTestId("receipt-id")).toContainText("rcpt_slm_");
+
+    // Plane 3: Fabric
+    await page.getByTestId("tab-fabric").click();
+    await expect(page.getByTestId("receipt-id")).toContainText("rcpt_fabric_");
+
+    // Explicit button click stamps a fresh receipt
+    await page.getByTestId("run-bench-btn").click();
+    await expect(page.getByTestId("receipt-id")).toContainText("rcpt_fabric_");
+  });
+
+  test("Sheet 03 SOTA Atlas loads all 96 subtopics and filters by plane and search query", async ({
+    page,
+  }) => {
+    await page.goto("/sota", { waitUntil: "networkidle" });
+
+    await expect(page.getByTestId("sota-count")).toContainText("Showing 96 subtopics");
+
+    await page.getByTestId("sota-plane-llm").click();
+    await expect(page.getByTestId("sota-count")).toContainText("Showing 32 subtopics");
+
+    await page.getByTestId("sota-plane-all").click();
+    await page.getByTestId("sota-search").fill("EAGLE");
+    const countText = await page.getByTestId("sota-count").textContent();
+    expect(countText).toContain("Showing");
+    expect(countText).not.toContain("Showing 0 subtopics");
+  });
+
+  test("Sheet 04 Evidence Vault loads 24 labs, verifies intact chain, and detects 1-byte tamper", async ({
+    page,
+  }) => {
+    await page.goto("/evidence", { waitUntil: "networkidle" });
+
+    await expect(page.getByTestId("lab-card")).toHaveCount(24);
+
+    await page.getByTestId("verify-intact-btn").click();
+    await expect(page.getByTestId("audit-verify-result")).toContainText("VALID");
+
+    await page.getByTestId("simulate-tamper-btn").click();
+    await expect(page.getByTestId("audit-verify-result")).toContainText("TAMPER DETECTED");
+  });
+});

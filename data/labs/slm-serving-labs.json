@@ -1,0 +1,964 @@
+{
+  "generated_at": "2026-12-13T06:44:04+00:00",
+  "lab_count": 8,
+  "labs": [
+    {
+      "lab_id": "lab01_slm_architecture_scaling",
+      "topic": "SLM Architecture & Data Efficiency",
+      "fundamental_limit": "sample_support",
+      "metrics": {
+        "context_tokens": 131072,
+        "uniform_mha_kv_gb": 64.0,
+        "uniform_gqa_kv_gb": 17.0,
+        "gemma4_e4b_hybrid_kv_gb": 3.534,
+        "nemotron_nano_9b_v2_hybrid_kv_gb": 2.007,
+        "gemma4_vs_uniform_gqa_reduction_x": 4.81,
+        "nemotron_vs_uniform_gqa_reduction_x": 8.47
+      },
+      "takeaway": "At 128K context, interleaving local/global attention (Gemma 4 E4B: 3.53 GB) or Mamba-2 + sparse attention (Nemotron Nano 9B v2: 2.01 GB) cuts KV-cache memory by 4.8x–8.5x versus uniform GQA (17.00 GB), keeping 128K serving inside a single 16–24 GB GPU."
+    },
+    {
+      "lab_id": "lab02_knowledge_distillation_synthetic",
+      "topic": "Knowledge Distillation & Synthetic Data",
+      "fundamental_limit": "information",
+      "metrics": {
+        "seed_problems": 2000,
+        "samples_per_seed": 5,
+        "single_pass_teacher_accuracy": 0.6215,
+        "plurality_filtered_kept_count": 826,
+        "plurality_filtered_accuracy": 0.8196,
+        "accuracy_gain_over_single_pass_pp": 19.81,
+        "medium_difficulty_signal_share": 0.6646
+      },
+      "takeaway": "Plurality filtering (keeping 3–4/5 agreement and dropping unanimous-trivial or scattered-ambiguous items) raises synthetic label accuracy from 62.2% to 82.0% (+19.8 pp) while concentrating 66.5% of retained tokens on medium-difficulty reasoning seeds."
+    },
+    {
+      "lab_id": "lab03_ptq_awq_outlier_channels",
+      "topic": "Post-Training Quantization: AWQ, INT4 & FP4",
+      "fundamental_limit": "information",
+      "metrics": {
+        "rtn_int3_mse": 4.6744,
+        "weight_norm_1pct_fp16_mse": 4.6224,
+        "activation_1pct_fp16_mse": 2.0035,
+        "awq_best_alpha": 0.25,
+        "awq_uniform_int3_mse": 2.9115,
+        "overscale_s6_mse": 10.4239,
+        "overscale_groups_changing_delta_pct": 67.2,
+        "awq_mse_reduction_vs_rtn_x": 1.61
+      },
+      "takeaway": "Protecting 1% channels by weight norm barely reduces INT3 MSE (4.67 -> 4.62), whereas uniform INT3 AWQ per-channel scaling (alpha=0.25) cuts MSE 1.6x to 2.91 without mixed-precision hardware; over-scaling (s=6) inflates group max Delta in 67.2% of groups and degrades MSE back to 10.42."
+    },
+    {
+      "lab_id": "lab04_slm_speculative_eagle3",
+      "topic": "Speculative Drafting with SLMs & EAGLE-3",
+      "fundamental_limit": "feedback_or_delay",
+      "metrics": {
+        "eagle2_accept_len_1x_to_8x": [
+          2.97,
+          3.03
+        ],
+        "naive_no_fea_accept_len_8x": 2.05,
+        "eagle3_accept_len_1x_to_8x": [
+          3.31,
+          4.17
+        ],
+        "eagle2_speedup_b1": 2.35,
+        "naive_no_fea_speedup_b1": 1.59,
+        "eagle3_speedup_b1": 3.23,
+        "eagle3_over_eagle2_ratio": 1.37,
+        "eagle3_throughput_gain_b64": 1.41,
+        "domain_shift_speedup_failure": 0.91
+      },
+      "takeaway": "Removing feature loss without training-time test stalls accept length at 2.05 (1.59x speedup) due to step-2 drift; EAGLE-3 scales accept length from 3.31 to 4.17 (3.23x at B=1, 1.41x at B=64), while severe domain shift drops speedup below 1.0x (0.91x)."
+    },
+    {
+      "lab_id": "lab05_slm_agentic_conversion",
+      "slug": "05-slms-for-agentic-ai-and-tool-use",
+      "title": "Heterogeneous Agentic Trace Conversion (SLM vs Frontier LLM)",
+      "verified": true,
+      "assumptions": {
+        "llm_cost_per_m_tokens_usd": 24.7,
+        "slm_cost_per_m_tokens_usd": 1.235,
+        "slm_fallback_escalation_rate": 0.05,
+        "calls_per_episode": 12,
+        "tokens_per_call": 500,
+        "lora_finetune_cost_usd": 24.0
+      },
+      "scenarios": [
+        {
+          "workload": "open_operator",
+          "routine_share": 0.4,
+          "llm_only_episode_cost_usd": 0.1482,
+          "heterogeneous_episode_cost_usd": 0.094848,
+          "cost_reduction_pct": 36.0,
+          "llm_only_latency_ms": 13200.0,
+          "heterogeneous_latency_ms": 8712.0,
+          "latency_speedup_x": 1.52,
+          "breakeven_episodes_for_lora": 450
+        },
+        {
+          "workload": "metagpt",
+          "routine_share": 0.6,
+          "llm_only_episode_cost_usd": 0.1482,
+          "heterogeneous_episode_cost_usd": 0.068172,
+          "cost_reduction_pct": 54.0,
+          "llm_only_latency_ms": 13200.0,
+          "heterogeneous_latency_ms": 6468.0,
+          "latency_speedup_x": 2.04,
+          "breakeven_episodes_for_lora": 300
+        },
+        {
+          "workload": "cradle",
+          "routine_share": 0.7,
+          "llm_only_episode_cost_usd": 0.1482,
+          "heterogeneous_episode_cost_usd": 0.054834,
+          "cost_reduction_pct": 63.0,
+          "llm_only_latency_ms": 13200.0,
+          "heterogeneous_latency_ms": 5346.0,
+          "latency_speedup_x": 2.47,
+          "breakeven_episodes_for_lora": 257
+        },
+        {
+          "workload": "high_routine_80pct",
+          "routine_share": 0.8,
+          "llm_only_episode_cost_usd": 0.1482,
+          "heterogeneous_episode_cost_usd": 0.041496,
+          "cost_reduction_pct": 72.0,
+          "llm_only_latency_ms": 13200.0,
+          "heterogeneous_latency_ms": 4224.0,
+          "latency_speedup_x": 3.12,
+          "breakeven_episodes_for_lora": 225
+        }
+      ],
+      "metrics": {
+        "metagpt_cost_reduction_pct": 54.0,
+        "metagpt_latency_speedup_x": 2.04,
+        "cradle_cost_reduction_pct": 63.0,
+        "cradle_breakeven_episodes": 257
+      }
+    },
+    {
+      "lab_id": "lab06_heterogeneous_routing_cascades",
+      "slug": "06-heterogeneous-routing-and-cascades-routellm",
+      "title": "RouteLLM Binary Threshold Sweep & OOD Distribution-Shift Penalty",
+      "verified": true,
+      "assumptions": {
+        "num_queries": 1000,
+        "strong_cost_per_m_usd": 24.7,
+        "weak_cost_per_m_usd": 0.24,
+        "random_baseline_apgr": 0.5
+      },
+      "regimes": {
+        "in_domain_calibrated": {
+          "apgr": 0.7692,
+          "apgr_vs_random_pct": 53.85,
+          "cpt_50_pct": 22.5,
+          "cpt_80_pct": 46.1,
+          "cost_saving_at_cpt50_x": 4.3,
+          "cost_saving_at_cpt80_x": 2.14,
+          "sweep": [
+            {
+              "strong_call_pct": 0,
+              "pgr": 0.0,
+              "avg_quality": 0.7412,
+              "cost_saving_vs_strong_x": 102.92
+            },
+            {
+              "strong_call_pct": 10,
+              "pgr": 0.25,
+              "avg_quality": 0.7819,
+              "cost_saving_vs_strong_x": 9.2
+            },
+            {
+              "strong_call_pct": 20,
+              "pgr": 0.4531,
+              "avg_quality": 0.8149,
+              "cost_saving_vs_strong_x": 4.81
+            },
+            {
+              "strong_call_pct": 30,
+              "pgr": 0.621,
+              "avg_quality": 0.8422,
+              "cost_saving_vs_strong_x": 3.26
+            },
+            {
+              "strong_call_pct": 40,
+              "pgr": 0.7406,
+              "avg_quality": 0.8616,
+              "cost_saving_vs_strong_x": 2.46
+            },
+            {
+              "strong_call_pct": 50,
+              "pgr": 0.8341,
+              "avg_quality": 0.8768,
+              "cost_saving_vs_strong_x": 1.98
+            },
+            {
+              "strong_call_pct": 60,
+              "pgr": 0.9,
+              "avg_quality": 0.8875,
+              "cost_saving_vs_strong_x": 1.66
+            },
+            {
+              "strong_call_pct": 70,
+              "pgr": 0.9408,
+              "avg_quality": 0.8942,
+              "cost_saving_vs_strong_x": 1.42
+            },
+            {
+              "strong_call_pct": 80,
+              "pgr": 0.9671,
+              "avg_quality": 0.8984,
+              "cost_saving_vs_strong_x": 1.25
+            },
+            {
+              "strong_call_pct": 90,
+              "pgr": 0.9857,
+              "avg_quality": 0.9015,
+              "cost_saving_vs_strong_x": 1.11
+            },
+            {
+              "strong_call_pct": 100,
+              "pgr": 1.0,
+              "avg_quality": 0.9038,
+              "cost_saving_vs_strong_x": 1.0
+            }
+          ]
+        },
+        "ood_shifted_unaugmented": {
+          "apgr": 0.4791,
+          "apgr_vs_random_pct": -4.19,
+          "cpt_50_pct": 59.6,
+          "cpt_80_pct": 87.0,
+          "cost_saving_at_cpt50_x": 1.67,
+          "cost_saving_at_cpt80_x": 1.15,
+          "sweep": [
+            {
+              "strong_call_pct": 0,
+              "pgr": 0.0,
+              "avg_quality": 0.7412,
+              "cost_saving_vs_strong_x": 102.92
+            },
+            {
+              "strong_call_pct": 10,
+              "pgr": 0.0593,
+              "avg_quality": 0.7509,
+              "cost_saving_vs_strong_x": 9.2
+            },
+            {
+              "strong_call_pct": 20,
+              "pgr": 0.1418,
+              "avg_quality": 0.7643,
+              "cost_saving_vs_strong_x": 4.81
+            },
+            {
+              "strong_call_pct": 30,
+              "pgr": 0.2185,
+              "avg_quality": 0.7768,
+              "cost_saving_vs_strong_x": 3.26
+            },
+            {
+              "strong_call_pct": 40,
+              "pgr": 0.2972,
+              "avg_quality": 0.7896,
+              "cost_saving_vs_strong_x": 2.46
+            },
+            {
+              "strong_call_pct": 50,
+              "pgr": 0.3962,
+              "avg_quality": 0.8056,
+              "cost_saving_vs_strong_x": 1.98
+            },
+            {
+              "strong_call_pct": 60,
+              "pgr": 0.5054,
+              "avg_quality": 0.8234,
+              "cost_saving_vs_strong_x": 1.66
+            },
+            {
+              "strong_call_pct": 70,
+              "pgr": 0.6106,
+              "avg_quality": 0.8405,
+              "cost_saving_vs_strong_x": 1.42
+            },
+            {
+              "strong_call_pct": 80,
+              "pgr": 0.7153,
+              "avg_quality": 0.8575,
+              "cost_saving_vs_strong_x": 1.25
+            },
+            {
+              "strong_call_pct": 90,
+              "pgr": 0.8463,
+              "avg_quality": 0.8788,
+              "cost_saving_vs_strong_x": 1.11
+            },
+            {
+              "strong_call_pct": 100,
+              "pgr": 1.0,
+              "avg_quality": 0.9038,
+              "cost_saving_vs_strong_x": 1.0
+            }
+          ]
+        },
+        "ood_augmented_recovery": {
+          "apgr": 0.6952,
+          "apgr_vs_random_pct": 39.03,
+          "cpt_50_pct": 30.0,
+          "cpt_80_pct": 59.2,
+          "cost_saving_at_cpt50_x": 3.26,
+          "cost_saving_at_cpt80_x": 1.68,
+          "sweep": [
+            {
+              "strong_call_pct": 0,
+              "pgr": 0.0,
+              "avg_quality": 0.7412,
+              "cost_saving_vs_strong_x": 102.92
+            },
+            {
+              "strong_call_pct": 10,
+              "pgr": 0.1893,
+              "avg_quality": 0.772,
+              "cost_saving_vs_strong_x": 9.2
+            },
+            {
+              "strong_call_pct": 20,
+              "pgr": 0.3536,
+              "avg_quality": 0.7987,
+              "cost_saving_vs_strong_x": 4.81
+            },
+            {
+              "strong_call_pct": 30,
+              "pgr": 0.5001,
+              "avg_quality": 0.8225,
+              "cost_saving_vs_strong_x": 3.26
+            },
+            {
+              "strong_call_pct": 40,
+              "pgr": 0.6148,
+              "avg_quality": 0.8412,
+              "cost_saving_vs_strong_x": 2.46
+            },
+            {
+              "strong_call_pct": 50,
+              "pgr": 0.7223,
+              "avg_quality": 0.8586,
+              "cost_saving_vs_strong_x": 1.98
+            },
+            {
+              "strong_call_pct": 60,
+              "pgr": 0.8061,
+              "avg_quality": 0.8723,
+              "cost_saving_vs_strong_x": 1.66
+            },
+            {
+              "strong_call_pct": 70,
+              "pgr": 0.8672,
+              "avg_quality": 0.8822,
+              "cost_saving_vs_strong_x": 1.42
+            },
+            {
+              "strong_call_pct": 80,
+              "pgr": 0.9282,
+              "avg_quality": 0.8921,
+              "cost_saving_vs_strong_x": 1.25
+            },
+            {
+              "strong_call_pct": 90,
+              "pgr": 0.9703,
+              "avg_quality": 0.899,
+              "cost_saving_vs_strong_x": 1.11
+            },
+            {
+              "strong_call_pct": 100,
+              "pgr": 1.0,
+              "avg_quality": 0.9038,
+              "cost_saving_vs_strong_x": 1.0
+            }
+          ]
+        }
+      },
+      "metrics": {
+        "in_domain_apgr": 0.7692,
+        "in_domain_cpt50_pct": 22.5,
+        "in_domain_cost_saving_cpt50_x": 4.3,
+        "ood_shifted_apgr": 0.4791,
+        "ood_augmented_apgr": 0.6952
+      }
+    },
+    {
+      "lab_id": "lab07_edge_on_device_slm_serving",
+      "slug": "07-on-device-and-edge-slm-serving",
+      "title": "On-Device & Edge SLM Serving: RAM Ceiling, KV-Cache & Thermal Throttling",
+      "verified": true,
+      "evaluations": [
+        {
+          "device": "smartphone_8gb",
+          "model": "slm_1.5b_dense",
+          "precision": "FP16",
+          "weight_gb": 3.0,
+          "fits_at_4k_ctx": true,
+          "max_context_tokens": 50556,
+          "peak_tok_s": 15.7,
+          "sustained_tok_s": 8.2
+        },
+        {
+          "device": "smartphone_8gb",
+          "model": "slm_1.5b_dense",
+          "precision": "INT4",
+          "weight_gb": 0.83,
+          "fits_at_4k_ctx": true,
+          "max_context_tokens": 132008,
+          "peak_tok_s": 52.4,
+          "sustained_tok_s": 27.2
+        },
+        {
+          "device": "smartphone_8gb",
+          "model": "slm_3b_hybrid_20pct_attn",
+          "precision": "FP16",
+          "weight_gb": 6.0,
+          "fits_at_4k_ctx": false,
+          "max_context_tokens": 0,
+          "peak_tok_s": 0.0,
+          "sustained_tok_s": 0.0
+        },
+        {
+          "device": "smartphone_8gb",
+          "model": "slm_3b_hybrid_20pct_attn",
+          "precision": "INT4",
+          "weight_gb": 1.65,
+          "fits_at_4k_ctx": true,
+          "max_context_tokens": 235929,
+          "peak_tok_s": 28.9,
+          "sustained_tok_s": 15.0
+        },
+        {
+          "device": "smartphone_8gb",
+          "model": "slm_7b_dense_gqa",
+          "precision": "FP16",
+          "weight_gb": 14.0,
+          "fits_at_4k_ctx": false,
+          "max_context_tokens": 0,
+          "peak_tok_s": 0.0,
+          "sustained_tok_s": 0.0
+        },
+        {
+          "device": "smartphone_8gb",
+          "model": "slm_7b_dense_gqa",
+          "precision": "INT4",
+          "weight_gb": 3.85,
+          "fits_at_4k_ctx": false,
+          "max_context_tokens": 4095,
+          "peak_tok_s": 0.0,
+          "sustained_tok_s": 0.0
+        },
+        {
+          "device": "smartphone_8gb",
+          "model": "moe_20b_a3b_sparse",
+          "precision": "FP16",
+          "weight_gb": 40.0,
+          "fits_at_4k_ctx": false,
+          "max_context_tokens": 0,
+          "peak_tok_s": 0.0,
+          "sustained_tok_s": 0.0
+        },
+        {
+          "device": "smartphone_8gb",
+          "model": "moe_20b_a3b_sparse",
+          "precision": "INT4",
+          "weight_gb": 11.0,
+          "fits_at_4k_ctx": false,
+          "max_context_tokens": 0,
+          "peak_tok_s": 0.0,
+          "sustained_tok_s": 0.0
+        },
+        {
+          "device": "jetson_orin_nano_8gb_15w",
+          "model": "slm_1.5b_dense",
+          "precision": "FP16",
+          "weight_gb": 3.0,
+          "fits_at_4k_ctx": true,
+          "max_context_tokens": 102985,
+          "peak_tok_s": 15.7,
+          "sustained_tok_s": 14.2
+        },
+        {
+          "device": "jetson_orin_nano_8gb_15w",
+          "model": "slm_1.5b_dense",
+          "precision": "INT4",
+          "weight_gb": 0.83,
+          "fits_at_4k_ctx": true,
+          "max_context_tokens": 184437,
+          "peak_tok_s": 52.4,
+          "sustained_tok_s": 47.2
+        },
+        {
+          "device": "jetson_orin_nano_8gb_15w",
+          "model": "slm_3b_hybrid_20pct_attn",
+          "precision": "FP16",
+          "weight_gb": 6.0,
+          "fits_at_4k_ctx": false,
+          "max_context_tokens": 0,
+          "peak_tok_s": 0.0,
+          "sustained_tok_s": 0.0
+        },
+        {
+          "device": "jetson_orin_nano_8gb_15w",
+          "model": "slm_3b_hybrid_20pct_attn",
+          "precision": "INT4",
+          "weight_gb": 1.65,
+          "fits_at_4k_ctx": true,
+          "max_context_tokens": 262144,
+          "peak_tok_s": 28.9,
+          "sustained_tok_s": 26.0
+        },
+        {
+          "device": "jetson_orin_nano_8gb_15w",
+          "model": "slm_7b_dense_gqa",
+          "precision": "FP16",
+          "weight_gb": 14.0,
+          "fits_at_4k_ctx": false,
+          "max_context_tokens": 0,
+          "peak_tok_s": 0.0,
+          "sustained_tok_s": 0.0
+        },
+        {
+          "device": "jetson_orin_nano_8gb_15w",
+          "model": "slm_7b_dense_gqa",
+          "precision": "INT4",
+          "weight_gb": 3.85,
+          "fits_at_4k_ctx": true,
+          "max_context_tokens": 15564,
+          "peak_tok_s": 11.3,
+          "sustained_tok_s": 10.1
+        },
+        {
+          "device": "jetson_orin_nano_8gb_15w",
+          "model": "moe_20b_a3b_sparse",
+          "precision": "FP16",
+          "weight_gb": 40.0,
+          "fits_at_4k_ctx": false,
+          "max_context_tokens": 0,
+          "peak_tok_s": 0.0,
+          "sustained_tok_s": 0.0
+        },
+        {
+          "device": "jetson_orin_nano_8gb_15w",
+          "model": "moe_20b_a3b_sparse",
+          "precision": "INT4",
+          "weight_gb": 11.0,
+          "fits_at_4k_ctx": false,
+          "max_context_tokens": 0,
+          "peak_tok_s": 0.0,
+          "sustained_tok_s": 0.0
+        },
+        {
+          "device": "laptop_16gb_unified",
+          "model": "slm_1.5b_dense",
+          "precision": "FP16",
+          "weight_gb": 3.0,
+          "fits_at_4k_ctx": true,
+          "max_context_tokens": 262144,
+          "peak_tok_s": 34.7,
+          "sustained_tok_s": 29.5
+        },
+        {
+          "device": "laptop_16gb_unified",
+          "model": "slm_1.5b_dense",
+          "precision": "INT4",
+          "weight_gb": 0.83,
+          "fits_at_4k_ctx": true,
+          "max_context_tokens": 262144,
+          "peak_tok_s": 115.6,
+          "sustained_tok_s": 98.2
+        },
+        {
+          "device": "laptop_16gb_unified",
+          "model": "slm_3b_hybrid_20pct_attn",
+          "precision": "FP16",
+          "weight_gb": 6.0,
+          "fits_at_4k_ctx": true,
+          "max_context_tokens": 262144,
+          "peak_tok_s": 17.9,
+          "sustained_tok_s": 15.2
+        },
+        {
+          "device": "laptop_16gb_unified",
+          "model": "slm_3b_hybrid_20pct_attn",
+          "precision": "INT4",
+          "weight_gb": 1.65,
+          "fits_at_4k_ctx": true,
+          "max_context_tokens": 262144,
+          "peak_tok_s": 63.6,
+          "sustained_tok_s": 54.1
+        },
+        {
+          "device": "laptop_16gb_unified",
+          "model": "slm_7b_dense_gqa",
+          "precision": "FP16",
+          "weight_gb": 14.0,
+          "fits_at_4k_ctx": false,
+          "max_context_tokens": 0,
+          "peak_tok_s": 0.0,
+          "sustained_tok_s": 0.0
+        },
+        {
+          "device": "laptop_16gb_unified",
+          "model": "slm_7b_dense_gqa",
+          "precision": "INT4",
+          "weight_gb": 3.85,
+          "fits_at_4k_ctx": true,
+          "max_context_tokens": 63078,
+          "peak_tok_s": 24.8,
+          "sustained_tok_s": 21.1
+        },
+        {
+          "device": "laptop_16gb_unified",
+          "model": "moe_20b_a3b_sparse",
+          "precision": "FP16",
+          "weight_gb": 40.0,
+          "fits_at_4k_ctx": false,
+          "max_context_tokens": 0,
+          "peak_tok_s": 0.0,
+          "sustained_tok_s": 0.0
+        },
+        {
+          "device": "laptop_16gb_unified",
+          "model": "moe_20b_a3b_sparse",
+          "precision": "INT4",
+          "weight_gb": 11.0,
+          "fits_at_4k_ctx": true,
+          "max_context_tokens": 6007,
+          "peak_tok_s": 50.6,
+          "sustained_tok_s": 43.0
+        },
+        {
+          "device": "consumer_gpu_24gb",
+          "model": "slm_1.5b_dense",
+          "precision": "FP16",
+          "weight_gb": 3.0,
+          "fits_at_4k_ctx": true,
+          "max_context_tokens": 262144,
+          "peak_tok_s": 233.4,
+          "sustained_tok_s": 228.7
+        },
+        {
+          "device": "consumer_gpu_24gb",
+          "model": "slm_1.5b_dense",
+          "precision": "INT4",
+          "weight_gb": 0.83,
+          "fits_at_4k_ctx": true,
+          "max_context_tokens": 262144,
+          "peak_tok_s": 776.7,
+          "sustained_tok_s": 761.2
+        },
+        {
+          "device": "consumer_gpu_24gb",
+          "model": "slm_3b_hybrid_20pct_attn",
+          "precision": "FP16",
+          "weight_gb": 6.0,
+          "fits_at_4k_ctx": true,
+          "max_context_tokens": 262144,
+          "peak_tok_s": 120.0,
+          "sustained_tok_s": 117.6
+        },
+        {
+          "device": "consumer_gpu_24gb",
+          "model": "slm_3b_hybrid_20pct_attn",
+          "precision": "INT4",
+          "weight_gb": 1.65,
+          "fits_at_4k_ctx": true,
+          "max_context_tokens": 262144,
+          "peak_tok_s": 427.7,
+          "sustained_tok_s": 419.1
+        },
+        {
+          "device": "consumer_gpu_24gb",
+          "model": "slm_7b_dense_gqa",
+          "precision": "FP16",
+          "weight_gb": 14.0,
+          "fits_at_4k_ctx": true,
+          "max_context_tokens": 61849,
+          "peak_tok_s": 50.1,
+          "sustained_tok_s": 49.1
+        },
+        {
+          "device": "consumer_gpu_24gb",
+          "model": "slm_7b_dense_gqa",
+          "precision": "INT4",
+          "weight_gb": 3.85,
+          "fits_at_4k_ctx": true,
+          "max_context_tokens": 144998,
+          "peak_tok_s": 166.8,
+          "sustained_tok_s": 163.5
+        },
+        {
+          "device": "consumer_gpu_24gb",
+          "model": "moe_20b_a3b_sparse",
+          "precision": "FP16",
+          "weight_gb": 40.0,
+          "fits_at_4k_ctx": false,
+          "max_context_tokens": 0,
+          "peak_tok_s": 0.0,
+          "sustained_tok_s": 0.0
+        },
+        {
+          "device": "consumer_gpu_24gb",
+          "model": "moe_20b_a3b_sparse",
+          "precision": "INT4",
+          "weight_gb": 11.0,
+          "fits_at_4k_ctx": true,
+          "max_context_tokens": 115234,
+          "peak_tok_s": 339.9,
+          "sustained_tok_s": 333.1
+        }
+      ],
+      "metrics": {
+        "phone_3b_hybrid_int4_peak_tok_s": 28.9,
+        "phone_3b_hybrid_int4_sustained_tok_s": 15.0,
+        "phone_7b_int4_fits_4k": false,
+        "laptop_16gb_moe20b_int4_fits_4k": true,
+        "consumer_24gb_7b_int4_sustained_tok_s": 163.5
+      }
+    },
+    {
+      "lab_id": "lab08_production_slm_unit_economics",
+      "slug": "08-production-slm-unit-economics-and-slos",
+      "title": "Production SLM vs Multi-GPU LLM Unit Economics & P99 SLOs",
+      "verified": true,
+      "slo_targets": {
+        "p99_ttft_ms": 500.0,
+        "p99_tpot_ms": 40.0,
+        "prompt_tokens": 512,
+        "output_tokens": 256
+      },
+      "deployments": {
+        "slm_8b_1x_gpu": {
+          "deployment": "slm_8b_1x_gpu_fp8",
+          "gpus": 1,
+          "hourly_cost_usd": 2.0,
+          "max_slo_qps": 40.0,
+          "best_slo_usd_per_m_tokens": 0.0181,
+          "sweep": [
+            {
+              "qps": 0.2,
+              "active_batch": 0.3,
+              "utilization_pct": 0.2,
+              "p99_ttft_ms": 28.6,
+              "p99_tpot_ms": 5.91,
+              "slo_compliant": true,
+              "usd_per_m_tokens": 3.6169
+            },
+            {
+              "qps": 0.5,
+              "active_batch": 0.8,
+              "utilization_pct": 0.5,
+              "p99_ttft_ms": 28.8,
+              "p99_tpot_ms": 5.91,
+              "slo_compliant": true,
+              "usd_per_m_tokens": 1.4468
+            },
+            {
+              "qps": 1.0,
+              "active_batch": 1.5,
+              "utilization_pct": 0.9,
+              "p99_ttft_ms": 29.1,
+              "p99_tpot_ms": 5.92,
+              "slo_compliant": true,
+              "usd_per_m_tokens": 0.7234
+            },
+            {
+              "qps": 2.0,
+              "active_batch": 3.0,
+              "utilization_pct": 1.9,
+              "p99_ttft_ms": 29.7,
+              "p99_tpot_ms": 5.93,
+              "slo_compliant": true,
+              "usd_per_m_tokens": 0.3617
+            },
+            {
+              "qps": 5.0,
+              "active_batch": 7.6,
+              "utilization_pct": 4.7,
+              "p99_ttft_ms": 31.7,
+              "p99_tpot_ms": 5.97,
+              "slo_compliant": true,
+              "usd_per_m_tokens": 0.1447
+            },
+            {
+              "qps": 10.0,
+              "active_batch": 15.1,
+              "utilization_pct": 9.4,
+              "p99_ttft_ms": 35.3,
+              "p99_tpot_ms": 6.04,
+              "slo_compliant": true,
+              "usd_per_m_tokens": 0.0723
+            },
+            {
+              "qps": 15.0,
+              "active_batch": 22.7,
+              "utilization_pct": 14.2,
+              "p99_ttft_ms": 39.2,
+              "p99_tpot_ms": 6.11,
+              "slo_compliant": true,
+              "usd_per_m_tokens": 0.0482
+            },
+            {
+              "qps": 20.0,
+              "active_batch": 30.2,
+              "utilization_pct": 18.9,
+              "p99_ttft_ms": 43.7,
+              "p99_tpot_ms": 6.18,
+              "slo_compliant": true,
+              "usd_per_m_tokens": 0.0362
+            },
+            {
+              "qps": 30.0,
+              "active_batch": 45.3,
+              "utilization_pct": 28.3,
+              "p99_ttft_ms": 54.3,
+              "p99_tpot_ms": 6.32,
+              "slo_compliant": true,
+              "usd_per_m_tokens": 0.0241
+            },
+            {
+              "qps": 40.0,
+              "active_batch": 60.4,
+              "utilization_pct": 37.8,
+              "p99_ttft_ms": 68.2,
+              "p99_tpot_ms": 6.46,
+              "slo_compliant": true,
+              "usd_per_m_tokens": 0.0181
+            },
+            {
+              "qps": 50.0,
+              "active_batch": 157.6,
+              "utilization_pct": 98.5,
+              "p99_ttft_ms": 9999.0,
+              "p99_tpot_ms": 18.53,
+              "slo_compliant": false,
+              "usd_per_m_tokens": 0.0145
+            }
+          ]
+        },
+        "llm_70b_4x_gpu": {
+          "deployment": "llm_70b_4x_gpu_tp4_fp8",
+          "gpus": 4,
+          "hourly_cost_usd": 8.0,
+          "max_slo_qps": 5.0,
+          "best_slo_usd_per_m_tokens": 0.5787,
+          "sweep": [
+            {
+              "qps": 0.2,
+              "active_batch": 0.9,
+              "utilization_pct": 1.4,
+              "p99_ttft_ms": 70.5,
+              "p99_tpot_ms": 17.41,
+              "slo_compliant": true,
+              "usd_per_m_tokens": 14.4676
+            },
+            {
+              "qps": 0.5,
+              "active_batch": 2.2,
+              "utilization_pct": 3.5,
+              "p99_ttft_ms": 73.9,
+              "p99_tpot_ms": 17.5,
+              "slo_compliant": true,
+              "usd_per_m_tokens": 5.787
+            },
+            {
+              "qps": 1.0,
+              "active_batch": 4.4,
+              "utilization_pct": 6.9,
+              "p99_ttft_ms": 80.0,
+              "p99_tpot_ms": 17.65,
+              "slo_compliant": true,
+              "usd_per_m_tokens": 2.8935
+            },
+            {
+              "qps": 2.0,
+              "active_batch": 8.9,
+              "utilization_pct": 13.9,
+              "p99_ttft_ms": 93.6,
+              "p99_tpot_ms": 17.95,
+              "slo_compliant": true,
+              "usd_per_m_tokens": 1.4468
+            },
+            {
+              "qps": 5.0,
+              "active_batch": 22.2,
+              "utilization_pct": 34.7,
+              "p99_ttft_ms": 151.7,
+              "p99_tpot_ms": 18.85,
+              "slo_compliant": true,
+              "usd_per_m_tokens": 0.5787
+            },
+            {
+              "qps": 10.0,
+              "active_batch": 1322.6,
+              "utilization_pct": 100.0,
+              "p99_ttft_ms": 9999.0,
+              "p99_tpot_ms": 1141.24,
+              "slo_compliant": false,
+              "usd_per_m_tokens": 0.2894
+            },
+            {
+              "qps": 15.0,
+              "active_batch": 30081.5,
+              "utilization_pct": 100.0,
+              "p99_ttft_ms": 9999.0,
+              "p99_tpot_ms": 25877.75,
+              "slo_compliant": false,
+              "usd_per_m_tokens": 0.1929
+            },
+            {
+              "qps": 20.0,
+              "active_batch": 289594.8,
+              "utilization_pct": 100.0,
+              "p99_ttft_ms": 9999.0,
+              "p99_tpot_ms": 249093.72,
+              "slo_compliant": false,
+              "usd_per_m_tokens": 0.1447
+            },
+            {
+              "qps": 30.0,
+              "active_batch": 7217018.6,
+              "utilization_pct": 100.0,
+              "p99_ttft_ms": 9999.0,
+              "p99_tpot_ms": 6207600.28,
+              "slo_compliant": false,
+              "usd_per_m_tokens": 0.0965
+            },
+            {
+              "qps": 40.0,
+              "active_batch": 71257949.9,
+              "utilization_pct": 100.0,
+              "p99_ttft_ms": 9999.0,
+              "p99_tpot_ms": 61291325.15,
+              "slo_compliant": false,
+              "usd_per_m_tokens": 0.0723
+            },
+            {
+              "qps": 50.0,
+              "active_batch": 422047626.5,
+              "utilization_pct": 100.0,
+              "p99_ttft_ms": 9999.0,
+              "p99_tpot_ms": 363017137.74,
+              "slo_compliant": false,
+              "usd_per_m_tokens": 0.0579
+            }
+          ]
+        }
+      },
+      "metrics": {
+        "slm_max_slo_qps": 40.0,
+        "llm_max_slo_qps": 5.0,
+        "slm_best_slo_usd_per_m": 0.0181,
+        "llm_best_slo_usd_per_m": 0.5787,
+        "saturated_unit_cost_advantage_x": 31.97,
+        "slm_low_qps_0_2_usd_per_m": 3.6169,
+        "slm_breakeven_qps_vs_1usd_api": 0.723
+      }
+    }
+  ]
+}
