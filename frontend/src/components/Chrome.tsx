@@ -9,6 +9,7 @@ export const NAV_SHEETS = [
   { href: "/", code: "01", label: "Overview", desc: "Prompt-to-Silicon stack, invariants & honesty gates" },
   { href: "/pipeline", code: "06", label: "Pipeline", desc: "Coupled 3-plane waterfall & live telemetry calibration" },
   { href: "/optimizer", code: "07", label: "Optimizer", desc: "24-architecture Pareto frontier & A/B counterfactual diff" },
+  { href: "/rollout", code: "08", label: "Rollout", desc: "Canary SLO watchdog, 4-stage progression & automatic rollback" },
   { href: "/bench", code: "02", label: "3-Plane Bench", desc: "Live Zero-GPU calculators for LLM, SLM & AI Fabric" },
   { href: "/sota", code: "03", label: "96-Subtopic SOTA", desc: "Searchable 24-topic, 96-subtopic systems atlas" },
   { href: "/evidence", code: "04", label: "Evidence & Audit", desc: "24 verified labs, SHA-256 ledger & meaning review" },

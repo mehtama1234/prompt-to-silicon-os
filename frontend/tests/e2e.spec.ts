@@ -1,9 +1,18 @@
 import { expect, test } from "@playwright/test";
 
-const ROUTES = ["/", "/pipeline", "/optimizer", "/bench", "/sota", "/evidence", "/deck"] as const;
+const ROUTES = [
+  "/",
+  "/pipeline",
+  "/optimizer",
+  "/rollout",
+  "/bench",
+  "/sota",
+  "/evidence",
+  "/deck",
+] as const;
 
-test.describe("Prompt-to-Silicon OS — 7-Sheet E2E Verification", () => {
-  test("all 7 sheets load with zero console errors, zero page errors, and zero horizontal overflow", async ({
+test.describe("Prompt-to-Silicon OS — 8-Sheet E2E Verification", () => {
+  test("all 8 sheets load with zero console errors, zero page errors, and zero horizontal overflow", async ({
     page,
   }) => {
     const consoleErrors: string[] = [];
@@ -154,4 +163,37 @@ test.describe("Prompt-to-Silicon OS — 7-Sheet E2E Verification", () => {
     await expect(page.getByTestId("compare-receipt-id")).not.toHaveText("—");
     await expect(page.getByTestId("compare-receipt-sha256")).toContainText("sha256:");
   });
+
+  test("Sheet 08 Fleet Rollout creates canary plan, promotes healthy gate, triggers auto-rollback on breach, and loads evidence passport", async ({
+    page,
+  }) => {
+    await page.goto("/rollout", { waitUntil: "networkidle" });
+
+    await expect(page.getByTestId("rollout-stage-svg")).toBeVisible();
+
+    // 1. Create a fresh canary plan -> starts at SHADOW_0PCT
+    await page.getByTestId("create-rollout-btn").click();
+    await expect(page.getByTestId("rollout-stage-badge")).toHaveText("SHADOW_0PCT");
+
+    // 2. Evaluate healthy gate -> promotes to CANARY_5PCT
+    await page.getByTestId("eval-healthy-btn").click();
+    await expect(page.getByTestId("rollout-stage-badge")).toHaveText("CANARY_5PCT");
+
+    // 3. Evaluate breach gate -> triggers AUTO_ROLLBACK + renders diagnosis
+    await page.getByTestId("eval-breach-btn").click();
+    await expect(page.getByTestId("rollout-stage-badge")).toHaveText("ROLLED_BACK");
+
+    const diagnosis = page.getByTestId("rollback-diagnosis");
+    await expect(diagnosis).toBeVisible();
+    await expect(diagnosis).toContainText(/Breached Invariants/i);
+    await expect(diagnosis).toContainText(/Follow-Up Evidence Task/i);
+
+    // 4. Load Evidence Passport (.md) preview
+    await page.getByTestId("download-passport-btn").click();
+    const passport = page.getByTestId("passport-preview");
+    await expect(passport).toBeVisible();
+    await expect(passport).toContainText(/Rollout Passport/i);
+    await expect(passport).toContainText(/hardware_validated: false/i);
+  });
 });
+

@@ -485,3 +485,158 @@ export function ingestRawTelemetry(
   });
 }
 
+// ---------------------------------------------------------------------------
+// v4.0 Endpoints: Fleet Rollout, Canary SLO Watchdog & Automatic Rollback
+// ---------------------------------------------------------------------------
+
+export type RolloutStage =
+  | "SHADOW_0PCT"
+  | "CANARY_5PCT"
+  | "CANARY_25PCT"
+  | "FLEET_100PCT"
+  | "ROLLED_BACK";
+
+export type RolloutStatus = "ACTIVE" | "COMPLETED" | "ROLLED_BACK";
+
+export interface RolloutGuardrails {
+  max_ttft_ms: number;
+  max_tpot_ms: number;
+  max_error_rate_pct: number;
+  max_rdma_drop_pct: number;
+}
+
+export interface RolloutHistoryEntry {
+  timestamp_utc: string;
+  action: string;
+  from_stage: RolloutStage | string;
+  to_stage: RolloutStage | string;
+  breached_invariants?: string[];
+  follow_up_evidence_task?: string;
+  reason?: string;
+  [key: string]: unknown;
+}
+
+export interface RolloutRecord {
+  id: string;
+  name: string;
+  candidate_label: string;
+  baseline_label: string;
+  stage: RolloutStage | string;
+  status: RolloutStatus | string;
+  guardrails: RolloutGuardrails;
+  history: RolloutHistoryEntry[];
+  receipt_id?: string;
+  created_at_utc: string;
+  updated_at_utc: string;
+}
+
+export interface RolloutsListResponse {
+  total_rollouts: number;
+  rollouts: RolloutRecord[];
+  hardware_validated: boolean;
+  claims_allowed: boolean;
+}
+
+export interface CreateRolloutRequest {
+  name: string;
+  candidate_label: string;
+  baseline_label: string;
+  guardrails: RolloutGuardrails;
+}
+
+export interface CreateRolloutResponse {
+  rollout: RolloutRecord;
+  receipt: ReceiptPayload;
+  ledger_head: LedgerHeadSummary | string;
+}
+
+export interface EvaluateRolloutRequest {
+  observed_ttft_ms: number;
+  observed_tpot_ms: number;
+  error_rate_pct: number;
+  rdma_drop_rate_pct: number;
+  source_kind: TelemetrySourceKind;
+}
+
+export interface RolloutEvaluationSummary {
+  action: string;
+  next_stage: RolloutStage | string;
+  status: RolloutStatus | string;
+  breached_invariants: string[];
+  follow_up_evidence_task: string;
+}
+
+export interface EvaluateRolloutResponse {
+  rollout: RolloutRecord;
+  evaluation: RolloutEvaluationSummary;
+  receipt: ReceiptPayload;
+  ledger_head: LedgerHeadSummary | string;
+}
+
+export interface RollbackRolloutRequest {
+  reason: string;
+}
+
+export interface RollbackRolloutResponse {
+  rollout: RolloutRecord;
+  receipt: ReceiptPayload;
+  ledger_head: LedgerHeadSummary | string;
+}
+
+export interface RolloutPassportResponse {
+  rollout_id: string;
+  ledger_head: LedgerHeadSummary | string;
+  passport_markdown: string;
+  rollout: RolloutRecord;
+  hardware_validated: boolean;
+  claims_allowed: boolean;
+}
+
+export function getRollouts(): Promise<RolloutsListResponse> {
+  return fetchJson<RolloutsListResponse>("/api/v1/rollouts");
+}
+
+export function createRollout(
+  body: CreateRolloutRequest
+): Promise<CreateRolloutResponse> {
+  return fetchJson<CreateRolloutResponse>("/api/v1/rollouts", {
+    method: "POST",
+    body: JSON.stringify(body),
+  });
+}
+
+export function evaluateRollout(
+  id: string,
+  body: EvaluateRolloutRequest
+): Promise<EvaluateRolloutResponse> {
+  return fetchJson<EvaluateRolloutResponse>(
+    `/api/v1/rollouts/${encodeURIComponent(id)}/evaluate`,
+    {
+      method: "POST",
+      body: JSON.stringify(body),
+    }
+  );
+}
+
+export function rollbackRollout(
+  id: string,
+  body: RollbackRolloutRequest
+): Promise<RollbackRolloutResponse> {
+  return fetchJson<RollbackRolloutResponse>(
+    `/api/v1/rollouts/${encodeURIComponent(id)}/rollback`,
+    {
+      method: "POST",
+      body: JSON.stringify(body),
+    }
+  );
+}
+
+export function getRolloutPassport(
+  id: string
+): Promise<RolloutPassportResponse> {
+  return fetchJson<RolloutPassportResponse>(
+    `/api/v1/rollouts/${encodeURIComponent(id)}/passport`
+  );
+}
+
+

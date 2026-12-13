@@ -17,7 +17,7 @@ Prompt-to-Silicon OS brings three interconnected research corpora into one Sense
 
 **Total:** 24 core topics, **96 SOTA subtopics** (each with *Core Why Question*, *Research Problem*, *Solution Approaches*, and *Open Gap*), **24 verified Zero-GPU labs**, and a live **3-Plane Engineering Bench** backed by an append-only SHA-256 hash-chained audit ledger.
 
-## Architectural Sheets (7 Sheets)
+## Architectural Sheets (8 Sheets)
 
 1. **Sheet 01 (`/`) — The Prompt-to-Silicon Bench:** Interactive **Exploded / Assembled** 5-layer vector stack diagram (`Wire → Router → Disaggregated GPUs → RDMA KV Pool → Silicon Roofline`), `Always · 01..03` invariants, and `GHOSTS` live-hardware honesty cards.
 2. **Sheet 02 (`/bench`) — Live 3-Plane Engineering Bench:** Interactive parameter sliders wired to FastAPI (`POST /api/v1/bench/{llm,slm,fabric}`), inline vector charts, explicit disproof conditions, and deterministic SHA-256 receipts per run.
@@ -26,12 +26,13 @@ Prompt-to-Silicon OS brings three interconnected research corpora into one Sense
 5. **Sheet 05 (`/deck`) — Executive Architecture Deck:** Printable 6-sheet technical briefing.
 6. **Sheet 06 (`/pipeline`) — Unified End-to-End Pipeline & Telemetry Calibration:** Coupled 5-stage vector latency waterfall (`Wire → Router → Prefill → RDMA KV → Decode`) + Bounded Decision Receipt + Predicted-vs-Observed calibration supporting manual metrics and raw Prometheus/vLLM or SGLang JSON traces (`POST /api/v1/telemetry/ingest`).
 7. **Sheet 07 (`/optimizer`) — Counterfactual Diff & Pareto Frontier Studio:** Live 24-candidate Cost-vs-TTFT SVG Pareto frontier sweep (`POST /api/v1/optimizer/pareto`) + side-by-side Candidate A vs Candidate B Counterfactual Diff with SHA-256 Diff Receipt and smallest physical experiment recommendation (`POST /api/v1/optimizer/compare`).
+8. **Sheet 08 (`/rollout`) — Fleet Rollout, SLO Watchdog & Rollback Studio:** 4-stage canary progression (`0% Shadow → 5% Canary → 25% Regional → 100% Fleet`), deterministic SLO/RDMA watchdog with automatic rollback & follow-up evidence tasks, manual kill-switch, and exportable Markdown/JSON Evidence Passports (`POST /api/v1/rollouts/*`).
 
 ## Platform Vision & Production Architecture
 
 - **Vision & Epistemic Contract:** [`vision/PLATFORM-VISION.md`](vision/PLATFORM-VISION.md)
 - **Production Readiness & Scalability Matrix:** [`vision/PRODUCTION-READINESS-MATRIX.md`](vision/PRODUCTION-READINESS-MATRIX.md)
-- **Modular Backend:** `backend/app/core/{config,auth,observability}.py`, `backend/app/storage/ledger_store.py` (SQLite WAL durable store), `backend/app/engines/{registry,serving,pipeline,optimizer,calibration,trace_adapters,audit}.py`, and `backend/app/routers/{health,catalog,bench,optimizer,governance}.py`.
+- **Modular Backend:** `backend/app/core/{config,auth,observability}.py`, `backend/app/storage/ledger_store.py` (SQLite WAL durable store), `backend/app/engines/{registry,serving,pipeline,optimizer,rollout,calibration,trace_adapters,audit}.py`, and `backend/app/routers/{health,catalog,bench,optimizer,rollout,governance}.py`.
 - **Offline Receipt Verification & Edge Telemetry CLIs:**
   ```bash
   python3 scripts/verify_receipts.py --bundle audit-bundle.json

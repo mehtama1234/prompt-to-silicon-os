@@ -36,8 +36,8 @@ def test_health_endpoint() -> None:
     assert body["hardware_validated"] is False
     assert body["claims_allowed"] is False
     assert body["review_status"] == "draft_awaiting_meaning_review"
-    # v3.0 metadata fields
-    assert body["version"] == "3.0.0"
+    # v4.0 metadata fields
+    assert body["version"] == "4.0.0"
     assert body["storage_mode"] in {"sqlite_memory", "sqlite_wal"}
     assert body["auth_mode"] in {"open", "token"}
     assert set(body["registered_planes"]) >= {"llm", "slm", "fabric"}
@@ -720,4 +720,159 @@ def test_ship_telemetry_cli_dry_run_and_spool(tmp_path: Path) -> None:
     assert len(spooled_files) == 1
     spooled_payload = json.loads(spooled_files[0].read_text(encoding="utf-8"))
     assert spooled_payload["cluster_label"] == "edge-h100-01"
+
+
+def test_rollouts_genesis_present() -> None:
+    resp = client.get("/api/v1/rollouts")
+    assert resp.status_code == 200
+    body = resp.json()
+    assert body["total_rollouts"] >= 1
+    assert body["hardware_validated"] is False
+    assert body["claims_allowed"] is False
+
+    genesis = next((r for r in body["rollouts"] if r["id"] == "rlt_genesis_xpyd_slm"), None)
+    assert genesis is not None
+    assert genesis["stage"] == "SHADOW_0PCT"
+    assert genesis["status"] == "ACTIVE"
+    assert genesis["guardrails"]["max_ttft_ms"] == 400.0
+
+
+def test_rollout_create_promote_and_auto_rollback() -> None:
+    before_count = client.get("/api/v1/health").json()["ledger_entries"]
+
+    create_resp = client.post(
+        "/api/v1/rollouts",
+        json={
+            "name": "xPyD + INT4 SLM Canary Wave 1",
+            "candidate_label": "disaggregated_xpyd_int4_slm",
+            "baseline_label": "colocated_fp16_llm",
+            "guardrails": {
+                "max_ttft_ms": 350.0,
+                "max_tpot_ms": 30.0,
+                "max_error_rate_pct": 0.5,
+                "max_rdma_drop_pct": 0.1,
+            },
+        },
+    )
+    assert create_resp.status_code == 200
+    created = create_resp.json()
+    rollout = created["rollout"]
+    rollout_id = rollout["id"]
+    assert rollout_id.startswith("rlt_")
+    assert rollout["stage"] == "SHADOW_0PCT"
+    assert rollout["status"] == "ACTIVE"
+    assert created["receipt"]["plane"] == "rollout_create"
+    assert rollout["receipt_id"] == created["receipt"]["receipt_id"]
+
+    # Healthy telemetry promotes SHADOW_0PCT -> CANARY_5PCT
+    promo_resp = client.post(
+        f"/api/v1/rollouts/{rollout_id}/evaluate",
+        json={
+            "observed_ttft_ms": 220.0,
+            "observed_tpot_ms": 19.5,
+            "error_rate_pct": 0.1,
+            "rdma_drop_rate_pct": 0.02,
+            "source_kind": "vllm_trace",
+        },
+    )
+    assert promo_resp.status_code == 200
+    promo = promo_resp.json()
+    assert promo["evaluation"]["action"] == "PROMOTE"
+    assert promo["evaluation"]["previous_stage"] == "SHADOW_0PCT"
+    assert promo["evaluation"]["next_stage"] == "CANARY_5PCT"
+    assert promo["evaluation"]["status"] == "ACTIVE"
+    assert promo["evaluation"]["breached_invariants"] == []
+    assert promo["evaluation"]["hardware_validated"] is False
+    assert promo["evaluation"]["claims_allowed"] is False
+    assert promo["evaluation"]["review_status"] == "draft_awaiting_meaning_review"
+    assert promo["rollout"]["stage"] == "CANARY_5PCT"
+    assert promo["receipt"]["plane"] == "rollout_eval"
+
+    # Breached telemetry triggers AUTO_ROLLBACK -> ROLLED_BACK with follow-up evidence task
+    breach_resp = client.post(
+        f"/api/v1/rollouts/{rollout_id}/evaluate",
+        json={
+            "observed_ttft_ms": 480.0,
+            "observed_tpot_ms": 41.0,
+            "error_rate_pct": 1.2,
+            "rdma_drop_rate_pct": 0.4,
+            "source_kind": "dcgm_nic_trace",
+        },
+    )
+    assert breach_resp.status_code == 200
+    breach = breach_resp.json()
+    assert breach["evaluation"]["action"] == "AUTO_ROLLBACK"
+    assert breach["evaluation"]["next_stage"] == "ROLLED_BACK"
+    assert breach["evaluation"]["status"] == "ROLLED_BACK"
+    assert len(breach["evaluation"]["breached_invariants"]) == 4
+    assert breach["evaluation"]["follow_up_evidence_task"]
+    assert breach["rollout"]["stage"] == "ROLLED_BACK"
+    assert breach["rollout"]["status"] == "ROLLED_BACK"
+    assert len(breach["rollout"]["history"]) == 3
+
+    # Unknown rollout returns 404
+    missing = client.post(
+        "/api/v1/rollouts/rlt_does_not_exist/evaluate",
+        json={
+            "observed_ttft_ms": 200.0,
+            "observed_tpot_ms": 20.0,
+            "error_rate_pct": 0.1,
+            "rdma_drop_rate_pct": 0.0,
+            "source_kind": "synthetic_replay",
+        },
+    )
+    assert missing.status_code == 404
+
+    after_count = client.get("/api/v1/health").json()["ledger_entries"]
+    assert after_count == before_count + 3
+    assert client.get("/api/v1/audit/chain").json()["valid"] is True
+
+
+def test_rollout_manual_rollback_and_evidence_passport() -> None:
+    create_resp = client.post(
+        "/api/v1/rollouts",
+        json={
+            "name": "Operator Kill-Switch & Passport Test",
+            "candidate_label": "eagle3_spec_decode_v2",
+            "baseline_label": "autoregressive_fp16",
+            "guardrails": {
+                "max_ttft_ms": 400.0,
+                "max_tpot_ms": 35.0,
+                "max_error_rate_pct": 0.5,
+                "max_rdma_drop_pct": 0.1,
+            },
+        },
+    )
+    assert create_resp.status_code == 200
+    rollout_id = create_resp.json()["rollout"]["id"]
+
+    rb_resp = client.post(
+        f"/api/v1/rollouts/{rollout_id}/rollback",
+        json={"reason": "On-call operator observed unexpected KV cache eviction spike."},
+    )
+    assert rb_resp.status_code == 200
+    rb = rb_resp.json()
+    assert rb["rollout"]["stage"] == "ROLLED_BACK"
+    assert rb["rollout"]["status"] == "ROLLED_BACK"
+    assert rb["receipt"]["plane"] == "rollout_rollback"
+    assert rb["ledger_head"]["entry_hash"]
+
+    passport_resp = client.get(f"/api/v1/rollouts/{rollout_id}/passport")
+    assert passport_resp.status_code == 200
+    passport = passport_resp.json()
+    assert passport["rollout_id"] == rollout_id
+    assert passport["stage"] == "ROLLED_BACK"
+    assert passport["status"] == "ROLLED_BACK"
+    assert passport["hardware_validated"] is False
+    assert passport["claims_allowed"] is False
+    assert passport["review_status"] == "draft_awaiting_meaning_review"
+    assert passport["ledger_head"] == rb["ledger_head"]["entry_hash"]
+    assert "Deployment Evidence Passport" in passport["passport_markdown"]
+    assert rollout_id in passport["passport_markdown"]
+    assert "claims_allowed`: `false" in passport["passport_markdown"]
+    assert "On-call operator observed unexpected KV cache eviction spike." in passport["passport_markdown"]
+
+    assert client.get("/api/v1/rollouts/rlt_missing/passport").status_code == 404
+    assert client.get("/api/v1/audit/chain").json()["valid"] is True
+
 

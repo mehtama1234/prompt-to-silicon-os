@@ -97,57 +97,109 @@ class LedgerStore:
                 )
                 """
             )
+            cur.execute(
+                """
+                CREATE TABLE IF NOT EXISTS rollouts (
+                    id TEXT PRIMARY KEY,
+                    name TEXT NOT NULL,
+                    candidate_label TEXT NOT NULL,
+                    baseline_label TEXT NOT NULL,
+                    stage TEXT NOT NULL,
+                    status TEXT NOT NULL,
+                    guardrails_json TEXT NOT NULL,
+                    history_json TEXT NOT NULL,
+                    receipt_id TEXT NOT NULL,
+                    created_at_utc TEXT NOT NULL,
+                    updated_at_utc TEXT NOT NULL
+                )
+                """
+            )
             self._conn.commit()
 
     def _seed_genesis_if_empty(self) -> None:
         with self._lock:
             row = self._conn.execute("SELECT COUNT(*) AS cnt FROM audit_entries").fetchone()
-            if row and int(row["cnt"]) > 0:
-                return
+            if not (row and int(row["cnt"]) > 0):
+                llm_inputs = {
+                    "qps": 12.0,
+                    "prompt_tokens": 2048,
+                    "kv_hit_rate": 0.6,
+                    "mode": "disaggregated_xpyd",
+                    "batch_size": 32,
+                    "tp_size": 4,
+                }
+                self.append(
+                    "llm",
+                    llm_inputs,
+                    simulate_llm_inference(**llm_inputs),
+                    created_at_utc=GENESIS_TIMESTAMP_UTC,
+                )
 
-            llm_inputs = {
-                "qps": 12.0,
-                "prompt_tokens": 2048,
-                "kv_hit_rate": 0.6,
-                "mode": "disaggregated_xpyd",
-                "batch_size": 32,
-                "tp_size": 4,
-            }
-            self.append(
-                "llm",
-                llm_inputs,
-                simulate_llm_inference(**llm_inputs),
-                created_at_utc=GENESIS_TIMESTAMP_UTC,
-            )
+                slm_inputs = {
+                    "slm_share_pct": 70.0,
+                    "qps": 25.0,
+                    "quant_bits": 4,
+                    "eagle_alpha": 0.75,
+                    "device_tier": "gpu_24gb",
+                }
+                self.append(
+                    "slm",
+                    slm_inputs,
+                    simulate_slm_serving(**slm_inputs),
+                    created_at_utc=GENESIS_TIMESTAMP_UTC,
+                )
 
-            slm_inputs = {
-                "slm_share_pct": 70.0,
-                "qps": 25.0,
-                "quant_bits": 4,
-                "eagle_alpha": 0.75,
-                "device_tier": "gpu_24gb",
-            }
-            self.append(
-                "slm",
-                slm_inputs,
-                simulate_slm_serving(**slm_inputs),
-                created_at_utc=GENESIS_TIMESTAMP_UTC,
-            )
+                fabric_inputs = {
+                    "link_gbps": 400.0,
+                    "buffer_bdp": 2.0,
+                    "rtt_ms": 0.5,
+                    "kv_gb": 4.0,
+                    "cheater_beta": 0.85,
+                    "rpki_enabled": True,
+                }
+                self.append(
+                    "fabric",
+                    fabric_inputs,
+                    simulate_ai_fabric(**fabric_inputs),
+                    created_at_utc=GENESIS_TIMESTAMP_UTC,
+                )
 
-            fabric_inputs = {
-                "link_gbps": 400.0,
-                "buffer_bdp": 2.0,
-                "rtt_ms": 0.5,
-                "kv_gb": 4.0,
-                "cheater_beta": 0.85,
-                "rpki_enabled": True,
-            }
-            self.append(
-                "fabric",
-                fabric_inputs,
-                simulate_ai_fabric(**fabric_inputs),
-                created_at_utc=GENESIS_TIMESTAMP_UTC,
-            )
+            rollout_row = self._conn.execute("SELECT COUNT(*) AS cnt FROM rollouts").fetchone()
+            if not (rollout_row and int(rollout_row["cnt"]) > 0):
+                first_entry = self._conn.execute(
+                    "SELECT receipt_json FROM audit_entries ORDER BY idx ASC LIMIT 1"
+                ).fetchone()
+                genesis_receipt_id = (
+                    str(json.loads(first_entry["receipt_json"]).get("receipt_id", "rcpt_genesis_xpyd_slm"))
+                    if first_entry
+                    else "rcpt_genesis_xpyd_slm"
+                )
+                self.create_rollout(
+                    name="Genesis xPyD + 70% SLM Cascade Shadow Rollout",
+                    candidate_label="disaggregated_xpyd + 70% INT4 SLM + 400G RoCEv2",
+                    baseline_label="colocated FP16 LLM + 100G Ethernet",
+                    guardrails={
+                        "max_ttft_ms": 400.0,
+                        "max_tpot_ms": 35.0,
+                        "max_error_rate_pct": 0.5,
+                        "max_rdma_drop_pct": 0.1,
+                    },
+                    receipt_id=genesis_receipt_id,
+                    rollout_id="rlt_genesis_xpyd_slm",
+                    stage="SHADOW_0PCT",
+                    status="ACTIVE",
+                    history=[
+                        {
+                            "event": "created",
+                            "action": "CREATED",
+                            "stage": "SHADOW_0PCT",
+                            "status": "ACTIVE",
+                            "timestamp_utc": GENESIS_TIMESTAMP_UTC,
+                            "note": "Deterministic genesis rollout seeded in SHADOW_0PCT.",
+                        }
+                    ],
+                    created_at_utc=GENESIS_TIMESTAMP_UTC,
+                )
 
     def append(
         self,
@@ -333,6 +385,142 @@ class LedgerStore:
                 for row in rows
             ]
 
+    @staticmethod
+    def _row_to_rollout(row: sqlite3.Row) -> dict[str, Any]:
+        return {
+            "id": str(row["id"]),
+            "name": str(row["name"]),
+            "candidate_label": str(row["candidate_label"]),
+            "baseline_label": str(row["baseline_label"]),
+            "stage": str(row["stage"]),
+            "status": str(row["status"]),
+            "guardrails": json.loads(row["guardrails_json"]),
+            "history": json.loads(row["history_json"]),
+            "receipt_id": str(row["receipt_id"]),
+            "created_at_utc": str(row["created_at_utc"]),
+            "updated_at_utc": str(row["updated_at_utc"]),
+        }
+
+    def create_rollout(
+        self,
+        name: str,
+        candidate_label: str,
+        baseline_label: str,
+        guardrails: dict[str, Any],
+        receipt_id: str,
+        rollout_id: str | None = None,
+        stage: str = "SHADOW_0PCT",
+        status: str = "ACTIVE",
+        history: list[dict[str, Any]] | None = None,
+        created_at_utc: str | None = None,
+    ) -> dict[str, Any]:
+        """Persist a new staged fleet rollout record."""
+        rid = rollout_id or f"rlt_{uuid.uuid4().hex[:12]}"
+        ts = created_at_utc or datetime.now(timezone.utc).isoformat()
+        initial_history = (
+            copy.deepcopy(history)
+            if history is not None
+            else [
+                {
+                    "event": "created",
+                    "action": "CREATED",
+                    "stage": stage,
+                    "status": status,
+                    "timestamp_utc": ts,
+                }
+            ]
+        )
+        guardrails_json = canonical_json(guardrails)
+        history_json = canonical_json(initial_history)
+
+        with self._lock:
+            self._conn.execute(
+                """
+                INSERT INTO rollouts (
+                    id, name, candidate_label, baseline_label, stage, status,
+                    guardrails_json, history_json, receipt_id, created_at_utc, updated_at_utc
+                )
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    rid,
+                    name,
+                    candidate_label,
+                    baseline_label,
+                    stage,
+                    status,
+                    guardrails_json,
+                    history_json,
+                    receipt_id,
+                    ts,
+                    ts,
+                ),
+            )
+            self._conn.commit()
+
+        return {
+            "id": rid,
+            "name": name,
+            "candidate_label": candidate_label,
+            "baseline_label": baseline_label,
+            "stage": stage,
+            "status": status,
+            "guardrails": copy.deepcopy(guardrails),
+            "history": initial_history,
+            "receipt_id": receipt_id,
+            "created_at_utc": ts,
+            "updated_at_utc": ts,
+        }
+
+    def list_rollouts(self) -> list[dict[str, Any]]:
+        with self._lock:
+            rows = self._conn.execute(
+                """
+                SELECT id, name, candidate_label, baseline_label, stage, status,
+                       guardrails_json, history_json, receipt_id, created_at_utc, updated_at_utc
+                FROM rollouts
+                ORDER BY updated_at_utc DESC, rowid DESC
+                """
+            ).fetchall()
+            return [self._row_to_rollout(row) for row in rows]
+
+    def get_rollout(self, rollout_id: str) -> dict[str, Any] | None:
+        with self._lock:
+            row = self._conn.execute(
+                """
+                SELECT id, name, candidate_label, baseline_label, stage, status,
+                       guardrails_json, history_json, receipt_id, created_at_utc, updated_at_utc
+                FROM rollouts
+                WHERE id = ?
+                """,
+                (rollout_id,),
+            ).fetchone()
+            return self._row_to_rollout(row) if row is not None else None
+
+    def update_rollout(
+        self,
+        rollout_id: str,
+        stage: str,
+        status: str,
+        history: list[dict[str, Any]],
+    ) -> dict[str, Any] | None:
+        """Update stage, status, and history of an existing rollout."""
+        updated_at_utc = datetime.now(timezone.utc).isoformat()
+        history_json = canonical_json(history)
+        with self._lock:
+            cur = self._conn.execute(
+                """
+                UPDATE rollouts
+                SET stage = ?, status = ?, history_json = ?, updated_at_utc = ?
+                WHERE id = ?
+                """,
+                (stage, status, history_json, updated_at_utc, rollout_id),
+            )
+            self._conn.commit()
+            if cur.rowcount == 0:
+                return None
+            return self.get_rollout(rollout_id)
+
     def export_bundle(self) -> dict[str, Any]:
         """Export a self-contained verifiable audit bundle for offline CLI verification."""
         all_entries = self.entries()
@@ -346,6 +534,7 @@ class LedgerStore:
             "entries": all_entries,
             "reviews": self.list_reviews(),
             "calibrations": self.list_calibrations(),
+            "rollouts": self.list_rollouts(),
             "hardware_validated": False,
             "claims_allowed": False,
         }

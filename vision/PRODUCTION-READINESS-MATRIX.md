@@ -5,6 +5,7 @@
 | **Modularity** | Pluggable `PLANE_REGISTRY` + domain routers (`health`, `catalog`, `bench`, `governance`) | **IMPLEMENTED** | `backend/app/engines/registry.py`, `backend/app/routers/` |
 | **End-to-End Coupling** | Unified 5-stage Prompt-to-Silicon waterfall (`POST /api/v1/pipeline/simulate`) + Sheet 06 UI | **IMPLEMENTED** | `pytest` + Playwright Desktop/Mobile E2E |
 | **Counterfactual Optimizer** | 24-point Pareto Frontier sweep + A/B Architecture Diff (`POST /api/v1/optimizer/{pareto,compare}`) + Sheet 07 UI | **IMPLEMENTED** | `pytest` + Playwright Desktop/Mobile E2E |
+| **Staged Canary & Rollback** | 4-stage rollout controller, SLO/RDMA watchdog, automatic rollback, & Evidence Passports (`/api/v1/rollouts/*`) + Sheet 08 UI | **IMPLEMENTED** | `pytest` + Playwright Desktop/Mobile E2E |
 | **Real-Format Trace Ingest** | Prometheus/vLLM & SGLang JSON parser (`POST /api/v1/telemetry/ingest`) + offline-spooled edge shipper CLI | **IMPLEMENTED** | `pytest` + `scripts/ship_telemetry.py --dry-run` |
 | **Durable Storage** | SQLite WAL (`PTS_DB_PATH`) append-only ledger, reviews, & telemetry calibrations | **IMPLEMENTED** | Persistence across restarts verified in `pytest` |
 | **Cryptographic Audit** | SHA-256 hash chain + HMAC-SHA256 receipts + JSON bundle export + offline CLI | **IMPLEMENTED** | `scripts/verify_receipts.py` (0 on intact, 1 on 1-byte tamper) |
