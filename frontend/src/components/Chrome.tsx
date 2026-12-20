@@ -10,9 +10,10 @@ export const NAV_SHEETS = [
   { href: "/pipeline", code: "06", label: "Pipeline", desc: "Coupled 3-plane waterfall & live telemetry calibration" },
   { href: "/optimizer", code: "07", label: "Optimizer", desc: "24-architecture Pareto frontier & A/B counterfactual diff" },
   { href: "/rollout", code: "08", label: "Rollout", desc: "Canary SLO watchdog, 4-stage progression & automatic rollback" },
-  { href: "/bench", code: "02", label: "3-Plane Bench", desc: "Live Zero-GPU calculators for LLM, SLM & AI Fabric" },
-  { href: "/sota", code: "03", label: "96-Subtopic SOTA", desc: "Searchable 24-topic, 96-subtopic systems atlas" },
-  { href: "/evidence", code: "04", label: "Evidence & Audit", desc: "24 verified labs, SHA-256 ledger & meaning review" },
+  { href: "/mech-interp", code: "09", label: "Mech Interp", desc: "Causal microscope, MIB Track 2 localization & probe nullspace rotation" },
+  { href: "/bench", code: "02", label: "5-Plane Bench", desc: "Live Zero-GPU calculators for LLM, SLM, Fabric, 3D & WAM MoT" },
+  { href: "/sota", code: "03", label: "144-Subtopic SOTA", desc: "Searchable 36-topic, 144-subtopic systems & mech-interp atlas" },
+  { href: "/evidence", code: "04", label: "Evidence & Audit", desc: "36 verified labs, SHA-256 ledger & meaning review" },
   { href: "/deck", code: "05", label: "Deck", desc: "Executive architecture briefing" },
 ] as const;
 
@@ -366,7 +367,7 @@ export function Chrome({ children }: { children: React.ReactNode }) {
                 type="search"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Jump to a sheet or search 96 SOTA subtopics..."
+                placeholder="Jump to a sheet or search 144 SOTA subtopics..."
                 aria-label="Search sheets and SOTA subtopics"
                 style={{ border: 0, background: "transparent", minHeight: 34, padding: 0 }}
               />
@@ -382,8 +383,8 @@ export function Chrome({ children }: { children: React.ReactNode }) {
             <ul className="cmd-list">
               {hits.length === 0 ? (
                 <li style={{ padding: "16px 12px", color: "#5e5045", fontSize: 14 }}>
-                  No matching sheet or subtopic. Try &ldquo;KV&rdquo;, &ldquo;EAGLE&rdquo;, or
-                  &ldquo;RoCE&rdquo;.
+                  No matching sheet or subtopic. Try &ldquo;KV&rdquo;, &ldquo;EAGLE&rdquo;,
+                  &ldquo;RoCE&rdquo;, or &ldquo;SAE&rdquo;.
                 </li>
               ) : (
                 hits.map((h) => (

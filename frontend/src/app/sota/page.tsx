@@ -6,10 +6,11 @@ import { Accent, TitleBlock } from "@/components/Chrome";
 import { getSota, type PlaneId, type SotaTopicItem } from "@/lib/api";
 
 const PLANE_TABS: { id: PlaneId; label: string }[] = [
-  { id: "all", label: "All 96" },
+  { id: "all", label: "All 144" },
   { id: "llm", label: "LLM Inference (32)" },
   { id: "slm", label: "SLM Serving (32)" },
   { id: "fabric", label: "AI Fabrics (32)" },
+  { id: "mech_interp", label: "Mech Interp (48)" },
 ];
 
 function SotaContent() {
@@ -18,7 +19,10 @@ function SotaContent() {
   const initialQuery = searchParams.get("q") || "";
 
   const [plane, setPlane] = useState<PlaneId>(
-    initialPlane === "llm" || initialPlane === "slm" || initialPlane === "fabric"
+    initialPlane === "llm" ||
+      initialPlane === "slm" ||
+      initialPlane === "fabric" ||
+      initialPlane === "mech_interp"
       ? initialPlane
       : "all"
   );
@@ -93,22 +97,22 @@ function SotaContent() {
             }}
           >
             <div style={{ maxWidth: 720 }}>
-              <p className="eyebrow">Sheet 03 / 05 · 96-Subtopic SOTA Atlas</p>
+              <p className="eyebrow">Sheet 03 / 09 · 144-Subtopic SOTA Atlas</p>
               <h1 style={{ marginTop: 8 }}>
                 <Accent text="Every research frontier anchored to its *physical limit*." />
               </h1>
               <p className="lead">
-                24 parent systems questions and 96 concrete subtopics across LLM inference, small
-                model cascades, and datacenter networking. Filter by plane, fundamental limit, or
-                keyword.
+                36 parent systems questions and 144 concrete subtopics across LLM inference, small
+                model cascades, datacenter networking, and mechanistic interpretability. Filter by
+                plane, fundamental limit, or keyword.
               </p>
             </div>
             <TitleBlock
-              sheet="SHEET 03 / 05"
-              title="96-Subtopic SOTA Atlas"
-              rev="REV 1.0"
+              sheet="SHEET 03 / 09"
+              title="144-Subtopic SOTA Atlas"
+              rev="REV 8.0"
               date="2026-12"
-              status="24 TOPICS · 96 SUBS"
+              status="36 TOPICS · 144 SUBS"
               dark
             />
           </div>
@@ -183,7 +187,7 @@ function SotaContent() {
             </div>
           </div>
 
-          {loading && <p className="mono">Loading 96 SOTA subtopics from backend…</p>}
+          {loading && <p className="mono">Loading 144 SOTA subtopics from backend…</p>}
           {error && (
             <div className="notice" style={{ borderColor: "#a23026", color: "#a23026" }}>
               <strong>Error:</strong> {error}
@@ -192,7 +196,7 @@ function SotaContent() {
 
           {!loading && !error && filteredTopics.length === 0 && (
             <div className="notice">
-              No subtopics match your current filters. Clear the search box or switch back to All 96.
+              No subtopics match your current filters. Clear the search box or switch back to All 144.
             </div>
           )}
 
@@ -272,7 +276,7 @@ function SotaContent() {
 
 export default function Sheet03SotaPage() {
   return (
-    <Suspense fallback={<div className="wrap band">Loading 96-Subtopic SOTA Atlas…</div>}>
+    <Suspense fallback={<div className="wrap band">Loading 144-Subtopic SOTA Atlas…</div>}>
       <SotaContent />
     </Suspense>
   );

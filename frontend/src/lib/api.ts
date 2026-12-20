@@ -1,4 +1,4 @@
-export type PlaneId = "all" | "llm" | "slm" | "fabric";
+export type PlaneId = "all" | "llm" | "slm" | "fabric" | "mech_interp";
 
 export interface HealthResponse {
   status: string;
@@ -20,7 +20,7 @@ export interface SotaSubtopic {
 }
 
 export interface SotaTopicItem {
-  plane: "llm" | "slm" | "fabric" | string;
+  plane: "llm" | "slm" | "fabric" | "mech_interp" | string;
   plane_label: string;
   id: string;
   topic: string;
@@ -39,7 +39,7 @@ export interface SotaResponse {
 }
 
 export interface LabItem {
-  plane: "llm" | "slm" | "fabric" | string;
+  plane: "llm" | "slm" | "fabric" | "mech_interp" | string;
   plane_label: string;
   lab_id: string;
   topic: string;
@@ -753,5 +753,67 @@ export function runEmbodiedPipeline(
   });
 }
 
+// ---------------------------------------------------------------------------
+// v8.0 Endpoints: Mechanistic Interpretability & Causal Microscope Studio
+// ---------------------------------------------------------------------------
 
+export type MechInterpCausalMethod =
+  | "raw_neurons"
+  | "unsupervised_sae"
+  | "supervised_das"
+  | "tpd_weight_decomp";
 
+export interface MechInterpBenchRequest {
+  layer_count: number;
+  d_model: number;
+  sae_expansion: number;
+  l0_sparsity: number;
+  steering_strength: number;
+  opt_pressure_steps: number;
+  causal_method: MechInterpCausalMethod;
+  dark_matter_fraction: number;
+}
+
+export interface MechInterpMibComparison {
+  supervised_das: number;
+  tpd_weight_decomp: number;
+  raw_neurons: number;
+  unsupervised_sae: number;
+}
+
+export interface MechInterpBenchResult {
+  sae_dict_size: number;
+  sae_vram_gb: number;
+  sae_inference_overhead_ms: number;
+  reconstructed_variance_pct: number;
+  dark_matter_bypass_pct: number;
+  attribution_graph_faithfulness: number;
+  mib_track2_iia: number;
+  mib_comparison: MechInterpMibComparison;
+  collateral_drift_score: number;
+  probe_rotation_deg: number;
+  frozen_probe_bal_acc: number;
+  refitted_probe_bal_acc: number;
+  safety_monitor_verdict: string;
+  recommended_action: string;
+  disproof_condition: string;
+  hardware_validated: boolean;
+  claims_allowed: boolean;
+  review_status: string;
+  [key: string]: unknown;
+}
+
+export interface MechInterpBenchResponse {
+  result: MechInterpBenchResult;
+  receipt: ReceiptPayload;
+  ledger_head: LedgerHeadSummary | string;
+}
+
+export function runMechInterpBench(
+  body: MechInterpBenchRequest
+): Promise<MechInterpBenchResponse> {
+  return fetchJson<MechInterpBenchResponse>("/api/v1/bench/mech-interp", {
+    method: "POST",
+    body: JSON.stringify(body),
+  });
+}

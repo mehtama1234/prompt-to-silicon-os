@@ -1,0 +1,212 @@
+{
+  "generated_at": "2026-12-20T18:28:31+00:00",
+  "lab_count": 12,
+  "labs": [
+    {
+      "lab_id": "lab01_evidence_hierarchy_and_shortcuts",
+      "topic": "Evidence Hierarchy, Shortcut Learning, and Logit Difference",
+      "fundamental_limit": "information",
+      "metrics": {
+        "genuine_in_dist_acc": 1.0,
+        "shortcut_in_dist_acc": 0.9475,
+        "genuine_new_hospital_acc": 1.0,
+        "shortcut_new_hospital_acc": 0.1575,
+        "shortcut_probe_lung_decodability": 1.0,
+        "shortcut_causal_flip_rate_on_lung_edit": 0.0,
+        "shortcut_causal_flip_rate_on_tag_edit": 1.0,
+        "worked_example_a_ld3_prob": 0.9526,
+        "ioi_reference_ld_gap": 7.87,
+        "prob_shift_for_plus2_logits_at_0": 0.3808,
+        "prob_shift_for_plus2_logits_at_5": 0.0058
+      },
+      "takeaway": "In-distribution accuracy (0.96 vs 1.00) and a 100%-accurate passive probe on the shortcut model both fail to expose shortcut reliance; only causal intervention (0.00 flip on lung edit vs 1.00 on tag edit) and unsaturated logit differences separate genuine computation from spurious cues."
+    },
+    {
+      "lab_id": "lab02_residual_stream_and_qk_ov_circuits",
+      "topic": "Residual Stream, QK/OV Circuits, Logit Lens, and Frozen-LN DLA",
+      "fundamental_limit": "information",
+      "metrics": {
+        "worked_example_b_weight_mary": 0.8808,
+        "worked_example_b_weight_john": 0.1192,
+        "logit_lens_after_l8": 0.0,
+        "logit_lens_after_l9_peak": 2.6883,
+        "final_ld_after_l11": 0.4226,
+        "l9_std_vs_final_std_ratio": 0.4744,
+        "dla_head_8_6_direct": 0.0,
+        "dla_head_9_9": 0.8435,
+        "dla_head_10_7": -0.7863,
+        "dla_sum_vs_final_ld_error": 0.0
+      },
+      "takeaway": "A 2-point QK score gap sends 88.1% attention weight to Mary; freezing final LayerNorm scale recovers exact additive DLA conservation (error 0.0), while uncalibrated Logit Lens inflates the Layer 9 peak due to smaller intermediate vector norm and DLA gives zero credit to indirect S-inhibition."
+    },
+    {
+      "lab_id": "lab03_activation_patching_and_causal_abstraction",
+      "topic": "Activation Patching, Attribution Patching, and Causal Abstraction",
+      "fundamental_limit": "feedback_or_delay",
+      "metrics": {
+        "worked_head_9_9_recovered_fraction": 0.2226,
+        "exact_patch_r_s2_layer5": 1.0,
+        "exact_patch_r_end_layer9": 1.0,
+        "head_0_1_wrong_position_end_r": 0.0,
+        "attribution_patching_linear_r": 0.1466,
+        "attribution_patching_softmax_error": 0.8534,
+        "cs221m_addition_17_plus_25_carry0_swap": 32,
+        "causal_abstraction_valid_pairs": 18,
+        "aligned_subspace_iia": 1.0,
+        "misaligned_subspace_iia": 0.3333
+      },
+      "takeaway": "Exact activation patching reproduces Head 9.9's R=0.2226 and isolates S2->END transfer, while first-order attribution patching severely underestimates effects across sharp softmax (error 0.8534), and causal abstraction cleanly separates aligned (IIA=1.0) from misaligned subspaces."
+    },
+    {
+      "lab_id": "lab04_ioi_circuit_self_repair_and_faithfulness",
+      "topic": "Direct vs. Total Effect, Self-Repair, Path Patching, and Circuit Criteria",
+      "fundamental_limit": "boundary_constraint",
+      "metrics": {
+        "head_9_6_direct_logit_swing": 2.4,
+        "head_9_6_total_patch_r_with_self_repair": -0.0299,
+        "head_9_6_path_patch_r_downstream_frozen": 0.305,
+        "incomplete_circuit_faithfulness": 1.0,
+        "incomplete_circuit_completeness_gap": 3.4,
+        "complete_circuit_faithfulness": 1.0,
+        "complete_circuit_completeness_gap": 0.0,
+        "backup_head_B_minimality_max_effect": 3.4,
+        "dead_head_D_minimality_max_effect": 0.0,
+        "distribution_shift_margin_drop_fraction": 0.6559
+      },
+      "takeaway": "Downstream self-repair cancels Head 9.6's +2.40 direct logit swing down to R=-0.03 until path patching freezes the offset (R=+0.305); omitting backup head B still passes Faithfulness (1.0) while failing Completeness (gap 3.40 logits), and removing the repetition cue cuts margin by 65.6%."
+    },
+    {
+      "lab_id": "lab05_linear_representation_superposition_and_saes",
+      "topic": "Linear Representation, Superposition, and Sparse Autoencoders",
+      "fundamental_limit": "boundary_constraint",
+      "metrics": {
+        "interference_60deg_readout": 1.5,
+        "superposition_120deg_cosine": -0.5,
+        "worked_ex_c_raw_cross_talk": -0.5,
+        "worked_ex_c_relu_false_positive": 0.0,
+        "worked_ex_c_1active_max_err": 0.0,
+        "worked_ex_c_2active_mean_err": 0.3333,
+        "sae_1sparse_support_recovery": 1.0,
+        "sae_1sparse_dark_matter_ratio": 0.0051,
+        "sae_2sparse_support_recovery": 1.0,
+        "sae_2sparse_dark_matter_ratio": 0.0216
+      },
+      "takeaway": "Three 120-degree features in 2D achieve zero false-positive readout error under ReLU when 1-sparse (cross-talk -0.5 -> 0.0), but suffer immediate collision distortion when 2-sparse; L1 sparse coding unpacks 1-sparse signals cleanly while leaving measurable residual error ('dark matter')."
+    },
+    {
+      "lab_id": "lab06_transcoders_crosscoders_and_attribution_graphs",
+      "topic": "Transcoders, Crosscoders, and Attribution Graphs",
+      "fundamental_limit": "waiting_or_movement",
+      "metrics": {
+        "dallas_to_texas_edge": 1.1,
+        "texas_to_austin_predicted_drop": 2.52,
+        "low_dm_actual_causal_drop": 2.508,
+        "low_dm_graph_faithfulness": 0.9479,
+        "high_dm_graph_faithfulness": 0.5322,
+        "high_dm_causal_drop_fraction": 0.4888
+      },
+      "takeaway": "Replacing MLP blocks with sparse transcoders exposes direct linear feature-to-feature attribution edges (Dallas -> Texas -> Austin) that match causal ablation when dark-matter error is small (faithfulness 0.9479), but lose causal coverage as unmodeled residual bypass grows (faithfulness drops to 0.5322)."
+    },
+    {
+      "lab_id": "lab07_steering_concept_erasure_and_mechanistic_shaping",
+      "topic": "Steering, Concept Erasure, and Mechanistic Shaping",
+      "fundamental_limit": "incentive_or_proxy_gap",
+      "metrics": {
+        "mild_steering_collateral_drift": 0.3,
+        "clamp_10x_collateral_drift": 2.85,
+        "pre_erasure_linear_acc": 1.0,
+        "post_erasure_linear_acc": 0.5,
+        "post_erasure_nonlinear_acc": 1.0,
+        "exp_shaping_final_expression": 0.0,
+        "rel_shaping_final_expression": 3.0,
+        "rel_shaping_final_reliance": 0.0
+      },
+      "takeaway": "Strong 10x clamping causes 9.5x more collateral drift than mild steering; linear concept erasure drops linear probe accuracy to chance (0.50) while a nonlinear readout still achieves 1.00; reliance shaping eliminates output dependence (4.0 -> 0.0) while preserving concept expression (3.0)."
+    },
+    {
+      "lab_id": "lab08_probe_monitors_reliance_and_safety_limits",
+      "topic": "Probe Monitors, Reliance, and Safety Limits",
+      "fundamental_limit": "incentive_or_proxy_gap",
+      "metrics": {
+        "worked_ex_e_expression_both": 3.0,
+        "worked_ex_e_reliance_model_a": 4.0,
+        "worked_ex_e_reliance_model_b": 0.0,
+        "frozen_probe_bal_acc_step0": 0.985,
+        "frozen_probe_bal_acc_step150": 0.475,
+        "refitted_probe_bal_acc_step150": 0.985,
+        "concept_rotation_degrees": 92.44
+      },
+      "takeaway": "Worked Example E confirms expression (3.0) cannot distinguish reliance (4.0 vs 0.0). Under 150 steps of optimization pressure against a frozen probe, concept rotation (92.4 deg) collapses frozen balanced accuracy from 0.985 to 0.475 (near chance), while a freshly refitted probe immediately recovers 0.985."
+    },
+    {
+      "lab_id": "lab09_induction_heads_grokking_and_learning_dynamics",
+      "topic": "Induction Heads, Grokking, and Learning Dynamics",
+      "fundamental_limit": "feedback_or_delay",
+      "metrics": {
+        "modulus_p": 23,
+        "fourier_exact_all_pairs_acc": 1.0,
+        "fourier_mean_logit_margin": 1.6894,
+        "step10_train_acc": 1.0,
+        "step10_test_acc": 0.0528,
+        "step10_restricted_fourier_loss": 3.0382,
+        "step40_test_acc": 0.0943,
+        "step40_restricted_fourier_loss": 2.0004,
+        "step70_test_acc": 0.2981,
+        "step70_restricted_fourier_loss": 0.1798,
+        "step120_test_acc": 1.0,
+        "step120_restricted_fourier_loss": 0.0547,
+        "step10_mem_weight_norm": 17.983,
+        "step120_mem_weight_norm": 0.077
+      },
+      "takeaway": "The 3-frequency Fourier Multiplication circuit solves 100% of all 529 modular addition pairs (mean logit margin 1.689). During simulated weight-decay grokking, train accuracy hits 1.00 by step 10 while test accuracy stays near 0.05 through step 40 (0.09); yet internal restricted Fourier loss is already dropping (3.038 -> 0.180) before cleanup cuts memorization norm (17.98 -> 0.08) and test accuracy snaps to 1.00."
+    },
+    {
+      "lab_id": "lab10_model_diffing_memorization_and_unlearning",
+      "topic": "Model Diffing, Memorization, and Unlearning",
+      "fundamental_limit": "sample_support",
+      "metrics": {
+        "crosscoder_shared_feat0_chat_ratio": 0.5,
+        "crosscoder_shared_feat1_chat_ratio": 0.5003,
+        "crosscoder_chat_only_feat2_chat_ratio": 0.999,
+        "crosscoder_base_only_feat3_chat_ratio": 0.0017,
+        "rome_exact_prompt_seattle_cos": 1.0,
+        "rome_multihop_still_france_cos": 1.0,
+        "rome_multihop_updated_usa_cos": -0.7071,
+        "memorization_exact_trigger_score": 1.0,
+        "memorization_paraphrase_trigger_score": 0.15
+      },
+      "takeaway": "The L1-norm-sum sparse crosscoder cleanly separates shared features (chat norm ratio 0.50, 0.50) from chat-only (1.00) and base-only (0.00) latents. A rank-one ROME edit flips the exact city prompt to Seattle (cos=1.00) while leaving the multi-hop country query stuck on France (cos=1.00), and verbatim memorization drops from 1.00 to 0.15 when the exact trigger is paraphrased."
+    },
+    {
+      "lab_id": "lab11_hidden_state_decoding_and_feature_geometry",
+      "topic": "Hidden-State Decoding and Feature Geometry",
+      "fundamental_limit": "information",
+      "metrics": {
+        "logit_lens_rotated_midlayer_acc": 0.4667,
+        "patchscopes_contextual_decoder_acc": 1.0,
+        "patchscopes_null_vector_control_acc": 0.3083,
+        "circular_months_1d_linear_probe_acc": 0.225,
+        "circular_months_2d_subspace_probe_acc": 0.9917
+      },
+      "takeaway": "On rotated middle-layer states, raw Logit Lens collapses to 0.467 accuracy, while Patchscopes contextual decoding recovers 1.000 (vs. 0.308 on random-vector null controls). On 12 cyclic months embedded on a 2D circle, a 1D linear probe stalls at 0.225 because opposite angles cast the same shadow, whereas a 2D subspace readout recovers 0.992 exact-month accuracy."
+    },
+    {
+      "lab_id": "lab12_weight_space_interpretability_and_eval_benchmarks",
+      "topic": "Weight-Space Interpretability and Evaluation Benchmarks",
+      "fundamental_limit": "incentive_or_proxy_gap",
+      "metrics": {
+        "tpd_weight_reconstruction_frob_err": 0.0,
+        "tpd_target_submodel_flops_fraction": 0.375,
+        "tpd_target_submodel_mse": 0.0,
+        "tpd_memorized_output_before_ablation": 2.0,
+        "tpd_memorized_output_after_ablation": 0.0,
+        "tpd_target_drift_after_ablation": 0.0,
+        "mib_track2_raw_neurons_iia": 0.635,
+        "mib_track2_unsupervised_sae_iia": 0.565,
+        "mib_track2_supervised_das_iia": 1.0,
+        "das_recovered_angle_deg": 30.0
+      },
+      "takeaway": "Rank-1 parameter decomposition reconstructs W exactly (err=0.0e+00), extracts a target submodel at 37.5% FLOPs (MSE=0.0e+00), and surgically zeroes the memorized component (2.00 -> 0.00) with 0.0e+00 target drift. On held-out MIB Track 2 swaps, supervised DAS recovers 30 deg and hits 1.000 IIA, whereas unsupervised SAE features (0.565) fail to beat raw neurons (0.635)."
+    }
+  ]
+}

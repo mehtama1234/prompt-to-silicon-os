@@ -10,6 +10,7 @@ from app.engines.serving import (
     simulate_llm_inference,
     simulate_slm_serving,
 )
+from app.engines.mech_interp import simulate_mech_interp
 from app.engines.streaming_3d import simulate_streaming_3d
 from app.engines.wam_mot import simulate_wam_mot
 
@@ -141,5 +142,23 @@ register_plane(
         sota_file=None,
         labs_file=None,
         description="Mixture-of-Transformers (MoT) driving world action model with training-only plug-in visual experts (DINOv3 / metric depth) pruned at inference for 0 ms planning latency tax and 41.0 -> 43.9 NAVSIM navhard EPDMS scaling.",
+    )
+)
+
+register_plane(
+    PlaneSpec(
+        id="mech_interp",
+        name="Mechanistic Interpretability & Safety Monitors",
+        course="Mechanistic Interpretability Unified (Barez et al. 2026 / MIB / Anthropic / tPD)",
+        simulator_fn=simulate_mech_interp,
+        fundamental_limits=(
+            "information",
+            "boundary_constraint",
+            "incentive_or_proxy_gap",
+            "feedback_or_delay",
+        ),
+        sota_file="mech-interp.json",
+        labs_file="mech-interp-labs.json",
+        description="SAE superposition sizing, dark-matter attribution-graph faithfulness, MIB Track 2 causal localization (raw neurons vs SAE vs DAS vs tPD), steering collateral drift, and optimization-pressure probe rotation.",
     )
 )

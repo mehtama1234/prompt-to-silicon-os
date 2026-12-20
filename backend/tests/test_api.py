@@ -29,18 +29,25 @@ def test_health_endpoint() -> None:
     assert resp.status_code == 200
     body = resp.json()
     assert body["status"] == "ok"
-    assert body["sota_topics"] == 24
-    assert body["sota_subtopics"] == 96
-    assert body["verified_labs"] == 24
+    assert body["sota_topics"] == 36
+    assert body["sota_subtopics"] == 144
+    assert body["verified_labs"] == 36
     assert body["ledger_entries"] >= 3
     assert body["hardware_validated"] is False
     assert body["claims_allowed"] is False
     assert body["review_status"] == "draft_awaiting_meaning_review"
-    # v7.0 metadata fields
-    assert body["version"] == "7.0.0"
+    # v8.0 metadata fields
+    assert body["version"] == "8.0.0"
     assert body["storage_mode"] in {"sqlite_memory", "sqlite_wal"}
     assert body["auth_mode"] in {"open", "token"}
-    assert set(body["registered_planes"]) >= {"llm", "slm", "fabric", "streaming_3d", "wam_mot"}
+    assert set(body["registered_planes"]) >= {
+        "llm",
+        "slm",
+        "fabric",
+        "streaming_3d",
+        "wam_mot",
+        "mech_interp",
+    }
     # Security and observability headers
     assert resp.headers.get("X-Request-ID")
     assert resp.headers.get("X-Content-Type-Options") == "nosniff"
@@ -49,16 +56,16 @@ def test_health_endpoint() -> None:
 
 
 def test_sota_catalog_and_filters() -> None:
-    # Full catalog: 24 topics, 96 subtopics
+    # Full catalog: 36 topics, 144 subtopics
     resp = client.get("/api/v1/sota")
     assert resp.status_code == 200
     body = resp.json()
-    assert body["total_topics"] == 24
-    assert body["total_subtopics"] == 96
+    assert body["total_topics"] == 36
+    assert body["total_subtopics"] == 144
     assert body["claims_allowed"] is False
     assert body["review_status"] == "draft_awaiting_meaning_review"
 
-    # Plane filtering: 8 topics / 32 subtopics per plane
+    # Plane filtering: 8 topics / 32 subtopics for llm/slm/fabric
     for plane in ("llm", "slm", "fabric"):
         p_resp = client.get(f"/api/v1/sota?plane={plane}")
         assert p_resp.status_code == 200
@@ -66,6 +73,14 @@ def test_sota_catalog_and_filters() -> None:
         assert p_body["total_topics"] == 8
         assert p_body["total_subtopics"] == 32
         assert all(item["plane"] == plane for item in p_body["items"])
+
+    # Plane filtering: 12 topics / 48 subtopics for mech_interp
+    mi_resp = client.get("/api/v1/sota?plane=mech_interp")
+    assert mi_resp.status_code == 200
+    mi_body = mi_resp.json()
+    assert mi_body["total_topics"] == 12
+    assert mi_body["total_subtopics"] == 48
+    assert all(item["plane"] == "mech_interp" for item in mi_body["items"])
 
     # Fundamental limit filter
     l_resp = client.get("/api/v1/sota?limit=waiting_or_movement")
@@ -86,8 +101,8 @@ def test_labs_endpoint() -> None:
     resp = client.get("/api/v1/labs")
     assert resp.status_code == 200
     body = resp.json()
-    assert body["total_labs"] == 24
-    assert len(body["labs"]) == 24
+    assert body["total_labs"] == 36
+    assert len(body["labs"]) == 36
     assert body["hardware_validated"] is False
     assert body["claims_allowed"] is False
 
@@ -100,6 +115,15 @@ def test_labs_endpoint() -> None:
         for lab in p_body["labs"]:
             for required_key in ("plane", "plane_label", "lab_id", "topic", "fundamental_limit", "metrics", "takeaway"):
                 assert required_key in lab
+
+    mi_resp = client.get("/api/v1/labs?plane=mech_interp")
+    assert mi_resp.status_code == 200
+    mi_body = mi_resp.json()
+    assert mi_body["total_labs"] == 12
+    assert all(lab["plane"] == "mech_interp" for lab in mi_body["labs"])
+    for lab in mi_body["labs"]:
+        for required_key in ("plane", "plane_label", "lab_id", "topic", "fundamental_limit", "metrics", "takeaway"):
+            assert required_key in lab
 
 
 def test_bench_llm_deterministic_and_receipts() -> None:
@@ -1357,6 +1381,124 @@ def test_real_silicon_capture_kit_dry_runs(tmp_path: Path) -> None:
     assert wam_out["request_payload"]["workspace_id"] == "robot-pod-a"
     assert wam_out["request_payload"]["gpu_tier"] == "thor_128gb"
     assert wam_out["request_payload"]["target_hz"] == 10.0
+
+
+def test_bench_mech_interp_sae_mib_and_probe_rotation() -> None:
+    # 1. Verify /api/v1/planes exposes mech_interp as 6th pluggable plane
+    planes_resp = client.get("/api/v1/planes")
+    assert planes_resp.status_code == 200
+    plane_ids = {p["id"] for p in planes_resp.json()["planes"]}
+    assert {
+        "llm",
+        "slm",
+        "fabric",
+        "streaming_3d",
+        "wam_mot",
+        "mech_interp",
+    }.issubset(plane_ids)
+
+    # 2. Nominal healthy baseline with supervised_das and low dark matter (0.05)
+    base_payload = {
+        "layer_count": 32,
+        "d_model": 4096,
+        "sae_expansion": 16,
+        "l0_sparsity": 64,
+        "steering_strength": 1.0,
+        "opt_pressure_steps": 0,
+        "causal_method": "supervised_das",
+        "dark_matter_fraction": 0.05,
+    }
+    r1 = client.post("/api/v1/bench/mech-interp", json=base_payload)
+    r2 = client.post("/api/v1/bench/mech-interp", json=base_payload)
+    assert r1.status_code == 200
+    assert r2.status_code == 200
+    b1, b2 = r1.json(), r2.json()
+
+    # Deterministic result + SHA-256 receipt with plane="mech_interp"
+    assert b1["result"] == b2["result"]
+    assert b1["receipt"]["plane"] == "mech_interp"
+    assert b1["receipt"]["receipt_id"].startswith("rcpt_mech_interp_")
+    assert b1["receipt"]["sha256"] == b2["receipt"]["sha256"]
+
+    res_base = b1["result"]
+    assert res_base["sae_dict_size"] == 4096 * 16
+    assert res_base["sae_vram_gb"] > 0.0
+    assert res_base["sae_inference_overhead_ms"] > 0.0
+    assert res_base["reconstructed_variance_pct"] == 95.0
+    assert res_base["dark_matter_bypass_pct"] == 5.0
+    assert abs(res_base["attribution_graph_faithfulness"] - 0.9479) < 1e-3
+    assert res_base["safety_monitor_verdict"] == "MONITOR_HEALTHY"
+    assert res_base["probe_rotation_deg"] == 0.0
+    assert res_base["frozen_probe_bal_acc"] == 0.985
+    assert res_base["refitted_probe_bal_acc"] == 0.985
+    assert res_base["simulation_mode"] == "deterministic_zero_gpu_mech_interp"
+    assert res_base["hardware_validated"] is False
+    assert res_base["review_status"] == "draft_awaiting_meaning_review"
+    assert res_base["claims_allowed"] is False
+    assert len(res_base["source_citations"]) == 4
+    assert res_base["disproof_condition"]
+
+    # 3. High dark matter (0.45) degrades attribution_graph_faithfulness toward ~0.532
+    r_high_dm = client.post(
+        "/api/v1/bench/mech-interp",
+        json={**base_payload, "dark_matter_fraction": 0.45},
+    )
+    assert r_high_dm.status_code == 200
+    assert abs(r_high_dm.json()["result"]["attribution_graph_faithfulness"] - 0.5322) < 1e-3
+
+    # 4. opt_pressure_steps=150 triggers PROBE_BLINDED_BY_ROTATION
+    r_rot = client.post(
+        "/api/v1/bench/mech-interp",
+        json={**base_payload, "opt_pressure_steps": 150},
+    )
+    assert r_rot.status_code == 200
+    res_rot = r_rot.json()["result"]
+    assert res_rot["safety_monitor_verdict"] == "PROBE_BLINDED_BY_ROTATION"
+    assert res_rot["probe_rotation_deg"] >= 90.0
+    assert res_rot["frozen_probe_bal_acc"] < 0.55
+    assert res_rot["refitted_probe_bal_acc"] >= 0.98
+
+    # 5. steering_strength=10.0 raises collateral_drift_score vs 1.0 and warns
+    r_steer = client.post(
+        "/api/v1/bench/mech-interp",
+        json={**base_payload, "steering_strength": 10.0},
+    )
+    assert r_steer.status_code == 200
+    res_steer = r_steer.json()["result"]
+    assert res_steer["collateral_drift_score"] > res_base["collateral_drift_score"]
+    assert abs(res_steer["collateral_drift_score"] - 2.85) < 1e-3
+    assert res_steer["safety_monitor_verdict"] == "DRIFT_COLLATERAL_WARNING"
+
+    # 6. MIB Track 2 IIA ranking: supervised_das > raw_neurons > unsupervised_sae
+    r_das = client.post(
+        "/api/v1/bench/mech-interp",
+        json={**base_payload, "causal_method": "supervised_das"},
+    )
+    r_raw = client.post(
+        "/api/v1/bench/mech-interp",
+        json={**base_payload, "causal_method": "raw_neurons"},
+    )
+    r_sae = client.post(
+        "/api/v1/bench/mech-interp",
+        json={**base_payload, "causal_method": "unsupervised_sae"},
+    )
+    assert r_das.status_code == 200
+    assert r_raw.status_code == 200
+    assert r_sae.status_code == 200
+    iia_das = r_das.json()["result"]["mib_track2_iia"]
+    iia_raw = r_raw.json()["result"]["mib_track2_iia"]
+    iia_sae = r_sae.json()["result"]["mib_track2_iia"]
+    assert iia_das > iia_raw > iia_sae
+    assert set(r_das.json()["result"]["mib_comparison"].keys()) == {
+        "supervised_das",
+        "tpd_weight_decomp",
+        "raw_neurons",
+        "unsupervised_sae",
+    }
+
+    # 7. Audit chain remains valid after all mech_interp receipts
+    assert client.get("/api/v1/audit/chain").json()["valid"] is True
+
 
 
 

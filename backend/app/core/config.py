@@ -62,7 +62,7 @@ class Settings:
     signing_secret: str = DEFAULT_DEV_SIGNING_SECRET
     signing_mode: Literal["dev_hmac_sha256", "operator_hmac_sha256"] = "dev_hmac_sha256"
     cors_origins: tuple[str, ...] = DEFAULT_CORS_ORIGINS
-    version: str = "7.0.0"
+    version: str = "8.0.0"
 
     @property
     def storage_mode(self) -> Literal["sqlite_memory", "sqlite_wal"]:

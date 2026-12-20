@@ -57,21 +57,24 @@ export default function Sheet01OverviewPage() {
             }}
           >
             <div style={{ maxWidth: 740, minWidth: 0 }}>
-              <p className="eyebrow">Sheet 01 / 08 · Architectural Overview</p>
+              <p className="eyebrow">Sheet 01 / 09 · Architectural Overview</p>
               <h1 style={{ marginTop: 10 }}>
                 <Accent text="Trace one prompt from *wire to silicon*, without hiding the limits." />
               </h1>
               <p className="lead">
                 An AI answer crosses five physical bottlenecks before the first token reaches a user:
                 network queues, model routing, prefill-decode interference, cross-node Key-Value (KV)
-                memory transfer, and GPU High Bandwidth Memory (HBM3) speed. This bench models all
-                three engineering planes in plain language and stamps every calculation with a
-                SHA-256 audit receipt.
+                memory transfer, and GPU High Bandwidth Memory (HBM3) speed — plus mechanistic
+                safety monitors inside the weights. This bench models all physical and safety planes
+                in plain language and stamps every calculation with a SHA-256 audit receipt.
               </p>
 
               <div style={{ display: "flex", gap: 12, flexWrap: "wrap", marginTop: 24 }}>
                 <Link href="/pipeline" className="cta" prefetch={false}>
                   Open Unified Pipeline
+                </Link>
+                <Link href="/mech-interp" className="cta rust" prefetch={false}>
+                  Causal Microscope (Mech Interp)
                 </Link>
                 <Link href="/optimizer" className="cta ghost" prefetch={false}>
                   Explore Pareto Optimizer
@@ -80,18 +83,18 @@ export default function Sheet01OverviewPage() {
                   Canary Rollout &amp; Watchdog
                 </Link>
                 <Link href="/bench" className="cta ghost" prefetch={false}>
-                  Open 3-Plane Bench
+                  Open 5-Plane Bench
                 </Link>
                 <Link href="/sota" className="cta ghost" prefetch={false}>
-                  Explore 96 SOTA Subtopics
+                  Explore 144 SOTA Subtopics
                 </Link>
               </div>
             </div>
 
             <TitleBlock
-              sheet="SHEET 01 / 08"
+              sheet="SHEET 01 / 09"
               title="Prompt-to-Silicon OS"
-              rev="REV 4.0"
+              rev="REV 8.0"
               date="2026-12"
               status="ZERO-GPU SIM"
               dark
@@ -101,24 +104,24 @@ export default function Sheet01OverviewPage() {
           {/* 3 KPI Tiles */}
           <div className="grid g3" style={{ marginTop: 36 }}>
             <div className="kpi-card">
-              <p className="eyebrow">Knowledge Atlas</p>
-              <div className="kpi-val num">96</div>
+              <p className="eyebrow">144 SOTA Subtopics</p>
+              <div className="kpi-val num">144</div>
               <p className="kpi-sub">
-                SOTA subtopics across 24 parent engineering questions (32 per plane).
+                SOTA subtopics across 36 parent engineering questions (LLM, SLM, Fabric &amp; Mech Interp).
               </p>
             </div>
             <div className="kpi-card">
-              <p className="eyebrow">Deterministic Verification</p>
-              <div className="kpi-val num">24</div>
+              <p className="eyebrow">36 Zero-GPU Labs</p>
+              <div className="kpi-val num">36</div>
               <p className="kpi-sub">
-                Zero-GPU Python labs reproducing roofline, cascade, and transport limits.
+                Zero-GPU Python labs reproducing roofline, cascade, transport, and causal interp limits.
               </p>
             </div>
             <div className="kpi-card">
-              <p className="eyebrow">Coupled Systems Stack</p>
-              <div className="kpi-val num">3</div>
+              <p className="eyebrow">6 Physical &amp; Safety Planes</p>
+              <div className="kpi-val num">6</div>
               <p className="kpi-sub">
-                Physical planes: LLM Inference, Small Language Model (SLM) Serving, and AI Fabrics.
+                LLM Inference, SLM Serving, AI Fabrics, Streaming 3D, WAM MoT, and Mech Interp Safety.
               </p>
             </div>
           </div>

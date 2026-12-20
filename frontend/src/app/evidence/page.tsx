@@ -18,10 +18,11 @@ import {
 } from "@/lib/api";
 
 const LAB_PLANES: { id: PlaneId; label: string }[] = [
-  { id: "all", label: "All 24 Labs" },
+  { id: "all", label: "All 36 Labs" },
   { id: "llm", label: "LLM Inference (8)" },
   { id: "slm", label: "SLM Serving (8)" },
   { id: "fabric", label: "AI Fabrics (8)" },
+  { id: "mech_interp", label: "Mech Interp (12)" },
 ];
 
 const NOT_RUN_BOUNDARIES = [
@@ -214,22 +215,22 @@ export default function Sheet04EvidencePage() {
             }}
           >
             <div style={{ maxWidth: 720 }}>
-              <p className="eyebrow">Sheet 04 / 06 · Provenance, 24 Labs &amp; Audit Vault</p>
+              <p className="eyebrow">Sheet 04 / 09 · Provenance, 36 Labs &amp; Audit Vault</p>
               <h1 style={{ marginTop: 8 }}>
                 <Accent text="Inspect the *deterministic labs*, export bundles, and gate claims." />
               </h1>
               <p className="lead">
-                Every Zero-GPU lab reproduces one physical limit without randomness. Below, you can
-                verify or tamper-test the SHA-256 chain, download a signed audit bundle, and record
-                an explicit Human Meaning Review decision.
+                Every Zero-GPU lab reproduces one physical or interpretability limit without
+                randomness. Below, you can verify or tamper-test the SHA-256 chain, download a
+                signed audit bundle, and record an explicit Human Meaning Review decision.
               </p>
             </div>
             <TitleBlock
-              sheet="SHEET 04 / 06"
+              sheet="SHEET 04 / 09"
               title="Evidence & Audit Vault"
-              rev="REV 2.0"
+              rev="REV 8.0"
               date="2026-12"
-              status="SHA-256 CHAIN"
+              status="36 LABS · SHA-256"
               dark
             />
           </div>
@@ -580,7 +581,7 @@ export default function Sheet04EvidencePage() {
             </div>
           </div>
 
-          {/* 24 Verified Zero-GPU Labs */}
+          {/* 36 Verified Zero-GPU Labs */}
           <div>
             <div
               style={{
@@ -594,7 +595,7 @@ export default function Sheet04EvidencePage() {
             >
               <div>
                 <p className="eyebrow">Deterministic Zero-GPU Labs</p>
-                <h2 style={{ marginTop: 4 }}>24 Verified Systems Labs</h2>
+                <h2 style={{ marginTop: 4 }}>36 Verified Systems Labs</h2>
               </div>
               <div className="seg" role="group" aria-label="Filter labs by plane">
                 {LAB_PLANES.map((p) => (
@@ -612,7 +613,7 @@ export default function Sheet04EvidencePage() {
             </div>
 
             {loading ? (
-              <p className="mono">Loading 24 Zero-GPU labs…</p>
+              <p className="mono">Loading 36 Zero-GPU labs…</p>
             ) : (
               <div className="grid g3" data-testid="labs-grid">
                 {filteredLabs.map((lab) => (

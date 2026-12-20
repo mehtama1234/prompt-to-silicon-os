@@ -24,7 +24,7 @@ def _subtopic_matches(subtopic: dict[str, Any], needle: str) -> bool:
 
 @router.get("/sota")
 def get_sota(
-    plane: Literal["all", "llm", "slm", "fabric"] = Query("all"),
+    plane: Literal["all", "llm", "slm", "fabric", "streaming_3d", "wam_mot", "mech_interp"] = Query("all"),
     limit: str | None = Query(None),
     q: str | None = Query(None),
     state: AppState = Depends(get_app_state),
@@ -76,7 +76,7 @@ def get_sota(
 
 @router.get("/labs")
 def get_labs(
-    plane: Literal["all", "llm", "slm", "fabric"] = Query("all"),
+    plane: Literal["all", "llm", "slm", "fabric", "streaming_3d", "wam_mot", "mech_interp"] = Query("all"),
     state: AppState = Depends(get_app_state),
 ) -> dict[str, Any]:
     filtered = [lab for lab in state.verified_labs if plane == "all" or lab["plane"] == plane]

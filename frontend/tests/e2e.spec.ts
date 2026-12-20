@@ -5,14 +5,15 @@ const ROUTES = [
   "/pipeline",
   "/optimizer",
   "/rollout",
+  "/mech-interp",
   "/bench",
   "/sota",
   "/evidence",
   "/deck",
 ] as const;
 
-test.describe("Prompt-to-Silicon OS — 8-Sheet E2E Verification", () => {
-  test("all 8 sheets load with zero console errors, zero page errors, and zero horizontal overflow", async ({
+test.describe("Prompt-to-Silicon OS — 9-Sheet E2E Verification", () => {
+  test("all 9 sheets load with zero console errors, zero page errors, and zero horizontal overflow", async ({
     page,
   }) => {
     const consoleErrors: string[] = [];
@@ -89,15 +90,18 @@ test.describe("Prompt-to-Silicon OS — 8-Sheet E2E Verification", () => {
     await expect(page.getByTestId("receipt-id")).toContainText("rcpt_wam_mot_");
   });
 
-  test("Sheet 03 SOTA Atlas loads all 96 subtopics and filters by plane and search query", async ({
+  test("Sheet 03 SOTA Atlas loads all 144 subtopics and filters by plane and search query", async ({
     page,
   }) => {
     await page.goto("/sota", { waitUntil: "networkidle" });
 
-    await expect(page.getByTestId("sota-count")).toContainText("Showing 96 subtopics");
+    await expect(page.getByTestId("sota-count")).toContainText("Showing 144 subtopics");
 
     await page.getByTestId("sota-plane-llm").click();
     await expect(page.getByTestId("sota-count")).toContainText("Showing 32 subtopics");
+
+    await page.getByTestId("sota-plane-mech_interp").click();
+    await expect(page.getByTestId("sota-count")).toContainText("Showing 48 subtopics");
 
     await page.getByTestId("sota-plane-all").click();
     await page.getByTestId("sota-search").fill("EAGLE");
@@ -106,12 +110,12 @@ test.describe("Prompt-to-Silicon OS — 8-Sheet E2E Verification", () => {
     expect(countText).not.toContain("Showing 0 subtopics");
   });
 
-  test("Sheet 04 Evidence Vault loads 24 labs, verifies intact chain, detects 1-byte tamper, and renders review gate", async ({
+  test("Sheet 04 Evidence Vault loads 36 labs, verifies intact chain, detects 1-byte tamper, and renders review gate", async ({
     page,
   }) => {
     await page.goto("/evidence", { waitUntil: "networkidle" });
 
-    await expect(page.getByTestId("lab-card")).toHaveCount(24);
+    await expect(page.getByTestId("lab-card")).toHaveCount(36);
     await expect(page.getByTestId("download-bundle-btn")).toBeVisible();
     await expect(page.getByTestId("meaning-review-panel")).toBeVisible();
 
@@ -214,5 +218,26 @@ test.describe("Prompt-to-Silicon OS — 8-Sheet E2E Verification", () => {
     await expect(passport).toContainText(/Rollout Passport/i);
     await expect(passport).toContainText(/hardware_validated: false/i);
   });
+
+  test("Sheet 09 Mech Interp Microscope renders MIB chart, runs probe nullspace rotation attack, and stamps SHA-256 receipt", async ({
+    page,
+  }) => {
+    await page.goto("/mech-interp", { waitUntil: "networkidle" });
+
+    await expect(page.getByTestId("probe-rotation-svg")).toBeVisible();
+    await expect(page.getByTestId("mib-bar-svg")).toBeVisible();
+    await expect(page.getByTestId("attribution-faithfulness-svg")).toBeVisible();
+    await expect(page.getByTestId("mech-interp-verdict")).not.toHaveText("PENDING");
+    await expect(page.getByTestId("mech-interp-receipt-id")).toContainText("rcpt_mech_interp_");
+    await expect(page.getByTestId("mech-interp-receipt-sha256")).toContainText("sha256:");
+
+    // Trigger Optimization Pressure Attack preset (150 steps, 92.4 deg rotation)
+    await page.getByTestId("preset-probe-attack").click();
+    await expect(page.getByTestId("probe-rotation-svg")).toContainText(/92\.4/);
+    await expect(page.getByTestId("mech-interp-verdict")).not.toHaveText("PENDING");
+    await expect(page.getByTestId("mech-interp-receipt-id")).toContainText("rcpt_mech_interp_");
+    await expect(page.getByTestId("mech-interp-receipt-sha256")).toContainText("sha256:");
+  });
 });
+
 

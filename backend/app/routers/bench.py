@@ -69,6 +69,22 @@ class WamMotBenchRequest(BaseModel):
     ] = "orin_agx_64gb"
 
 
+class MechInterpBenchRequest(BaseModel):
+    layer_count: int = Field(32, ge=1, le=256)
+    d_model: int = Field(4096, ge=16, le=32768)
+    sae_expansion: int = Field(16, ge=1, le=128)
+    l0_sparsity: int = Field(64, ge=1, le=4096)
+    steering_strength: float = Field(1.0, ge=0.0, le=20.0)
+    opt_pressure_steps: int = Field(0, ge=0, le=1000)
+    causal_method: Literal[
+        "raw_neurons",
+        "unsupervised_sae",
+        "supervised_das",
+        "tpd_weight_decomp",
+    ] = "supervised_das"
+    dark_matter_fraction: float = Field(0.05, ge=0.0, le=1.0)
+
+
 class PipelineSimulateRequest(BaseModel):
     qps: float = Field(20.0, gt=0.0, le=100000.0)
     prompt_tokens: int = Field(2048, ge=16, le=262144)
@@ -170,6 +186,14 @@ def bench_wam_mot(
     state: AppState = Depends(get_app_state),
 ) -> dict[str, Any]:
     return _run_plane_bench("wam_mot", payload.model_dump(), state)
+
+
+@router.post("/bench/mech-interp", dependencies=[Depends(require_write_auth)])
+def bench_mech_interp(
+    payload: MechInterpBenchRequest,
+    state: AppState = Depends(get_app_state),
+) -> dict[str, Any]:
+    return _run_plane_bench("mech_interp", payload.model_dump(), state)
 
 
 @router.post("/pipeline/simulate", dependencies=[Depends(require_write_auth)])
