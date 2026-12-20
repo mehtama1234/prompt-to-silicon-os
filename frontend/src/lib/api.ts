@@ -887,3 +887,82 @@ export function runPreflightDecision(
     body: JSON.stringify(body),
   });
 }
+
+// ---------------------------------------------------------------------------
+// v10.0 Endpoints: Fault-Injection & Blast-Radius Chaos War Room
+// ---------------------------------------------------------------------------
+
+export interface ChaosScenario {
+  fault_id: string;
+  fault_title: string;
+  primary_plane: string;
+  summary: string;
+}
+
+export interface ChaosCatalogResponse {
+  total_scenarios: number;
+  scenarios: ChaosScenario[];
+  hardware_validated: boolean;
+  claims_allowed: boolean;
+}
+
+export interface ChaosSimulateRequest {
+  fault_id: string;
+  severity: number;
+  workspace_id?: string;
+}
+
+export type ChaosPlaneStatus = "IMPACTED" | "DEGRADED" | "CONTAINED";
+
+export interface ChaosPlaneImpact {
+  status: ChaosPlaneStatus | string;
+  impact_pct: number;
+}
+
+export interface ChaosBaselineVsFaulted {
+  ttft_delta_ms: number;
+  tpot_delta_ms: number;
+  cost_multiplier_x: number;
+  vram_delta_gb: number;
+  safety_verdict: string;
+  [key: string]: unknown;
+}
+
+export interface ChaosSimulateResult {
+  fault_id: string;
+  fault_title: string;
+  severity: number;
+  primary_plane: string;
+  affected_planes: string[];
+  plane_impacts: Record<string, ChaosPlaneImpact>;
+  baseline_vs_faulted: ChaosBaselineVsFaulted;
+  blast_radius_score: number;
+  watchdog_action: string;
+  mttr_simulated_sec: number;
+  postmortem_markdown: string;
+  disproof_condition: string;
+  hardware_validated: boolean;
+  claims_allowed: boolean;
+  review_status: string;
+  [key: string]: unknown;
+}
+
+export interface ChaosSimulateResponse {
+  chaos: ChaosSimulateResult;
+  receipt: ReceiptPayload;
+  ledger_head: LedgerHeadSummary | string;
+}
+
+export function getChaosCatalog(): Promise<ChaosCatalogResponse> {
+  return fetchJson<ChaosCatalogResponse>("/api/v1/chaos/catalog");
+}
+
+export function runChaosSimulation(
+  body: ChaosSimulateRequest
+): Promise<ChaosSimulateResponse> {
+  return fetchJson<ChaosSimulateResponse>("/api/v1/chaos/simulate", {
+    method: "POST",
+    body: JSON.stringify(body),
+  });
+}
+

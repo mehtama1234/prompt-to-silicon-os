@@ -36,8 +36,8 @@ def test_health_endpoint() -> None:
     assert body["hardware_validated"] is False
     assert body["claims_allowed"] is False
     assert body["review_status"] == "draft_awaiting_meaning_review"
-    # v9.0 metadata fields
-    assert body["version"] == "9.0.0"
+    # v10.0 metadata fields
+    assert body["version"] == "10.0.0"
     assert body["storage_mode"] in {"sqlite_memory", "sqlite_wal"}
     assert body["auth_mode"] in {"open", "token"}
     assert set(body["registered_planes"]) >= {
@@ -1633,3 +1633,140 @@ def test_export_executive_dossier_cli_offline(tmp_path: Path) -> None:
     assert "hardware_validated: false" in content
     assert "dossier_sha256" in content
     assert "rcpt_decision_preflight_" in content
+
+
+def test_chaos_catalog_and_all_6_fault_scenarios() -> None:
+    cat_resp = client.get("/api/v1/chaos/catalog")
+    assert cat_resp.status_code == 200
+    cat = cat_resp.json()
+    assert cat["total_scenarios"] == 6
+    assert len(cat["scenarios"]) == 6
+    assert cat["hardware_validated"] is False
+    assert cat["claims_allowed"] is False
+
+    expected_fault_ids = {
+        "roce_pfc_pause_storm",
+        "gpu_hbm_ecc_throttle",
+        "slm_router_collapse",
+        "recosplat_kv_memory_leak",
+        "drivemot_unpruned_deploy",
+        "probe_monitor_nullspace_evasion",
+    }
+    catalog_ids = {item["fault_id"] for item in cat["scenarios"]}
+    assert catalog_ids == expected_fault_ids
+
+    allowed_actions = {
+        "AUTO_ROLLBACK_TRIGGERED",
+        "LOCAL_RECOMPUTE_FAILOVER",
+        "CIRCUIT_BREAKER_SHED_LOAD",
+    }
+    expected_planes = {
+        "llm",
+        "slm",
+        "fabric",
+        "streaming_3d",
+        "wam_mot",
+        "mech_interp",
+    }
+
+    before_count = client.get("/api/v1/health").json()["ledger_entries"]
+
+    for scenario in cat["scenarios"]:
+        fault_id = scenario["fault_id"]
+        resp = client.post(
+            "/api/v1/chaos/simulate",
+            json={
+                "fault_id": fault_id,
+                "severity": 0.9,
+                "workspace_id": "chaos-prod-drill",
+            },
+        )
+        assert resp.status_code == 200, resp.text
+        body = resp.json()
+        chaos = body["chaos"]
+
+        assert chaos["fault_id"] == fault_id
+        assert chaos["fault_title"] == scenario["fault_title"]
+        assert chaos["primary_plane"] == scenario["primary_plane"]
+        assert chaos["severity"] == 0.9
+        assert 0.0 <= chaos["blast_radius_score"] <= 100.0
+        assert chaos["blast_radius_score"] > 0.0
+        assert chaos["watchdog_action"] in allowed_actions
+        assert chaos["mttr_simulated_sec"] > 0.0
+        assert set(chaos["plane_impacts"].keys()) == expected_planes
+        assert chaos["primary_plane"] in chaos["affected_planes"]
+        for impact in chaos["plane_impacts"].values():
+            assert impact["status"] in {"IMPACTED", "DEGRADED", "CONTAINED"}
+            assert 0.0 <= impact["impact_pct"] <= 100.0
+
+        delta = chaos["baseline_vs_faulted"]
+        for key in (
+            "ttft_delta_ms",
+            "tpot_delta_ms",
+            "cost_multiplier_x",
+            "vram_delta_gb",
+            "safety_verdict",
+        ):
+            assert key in delta
+
+        pm = chaos["postmortem_markdown"]
+        assert "Blameless Post-Mortem Passport" in pm
+        assert "## Root Cause" in pm
+        assert "## Containment Action" in pm
+        assert fault_id in pm
+
+        assert chaos["disproof_condition"]
+        assert chaos["simulation_mode"] == "deterministic_zero_gpu_chaos"
+        assert chaos["hardware_validated"] is False
+        assert chaos["review_status"] == "draft_awaiting_meaning_review"
+        assert chaos["claims_allowed"] is False
+
+        rcpt = body["receipt"]
+        assert rcpt["plane"] == "chaos_fault"
+        assert rcpt["receipt_id"].startswith("rcpt_chaos_fault_")
+        assert len(rcpt["sha256"]) == 64
+        assert body["ledger_head"]["index"] >= 3
+
+    after_count = client.get("/api/v1/health").json()["ledger_entries"]
+    assert after_count == before_count + 6
+
+    # Unknown fault_id must return HTTP 422
+    bad_resp = client.post(
+        "/api/v1/chaos/simulate",
+        json={"fault_id": "nonexistent_fault_mode", "severity": 0.5},
+    )
+    assert bad_resp.status_code == 422
+
+    # Audit chain remains cryptographically valid
+    assert client.get("/api/v1/audit/chain").json()["valid"] is True
+
+
+def test_load_test_cli_dry_run() -> None:
+    cli_script = REPO_ROOT / "scripts" / "load_test.py"
+    proc = subprocess.run(
+        [
+            sys.executable,
+            str(cli_script),
+            "--base-url",
+            "http://127.0.0.1:8100",
+            "--requests",
+            "20",
+            "--concurrency",
+            "4",
+            "--dry-run",
+        ],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+    report = json.loads(proc.stdout)
+    assert report["dry_run"] is True
+    assert report["total_requests"] == 20
+    assert report["concurrency"] == 4
+    assert report["errors"] == 0
+    for key in ("p50_ms", "p95_ms", "p99_ms", "rps"):
+        assert key in report
+    assert report["hardware_validated"] is False
+    assert report["claims_allowed"] is False
+

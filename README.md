@@ -18,7 +18,7 @@ Prompt-to-Silicon OS brings three interconnected research corpora into one Sense
 
 **Total:** 36 core topics, **144 SOTA subtopics** (each with *Core Why Question*, *Research Problem*, *Solution Approaches*, and *Open Gap*), **36 verified Zero-GPU labs**, and **6 pluggable simulation planes** (`llm`, `slm`, `fabric`, `streaming_3d`, `wam_mot`, `mech_interp`) backed by a durable SQLite WAL SHA-256 hash-chained audit ledger.
 
-## Architectural Sheets (10 Sheets)
+## Architectural Sheets (11 Sheets)
 
 1. **Sheet 01 (`/`) — The Prompt-to-Silicon Bench:** Interactive **Exploded / Assembled** 5-layer vector stack diagram (`Wire → Router → Disaggregated GPUs → RDMA KV Pool → Silicon Roofline`), `Always · 01..03` invariants, and `GHOSTS` live-hardware honesty cards.
 2. **Sheet 02 (`/bench`) — Live 5-Plane Engineering Bench:** Interactive parameter sliders wired to FastAPI (`POST /api/v1/bench/{llm,slm,fabric,streaming-3d,wam-mot}`), inline vector charts, explicit disproof conditions, and deterministic SHA-256 receipts per run.
@@ -30,6 +30,7 @@ Prompt-to-Silicon OS brings three interconnected research corpora into one Sense
 8. **Sheet 08 (`/rollout`) — Fleet Rollout, SLO Watchdog & Rollback Studio:** 4-stage canary progression (`0% Shadow → 5% Canary → 25% Regional → 100% Fleet`), deterministic SLO/RDMA watchdog with automatic rollback & follow-up evidence tasks, manual kill-switch, and exportable Markdown/JSON Evidence Passports (`POST /api/v1/rollouts/*`).
 9. **Sheet 09 (`/mech-interp`) — Mechanistic Interpretability & Causal Microscope Studio:** Interactive SAE superposition, MIB Track 2 causal variable localization (`DAS` vs `Raw Neurons` vs `SAE` vs `tPD`), `92.44°` probe nullspace rotation dial under optimization pressure, attribution-graph faithfulness vs dark-matter bypass, and SHA-256 receipt (`POST /api/v1/bench/mech-interp`).
 10. **Sheet 10 (`/decision`) — Executive Pre-Flight Decision Gate & 6-Plane Scorecard:** Unified 5-invariant deployment gate (`Serving SLO`, `AI Fabric`, `Edge & WAM`, `Mech Safety`, `Audit & Governance`) with 5-axis radar SVG, SHA-256 Pre-Flight Receipt (`POST /api/v1/decision/preflight`), 1-click governed canary launch into `/rollout`, and offline dossier CLI (`scripts/export_executive_dossier.py`).
+11. **Sheet 11 (`/chaos`) — Fault-Injection & Blast-Radius War Room:** 6 canonical production fault scenarios (`roce_pfc_pause_storm`, `gpu_hbm_ecc_throttle`, `slm_router_collapse`, `recosplat_kv_memory_leak`, `drivemot_unpruned_deploy`, `probe_monitor_nullspace_evasion`), live 6-plane blast-radius SVG, automated watchdog failover/rollback action, downloadable blameless Post-Mortem Passport (`POST /api/v1/chaos/simulate`), and concurrent load-test CLI (`scripts/load_test.py`).
 
 ## Platform Vision & Production Architecture
 

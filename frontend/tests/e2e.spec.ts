@@ -3,6 +3,7 @@ import { expect, test } from "@playwright/test";
 const ROUTES = [
   "/",
   "/decision",
+  "/chaos",
   "/pipeline",
   "/optimizer",
   "/rollout",
@@ -13,8 +14,8 @@ const ROUTES = [
   "/deck",
 ] as const;
 
-test.describe("Prompt-to-Silicon OS — 10-Sheet E2E Verification", () => {
-  test("all 10 sheets load with zero console errors, zero page errors, and zero horizontal overflow", async ({
+test.describe("Prompt-to-Silicon OS — 11-Sheet E2E Verification", () => {
+  test("all 11 sheets load with zero console errors, zero page errors, and zero horizontal overflow", async ({
     page,
   }) => {
     const consoleErrors: string[] = [];
@@ -269,6 +270,37 @@ test.describe("Prompt-to-Silicon OS — 10-Sheet E2E Verification", () => {
     await expect(banner).toContainText("SHADOW_0PCT");
     await expect(banner.locator('a[href="/rollout"]')).toBeVisible();
   });
+
+  test("Sheet 11 Chaos War Room injects faults across planes, renders blast-radius SVG, watchdog action, post-mortem, and SHA-256 receipt", async ({
+    page,
+  }) => {
+    await page.goto("/chaos", { waitUntil: "networkidle" });
+
+    // Auto-runs roce_pfc_pause_storm on mount
+    await expect(page.getByTestId("chaos-blast-svg")).toBeVisible();
+    await expect(page.locator('[data-testid^="chaos-card-"]')).toHaveCount(6);
+    await expect(page.getByTestId("chaos-card-roce_pfc_pause_storm")).toBeVisible();
+
+    await expect(page.getByTestId("chaos-watchdog-action")).not.toHaveText("PENDING");
+    await expect(page.getByTestId("chaos-receipt-id")).toContainText("rcpt_chaos_fault_");
+    await expect(page.getByTestId("chaos-receipt-sha256")).toContainText("sha256:");
+
+    const postmortem = page.getByTestId("chaos-postmortem");
+    await expect(postmortem).toBeVisible();
+    await expect(postmortem).toContainText(/hardware_validated[:=]\s*false/i);
+
+    // Select a different scenario card and explicitly re-inject fault
+    const secondCard = page.locator('[data-testid^="chaos-card-"]').nth(1);
+    await secondCard.click();
+    await expect(page.getByTestId("chaos-receipt-id")).toContainText("rcpt_chaos_fault_");
+
+    await page.getByTestId("run-chaos-btn").click();
+    await expect(page.getByTestId("chaos-blast-svg")).toBeVisible();
+    await expect(page.getByTestId("chaos-watchdog-action")).not.toHaveText("PENDING");
+    await expect(page.getByTestId("chaos-receipt-id")).toContainText("rcpt_chaos_fault_");
+    await expect(page.getByTestId("chaos-receipt-sha256")).toContainText("sha256:");
+  });
 });
+
 
 

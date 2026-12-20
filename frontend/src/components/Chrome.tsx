@@ -8,6 +8,7 @@ import { getSota, type SotaTopicItem } from "@/lib/api";
 export const NAV_SHEETS = [
   { href: "/", code: "01", label: "Overview", desc: "Prompt-to-Silicon stack, invariants & honesty gates" },
   { href: "/decision", code: "10", label: "Decision", desc: "Executive pre-flight deployment gate, 5-invariant radar & canary launch" },
+  { href: "/chaos", code: "11", label: "Chaos", desc: "Fault-injection war room, 6-plane blast-radius map & post-mortem passport" },
   { href: "/pipeline", code: "06", label: "Pipeline", desc: "Coupled 3-plane waterfall & live telemetry calibration" },
   { href: "/optimizer", code: "07", label: "Optimizer", desc: "24-architecture Pareto frontier & A/B counterfactual diff" },
   { href: "/rollout", code: "08", label: "Rollout", desc: "Canary SLO watchdog, 4-stage progression & automatic rollback" },
