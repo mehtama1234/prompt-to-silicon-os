@@ -57,7 +57,7 @@ export default function Sheet01OverviewPage() {
             }}
           >
             <div style={{ maxWidth: 740, minWidth: 0 }}>
-              <p className="eyebrow">Sheet 01 / 09 · Architectural Overview</p>
+              <p className="eyebrow">Sheet 01 / 10 · Architectural Overview</p>
               <h1 style={{ marginTop: 10 }}>
                 <Accent text="Trace one prompt from *wire to silicon*, without hiding the limits." />
               </h1>
@@ -70,10 +70,13 @@ export default function Sheet01OverviewPage() {
               </p>
 
               <div style={{ display: "flex", gap: 12, flexWrap: "wrap", marginTop: 24 }}>
+                <Link href="/decision" className="cta rust" prefetch={false}>
+                  Open Pre-Flight Decision Gate
+                </Link>
                 <Link href="/pipeline" className="cta" prefetch={false}>
                   Open Unified Pipeline
                 </Link>
-                <Link href="/mech-interp" className="cta rust" prefetch={false}>
+                <Link href="/mech-interp" className="cta ghost" prefetch={false}>
                   Causal Microscope (Mech Interp)
                 </Link>
                 <Link href="/optimizer" className="cta ghost" prefetch={false}>
@@ -92,9 +95,9 @@ export default function Sheet01OverviewPage() {
             </div>
 
             <TitleBlock
-              sheet="SHEET 01 / 09"
+              sheet="SHEET 01 / 10"
               title="Prompt-to-Silicon OS"
-              rev="REV 8.0"
+              rev="REV 9.0"
               date="2026-12"
               status="ZERO-GPU SIM"
               dark

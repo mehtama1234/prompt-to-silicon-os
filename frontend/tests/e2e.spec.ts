@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 
 const ROUTES = [
   "/",
+  "/decision",
   "/pipeline",
   "/optimizer",
   "/rollout",
@@ -12,8 +13,8 @@ const ROUTES = [
   "/deck",
 ] as const;
 
-test.describe("Prompt-to-Silicon OS — 9-Sheet E2E Verification", () => {
-  test("all 9 sheets load with zero console errors, zero page errors, and zero horizontal overflow", async ({
+test.describe("Prompt-to-Silicon OS — 10-Sheet E2E Verification", () => {
+  test("all 10 sheets load with zero console errors, zero page errors, and zero horizontal overflow", async ({
     page,
   }) => {
     const consoleErrors: string[] = [];
@@ -237,6 +238,36 @@ test.describe("Prompt-to-Silicon OS — 9-Sheet E2E Verification", () => {
     await expect(page.getByTestId("mech-interp-verdict")).not.toHaveText("PENDING");
     await expect(page.getByTestId("mech-interp-receipt-id")).toContainText("rcpt_mech_interp_");
     await expect(page.getByTestId("mech-interp-receipt-sha256")).toContainText("sha256:");
+  });
+
+  test("Sheet 10 Pre-Flight Decision Gate evaluates 5 invariants, blocks on probe rotation breach, and launches canary rollout from passing receipt", async ({
+    page,
+  }) => {
+    await page.goto("/decision", { waitUntil: "networkidle" });
+
+    // Auto-runs Canary-Ready Candidate on mount
+    await expect(page.getByTestId("preflight-radar-svg")).toBeVisible();
+    await expect(page.getByTestId("preflight-verdict")).toHaveText("GO_FOR_CANARY");
+    await expect(page.getByTestId("preflight-receipt-id")).toContainText("rcpt_decision_preflight_");
+    await expect(page.getByTestId("preflight-invariant-card")).toHaveCount(5);
+    await expect(page.getByTestId("launch-canary-from-decision")).toBeEnabled();
+
+    // Trigger Safety Probe Rotation Breach (150 steps / 92.4 deg) -> blocks canary launch
+    await page.getByTestId("preset-preflight-safety-block").click();
+    await expect(page.getByTestId("preflight-verdict")).toHaveText("BLOCK_SAFETY_OR_SLO");
+    await expect(page.getByTestId("launch-canary-from-decision")).toBeDisabled();
+    await expect(page.getByTestId("preflight-receipt-id")).toContainText("rcpt_decision_preflight_");
+
+    // Return to Canary-Ready Candidate and launch canary rollout from passing receipt
+    await page.getByTestId("preset-preflight-pass").click();
+    await expect(page.getByTestId("preflight-verdict")).toHaveText("GO_FOR_CANARY");
+    await expect(page.getByTestId("launch-canary-from-decision")).toBeEnabled();
+
+    await page.getByTestId("launch-canary-from-decision").click();
+    const banner = page.getByTestId("launched-rollout-banner");
+    await expect(banner).toBeVisible();
+    await expect(banner).toContainText("SHADOW_0PCT");
+    await expect(banner.locator('a[href="/rollout"]')).toBeVisible();
   });
 });
 

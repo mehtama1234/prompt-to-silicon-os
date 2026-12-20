@@ -817,3 +817,73 @@ export function runMechInterpBench(
     body: JSON.stringify(body),
   });
 }
+
+// ---------------------------------------------------------------------------
+// v9.0 Endpoints: Executive Pre-Flight Deployment Decision Gate & 6-Plane Scorecard
+// ---------------------------------------------------------------------------
+
+export type PreflightOverallVerdict =
+  | "GO_FOR_CANARY"
+  | "HOLD_FOR_CALIBRATION"
+  | "BLOCK_SAFETY_OR_SLO";
+
+export interface PreflightDecisionRequest {
+  candidate_name: string;
+  workspace_id: string;
+  qps: number;
+  prompt_tokens: number;
+  slm_share_pct: number;
+  mode: "colocated" | "disaggregated_xpyd";
+  link_gbps: number;
+  rtt_ms: number;
+  rpki_enabled: boolean;
+  num_views: number;
+  kv_compression_mode: "full_kv" | "early_truncation" | "hybrid_selective";
+  expert_mode:
+    | "no_visual_expert"
+    | "always_on_visual_expert"
+    | "plugin_pruned_at_inference";
+  target_hz: number;
+  gpu_tier: "orin_agx_64gb" | "thor_128gb" | "rtx_6000_ada" | "h100_80gb";
+  steering_strength: number;
+  opt_pressure_steps: number;
+  dark_matter_fraction: number;
+}
+
+export interface PreflightInvariant {
+  name: string;
+  ok: boolean;
+  score_0_to_100: number;
+  summary: string;
+}
+
+export interface PreflightDecisionResult {
+  candidate_name: string;
+  workspace_id: string;
+  overall_verdict: PreflightOverallVerdict | string;
+  can_launch_canary: boolean;
+  passed_invariants_count: number;
+  failed_invariants: string[];
+  invariants: PreflightInvariant[];
+  smallest_unblocking_experiment: string;
+  recommended_guardrails: RolloutGuardrails;
+  hardware_validated: boolean;
+  claims_allowed: boolean;
+  review_status: string;
+  [key: string]: unknown;
+}
+
+export interface PreflightDecisionResponse {
+  decision: PreflightDecisionResult;
+  receipt: ReceiptPayload;
+  ledger_head: LedgerHeadSummary | string;
+}
+
+export function runPreflightDecision(
+  body: PreflightDecisionRequest
+): Promise<PreflightDecisionResponse> {
+  return fetchJson<PreflightDecisionResponse>("/api/v1/decision/preflight", {
+    method: "POST",
+    body: JSON.stringify(body),
+  });
+}

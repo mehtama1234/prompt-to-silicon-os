@@ -1,0 +1,977 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
+import { Accent, TitleBlock } from "@/components/Chrome";
+import {
+  createRollout,
+  runPreflightDecision,
+  type CreateRolloutResponse,
+  type LedgerHeadSummary,
+  type PreflightDecisionRequest,
+  type PreflightDecisionResponse,
+  type PreflightInvariant,
+  type ReceiptPayload,
+} from "@/lib/api";
+
+const RADAR_AXES = [
+  "Serving SLO",
+  "AI Fabric",
+  "Edge & WAM",
+  "Mech Safety",
+  "Audit & Gov",
+] as const;
+
+const PRESET_PASS: PreflightDecisionRequest = {
+  candidate_name: "xPyD + 70% SLM + Pruned WAM + Safe Monitor",
+  workspace_id: "prod-canary-us-west",
+  qps: 240,
+  prompt_tokens: 2048,
+  slm_share_pct: 70,
+  mode: "disaggregated_xpyd",
+  link_gbps: 400,
+  rtt_ms: 0.5,
+  rpki_enabled: true,
+  num_views: 6,
+  kv_compression_mode: "hybrid_selective",
+  expert_mode: "plugin_pruned_at_inference",
+  target_hz: 10,
+  gpu_tier: "thor_128gb",
+  steering_strength: 1.0,
+  opt_pressure_steps: 0,
+  dark_matter_fraction: 0.15,
+};
+
+const PRESET_SAFETY_BLOCK: PreflightDecisionRequest = {
+  ...PRESET_PASS,
+  candidate_name: "Safety Probe Rotation Breach (150 steps / 92.4°)",
+  steering_strength: 6.0,
+  opt_pressure_steps: 150,
+  dark_matter_fraction: 0.35,
+};
+
+const PRESET_SLO_BLOCK: PreflightDecisionRequest = {
+  candidate_name: "Unpruned Expert + Low-Link Breach",
+  workspace_id: "prod-canary-us-west",
+  qps: 480,
+  prompt_tokens: 8192,
+  slm_share_pct: 10,
+  mode: "colocated",
+  link_gbps: 50,
+  rtt_ms: 8.0,
+  rpki_enabled: false,
+  num_views: 12,
+  kv_compression_mode: "full_kv",
+  expert_mode: "always_on_visual_expert",
+  target_hz: 20,
+  gpu_tier: "orin_agx_64gb",
+  steering_strength: 1.0,
+  opt_pressure_steps: 0,
+  dark_matter_fraction: 0.15,
+};
+
+function verdictTone(verdict: string): "ok" | "warn" | "err" {
+  const upper = verdict.toUpperCase();
+  if (upper === "GO_FOR_CANARY" || upper.includes("PASS")) return "ok";
+  if (upper === "HOLD_FOR_CALIBRATION" || upper.includes("HOLD") || upper.includes("WARN")) {
+    return "warn";
+  }
+  return "err";
+}
+
+function formatReceiptHash(receipt: ReceiptPayload | null | undefined): string {
+  if (!receipt) return "—";
+  const raw = receipt.sha256 || receipt.payload_sha256 || receipt.entry_hash || "";
+  if (!raw) return "—";
+  return raw.startsWith("sha256:") ? raw : `sha256:${raw}`;
+}
+
+function formatLedgerHead(head: LedgerHeadSummary | string | null | undefined): string {
+  if (!head) return "—";
+  if (typeof head === "string") return head;
+  const h = head.entry_hash || "";
+  return `#${head.index} · ${h.startsWith("sha256:") ? h : `sha256:${h}`}`;
+}
+
+function normalizeScore(score: number | undefined): number {
+  if (typeof score !== "number" || !Number.isFinite(score)) return 0;
+  return Math.max(0, Math.min(100, score));
+}
+
+function mapInvariantsToAxes(invariants: PreflightInvariant[] | undefined): {
+  label: string;
+  score: number;
+  ok: boolean;
+}[] {
+  const list = invariants || [];
+  return RADAR_AXES.map((axisLabel, idx) => {
+    const keyword = axisLabel.toLowerCase().split(" ")[0];
+    const matched =
+      list.find((inv) => inv.name.toLowerCase().includes(keyword)) || list[idx];
+    return {
+      label: axisLabel,
+      score: matched ? normalizeScore(matched.score_0_to_100) : 0,
+      ok: matched ? Boolean(matched.ok) : false,
+    };
+  });
+}
+
+function PreflightRadarSvg({
+  invariants,
+  allPass,
+  passedCount,
+}: {
+  invariants: PreflightInvariant[] | undefined;
+  allPass: boolean;
+  passedCount: number;
+}) {
+  const W = 540;
+  const H = 360;
+  const cx = 270;
+  const cy = 192;
+  const maxR = 116;
+
+  const axes = mapInvariantsToAxes(invariants);
+  const rings = [20, 40, 60, 80, 100];
+
+  const pointAt = (axisIdx: number, pct: number) => {
+    const angle = -Math.PI / 2 + (axisIdx * 2 * Math.PI) / 5;
+    const r = (pct / 100) * maxR;
+    return {
+      x: cx + r * Math.cos(angle),
+      y: cy + r * Math.sin(angle),
+      angle,
+    };
+  };
+
+  const ringPolygon = (pct: number) =>
+    RADAR_AXES.map((_, i) => {
+      const p = pointAt(i, pct);
+      return `${p.x.toFixed(1)},${p.y.toFixed(1)}`;
+    }).join(" ");
+
+  const dataPoints = axes.map((axis, i) => ({
+    ...axis,
+    ...pointAt(i, axis.score),
+  }));
+
+  const dataPolygon = dataPoints
+    .map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`)
+    .join(" ");
+
+  const accentStroke = allPass ? "#266541" : "#9b4019";
+  const accentFill = allPass ? "rgba(38, 101, 65, 0.22)" : "rgba(155, 64, 25, 0.22)";
+
+  return (
+    <svg
+      viewBox={`0 0 ${W} ${H}`}
+      width={W}
+      height={H}
+      role="img"
+      aria-label={`5-Axis Pre-Flight Radar Pentagon showing ${passedCount} of 5 invariants passing`}
+      data-testid="preflight-radar-svg"
+      style={{ display: "block", width: "100%", height: "auto" }}
+    >
+      <rect
+        x="1"
+        y="1"
+        width={W - 2}
+        height={H - 2}
+        rx="5"
+        fill="#fbf8f2"
+        stroke="#dccfba"
+        strokeWidth="1.25"
+      />
+
+      {/* Architectural header */}
+      <text
+        x="16"
+        y="24"
+        fill="#5e5045"
+        fontFamily="JetBrains Mono, monospace"
+        fontSize="10"
+        letterSpacing="0.8"
+      >
+        FIG 10.1 · 5-INVARIANT PRE-FLIGHT RADAR SCORECARD ({passedCount}/5 PASS)
+      </text>
+      <line x1="16" y1="34" x2={W - 16} y2="34" stroke="#dccfba" strokeWidth="1" />
+
+      {/* Concentric warm-sand pentagons */}
+      {rings.map((ring) => (
+        <polygon
+          key={ring}
+          points={ringPolygon(ring)}
+          fill={ring === 100 ? "#f4ede1" : ring === 60 ? "#ece4d5" : "none"}
+          fillOpacity={ring === 100 ? 0.55 : ring === 60 ? 0.45 : 0}
+          stroke="#dccfba"
+          strokeWidth={ring === 100 ? "1.4" : "1"}
+          strokeDasharray={ring === 100 ? undefined : "3 3"}
+        />
+      ))}
+
+      {/* Axis spokes */}
+      {RADAR_AXES.map((label, idx) => {
+        const tip = pointAt(idx, 100);
+        return (
+          <line
+            key={label}
+            x1={cx}
+            y1={cy}
+            x2={tip.x}
+            y2={tip.y}
+            stroke="#dccfba"
+            strokeWidth="1"
+          />
+        );
+      })}
+
+      {/* Scale tick labels along top axis */}
+      {[40, 80, 100].map((tick) => {
+        const pt = pointAt(0, tick);
+        return (
+          <text
+            key={tick}
+            x={pt.x + 5}
+            y={pt.y + 3}
+            fill="#5e5045"
+            fontFamily="JetBrains Mono, monospace"
+            fontSize="9"
+          >
+            {tick}
+          </text>
+        );
+      })}
+
+      {/* Data polygon */}
+      <polygon
+        points={dataPolygon}
+        fill={accentFill}
+        stroke={accentStroke}
+        strokeWidth="2.5"
+        strokeLinejoin="round"
+      />
+
+      {/* Vertex dots and axis labels */}
+      {dataPoints.map((pt, idx) => {
+        const labelPt = pointAt(idx, 126);
+        const anchor =
+          idx === 0 ? "middle" : idx === 1 || idx === 2 ? "start" : "end";
+        const labelDx = idx === 0 ? 0 : idx === 1 || idx === 2 ? 6 : -6;
+        const labelDy = idx === 0 ? -8 : idx === 2 || idx === 3 ? 12 : 2;
+        const dotColor = pt.ok ? "#266541" : "#a23026";
+
+        return (
+          <g key={pt.label}>
+            <circle
+              cx={pt.x}
+              cy={pt.y}
+              r="5"
+              fill={dotColor}
+              stroke="#fbf8f2"
+              strokeWidth="1.5"
+            />
+            <text
+              x={labelPt.x + labelDx}
+              y={labelPt.y + labelDy}
+              textAnchor={anchor}
+              fill="#211a16"
+              fontFamily="JetBrains Mono, monospace"
+              fontSize="11"
+              fontWeight="500"
+            >
+              {pt.label}
+            </text>
+            <text
+              x={labelPt.x + labelDx}
+              y={labelPt.y + labelDy + 14}
+              textAnchor={anchor}
+              fill={dotColor}
+              fontFamily="JetBrains Mono, monospace"
+              fontSize="10"
+            >
+              {Math.round(pt.score)}/100 · {pt.ok ? "PASS" : "FAIL"}
+            </text>
+          </g>
+        );
+      })}
+
+      {/* Center origin mark */}
+      <circle cx={cx} cy={cy} r="3" fill="#3a2e26" />
+
+      {/* Bottom legend strip */}
+      <line x1="16" y1={H - 30} x2={W - 16} y2={H - 30} stroke="#dccfba" strokeWidth="1" />
+      <rect x="16" y={H - 21} width="10" height="10" rx="2" fill={accentStroke} />
+      <text
+        x="32"
+        y={H - 12}
+        fill="#5e5045"
+        fontFamily="JetBrains Mono, monospace"
+        fontSize="10"
+      >
+        {allPass
+          ? "ALL 5 INVARIANTS PASS · GREEN CANARY ENVELOPE"
+          : "INVARIANT BREACH · TERRACOTTA HOLD / BLOCK ENVELOPE"}
+      </text>
+    </svg>
+  );
+}
+
+export default function Sheet10DecisionPage() {
+  const [params, setParams] = useState<PreflightDecisionRequest>(PRESET_PASS);
+  const [response, setResponse] = useState<PreflightDecisionResponse | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const [launching, setLaunching] = useState(false);
+  const [launchError, setLaunchError] = useState<string | null>(null);
+  const [launchedRollout, setLaunchedRollout] = useState<CreateRolloutResponse | null>(null);
+
+  const evaluate = useCallback(async (req: PreflightDecisionRequest) => {
+    setLoading(true);
+    setError(null);
+    setLaunchError(null);
+    setLaunchedRollout(null);
+    try {
+      const data = await runPreflightDecision(req);
+      setResponse(data);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Pre-flight decision request failed.");
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void evaluate(PRESET_PASS);
+  }, [evaluate]);
+
+  const applyPreset = (preset: PreflightDecisionRequest) => {
+    setParams(preset);
+    void evaluate(preset);
+  };
+
+  const handleLaunchCanary = async () => {
+    if (!response?.decision?.can_launch_canary) return;
+    setLaunching(true);
+    setLaunchError(null);
+    try {
+      const d = response.decision;
+      const rcptId = response.receipt?.receipt_id || "preflight";
+      const created = await createRollout({
+        name: `Canary · ${d.candidate_name}`,
+        candidate_label: `${params.mode} · ${params.slm_share_pct}% SLM · ${params.link_gbps}GbE · ${params.expert_mode} (${rcptId})`,
+        baseline_label: `baseline · colocated · 0% SLM · 100GbE`,
+        guardrails: d.recommended_guardrails,
+      });
+      setLaunchedRollout(created);
+    } catch (err) {
+      setLaunchError(err instanceof Error ? err.message : "Failed to launch canary rollout.");
+    } finally {
+      setLaunching(false);
+    }
+  };
+
+  const decision = response?.decision;
+  const receipt = response?.receipt;
+  const verdict = decision?.overall_verdict || "PENDING";
+  const tone = verdictTone(verdict);
+  const allPass = Boolean(
+    decision && (decision.can_launch_canary || decision.passed_invariants_count === 5)
+  );
+  const canLaunch = Boolean(decision?.can_launch_canary);
+  const receiptId = receipt?.receipt_id || "—";
+  const receiptSha = formatReceiptHash(receipt);
+
+  return (
+    <>
+      {/* Coffee-Cream-Espresso Sense-to-Silicon Dark-Ink Hero */}
+      <section className="dk band band-tight">
+        <div className="wrap">
+          <div
+            style={{
+              display: "flex",
+              flexWrap: "wrap",
+              justifyContent: "space-between",
+              alignItems: "flex-start",
+              gap: 20,
+            }}
+          >
+            <div style={{ maxWidth: 740, minWidth: 0 }}>
+              <p className="eyebrow">
+                Sheet 10 / 10 · Executive Pre-Flight Deployment Decision Gate
+              </p>
+              <h1 style={{ marginTop: 8 }}>
+                <Accent text="Clear all *five planes* before a single canary packet ships." />
+              </h1>
+              <p className="lead">
+                Before promoting an architecture into a live canary ring, every release candidate
+                must clear five coupled invariants: Serving SLO, AI Fabric, Edge &amp; WAM,
+                Mechanistic Safety, and Audit Governance. Stamp a SHA-256 pre-flight receipt and
+                launch a guarded canary rollout directly from a passing gate.
+              </p>
+              <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginTop: 18 }}>
+                <Link href="/rollout" className="cta ghost" prefetch={false}>
+                  Sheet 08 · Canary Rollout &amp; Watchdog
+                </Link>
+                <Link href="/mech-interp" className="cta ghost" prefetch={false}>
+                  Sheet 09 · Causal Microscope
+                </Link>
+                <Link href="/evidence" className="cta ghost" prefetch={false}>
+                  Sheet 04 · Audit Ledger
+                </Link>
+              </div>
+            </div>
+
+            <TitleBlock
+              sheet="SHEET 10 / 10"
+              title="Pre-Flight Decision Gate"
+              rev="REV 9.0"
+              date="2026-12"
+              status="ZERO-GPU SIM"
+              dark
+            />
+          </div>
+        </div>
+      </section>
+
+      <section className="band">
+        <div className="wrap" style={{ display: "flex", flexDirection: "column", gap: 28 }}>
+          {error && (
+            <div className="notice" style={{ borderColor: "#a23026", color: "#a23026" }}>
+              <strong>Error:</strong> {error}
+            </div>
+          )}
+
+          {/* 3 One-Click Executive Presets + Interactive Control Deck */}
+          <div className="sheet" data-testid="preflight-controls">
+            <div
+              style={{
+                display: "flex",
+                flexWrap: "wrap",
+                justifyContent: "space-between",
+                alignItems: "center",
+                gap: 14,
+                paddingBottom: 14,
+                borderBottom: "1px solid #dccfba",
+              }}
+            >
+              <div>
+                <p className="eyebrow">Executive Presets &amp; 6-Plane Parameters</p>
+                <h2 style={{ fontSize: 24, marginTop: 4 }}>
+                  Pre-Flight Release Candidate Configuration
+                </h2>
+              </div>
+
+              <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
+                <button
+                  type="button"
+                  className="cta"
+                  disabled={loading}
+                  data-testid="preset-preflight-pass"
+                  onClick={() => applyPreset(PRESET_PASS)}
+                >
+                  Canary-Ready Candidate (All 5 Invariants Pass)
+                </button>
+                <button
+                  type="button"
+                  className="cta rust"
+                  disabled={loading}
+                  data-testid="preset-preflight-safety-block"
+                  onClick={() => applyPreset(PRESET_SAFETY_BLOCK)}
+                >
+                  Safety Probe Rotation Breach (150 steps / 92.4°)
+                </button>
+                <button
+                  type="button"
+                  className="cta ghost"
+                  disabled={loading}
+                  data-testid="preset-preflight-slo-block"
+                  onClick={() => applyPreset(PRESET_SLO_BLOCK)}
+                >
+                  Unpruned Expert + Low-Link Breach
+                </button>
+              </div>
+            </div>
+
+            <div className="grid g3" style={{ marginTop: 18 }}>
+              {/* Candidate Name */}
+              <div>
+                <label
+                  htmlFor="pf-candidate-name"
+                  className="eyebrow"
+                  style={{ display: "block", marginBottom: 8 }}
+                >
+                  Candidate Name
+                </label>
+                <input
+                  id="pf-candidate-name"
+                  type="text"
+                  value={params.candidate_name}
+                  onChange={(e) =>
+                    setParams((p) => ({ ...p, candidate_name: e.target.value }))
+                  }
+                />
+              </div>
+
+              {/* Serving Mode */}
+              <div>
+                <label
+                  htmlFor="pf-serving-mode"
+                  className="eyebrow"
+                  style={{ display: "block", marginBottom: 8 }}
+                >
+                  Serving Topology
+                </label>
+                <select
+                  id="pf-serving-mode"
+                  value={params.mode}
+                  onChange={(e) =>
+                    setParams((p) => ({
+                      ...p,
+                      mode: e.target.value as PreflightDecisionRequest["mode"],
+                    }))
+                  }
+                >
+                  <option value="disaggregated_xpyd">Disaggregated xPyD</option>
+                  <option value="colocated">Colocated Prefill + Decode</option>
+                </select>
+              </div>
+
+              {/* QPS + SLM Share */}
+              <div>
+                <label
+                  htmlFor="pf-qps"
+                  className="eyebrow"
+                  style={{ display: "block", marginBottom: 8 }}
+                >
+                  Traffic Load: <span className="num">{params.qps} QPS</span> ·{" "}
+                  <span className="num">{params.slm_share_pct}% SLM</span>
+                </label>
+                <input
+                  id="pf-qps"
+                  type="range"
+                  min={40}
+                  max={600}
+                  step={20}
+                  value={params.qps}
+                  onChange={(e) =>
+                    setParams((p) => ({ ...p, qps: Number(e.target.value) }))
+                  }
+                />
+              </div>
+
+              {/* Fabric Link Gbps */}
+              <div>
+                <label
+                  htmlFor="pf-link"
+                  className="eyebrow"
+                  style={{ display: "block", marginBottom: 8 }}
+                >
+                  AI Fabric Link: <span className="num">{params.link_gbps} Gbps</span> · RPKI{" "}
+                  {params.rpki_enabled ? "ON" : "OFF"}
+                </label>
+                <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+                  <input
+                    id="pf-link"
+                    type="range"
+                    min={25}
+                    max={800}
+                    step={25}
+                    value={params.link_gbps}
+                    onChange={(e) =>
+                      setParams((p) => ({ ...p, link_gbps: Number(e.target.value) }))
+                    }
+                  />
+                  <button
+                    type="button"
+                    className="toggle"
+                    aria-pressed={params.rpki_enabled}
+                    onClick={() =>
+                      setParams((p) => ({ ...p, rpki_enabled: !p.rpki_enabled }))
+                    }
+                  >
+                    RPKI
+                  </button>
+                </div>
+              </div>
+
+              {/* WAM Expert Mode */}
+              <div>
+                <label
+                  htmlFor="pf-expert-mode"
+                  className="eyebrow"
+                  style={{ display: "block", marginBottom: 8 }}
+                >
+                  Edge &amp; WAM Expert Mode
+                </label>
+                <select
+                  id="pf-expert-mode"
+                  value={params.expert_mode}
+                  onChange={(e) =>
+                    setParams((p) => ({
+                      ...p,
+                      expert_mode: e.target.value as PreflightDecisionRequest["expert_mode"],
+                    }))
+                  }
+                >
+                  <option value="plugin_pruned_at_inference">
+                    Plugin Pruned at Inference (0 ms tax)
+                  </option>
+                  <option value="always_on_visual_expert">
+                    Always-On Visual Expert (Heavy Tax)
+                  </option>
+                  <option value="no_visual_expert">No Visual Expert</option>
+                </select>
+              </div>
+
+              {/* Mech Safety Optimization Steps */}
+              <div>
+                <label
+                  htmlFor="pf-opt-steps"
+                  className="eyebrow"
+                  style={{ display: "block", marginBottom: 8 }}
+                >
+                  Probe Opt Pressure: <span className="num">{params.opt_pressure_steps} steps</span> ·
+                  Steer <span className="num">{params.steering_strength.toFixed(1)}×</span>
+                </label>
+                <input
+                  id="pf-opt-steps"
+                  type="range"
+                  min={0}
+                  max={150}
+                  step={5}
+                  value={params.opt_pressure_steps}
+                  onChange={(e) =>
+                    setParams((p) => ({
+                      ...p,
+                      opt_pressure_steps: Number(e.target.value),
+                    }))
+                  }
+                />
+              </div>
+            </div>
+
+            <div
+              style={{
+                display: "flex",
+                flexWrap: "wrap",
+                justifyContent: "space-between",
+                alignItems: "center",
+                gap: 12,
+                marginTop: 18,
+                paddingTop: 14,
+                borderTop: "1px solid #dccfba",
+              }}
+            >
+              <span className="mono" style={{ fontSize: 12, color: "#5e5045" }}>
+                GPU: {params.gpu_tier} · KV: {params.kv_compression_mode} · Views:{" "}
+                {params.num_views} · Target: {params.target_hz} Hz · Dark-Matter:{" "}
+                {Math.round(params.dark_matter_fraction * 100)}%
+              </span>
+              <button
+                type="button"
+                className="cta"
+                disabled={loading}
+                data-testid="run-preflight-btn"
+                onClick={() => void evaluate(params)}
+              >
+                {loading
+                  ? "Evaluating 5 Invariants…"
+                  : "Evaluate Pre-Flight Gate & Stamp Receipt"}
+              </button>
+            </div>
+          </div>
+
+          {/* Executive Verdict + 1-Click Governed Canary Launch Banner */}
+          <div className="sheet">
+            <div
+              style={{
+                display: "flex",
+                flexWrap: "wrap",
+                justifyContent: "space-between",
+                alignItems: "center",
+                gap: 14,
+                paddingBottom: 16,
+                borderBottom: "1px solid #dccfba",
+              }}
+            >
+              <div>
+                <p className="eyebrow">Executive Deployment Gate</p>
+                <h2 style={{ fontSize: 26, marginTop: 4 }}>
+                  {decision?.candidate_name || params.candidate_name}
+                </h2>
+                <p className="mono" style={{ fontSize: 12, color: "#5e5045", margin: "6px 0 0" }}>
+                  Workspace: {decision?.workspace_id || params.workspace_id} · Passed Invariants:{" "}
+                  {decision ? `${decision.passed_invariants_count} / 5` : "—"}
+                </p>
+              </div>
+
+              <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 12 }}>
+                <span className={`badge ${tone}`} data-testid="preflight-verdict">
+                  {verdict}
+                </span>
+
+                <button
+                  type="button"
+                  className={canLaunch ? "cta" : "cta ghost"}
+                  disabled={!canLaunch || launching || loading}
+                  data-testid="launch-canary-from-decision"
+                  onClick={() => void handleLaunchCanary()}
+                  style={
+                    !canLaunch
+                      ? {
+                          opacity: 0.6,
+                          cursor: "not-allowed",
+                        }
+                      : undefined
+                  }
+                >
+                  {launching
+                    ? "Creating Canary Rollout…"
+                    : canLaunch
+                    ? "Launch Canary Rollout from Receipt"
+                    : "Blocked until failing invariants pass"}
+                </button>
+              </div>
+            </div>
+
+            {!canLaunch && decision && decision.failed_invariants.length > 0 && (
+              <div
+                className="notice"
+                style={{
+                  marginTop: 14,
+                  borderColor: "#a23026",
+                  background: "rgba(162, 48, 38, 0.06)",
+                  color: "#211a16",
+                }}
+              >
+                <strong style={{ color: "#a23026" }}>Canary Launch Blocked:</strong> Failing
+                invariants ({decision.failed_invariants.join(", ")}) must pass before promoting this
+                candidate into <code>SHADOW_0PCT</code>.
+              </div>
+            )}
+
+            {launchError && (
+              <div
+                className="notice"
+                style={{ marginTop: 14, borderColor: "#a23026", color: "#a23026" }}
+              >
+                <strong>Launch Error:</strong> {launchError}
+              </div>
+            )}
+
+            {launchedRollout && (
+              <div
+                className="notice"
+                data-testid="launched-rollout-banner"
+                style={{
+                  marginTop: 14,
+                  borderColor: "#266541",
+                  background: "rgba(38, 101, 65, 0.08)",
+                  display: "flex",
+                  flexWrap: "wrap",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  gap: 14,
+                }}
+              >
+                <div>
+                  <p className="eyebrow" style={{ color: "#266541" }}>
+                    Governed Canary Rollout Created
+                  </p>
+                  <p style={{ margin: "4px 0 0", color: "#211a16" }}>
+                    <strong>{launchedRollout.rollout.name}</strong> initialized at{" "}
+                    <code className="mono">{launchedRollout.rollout.stage}</code> (ID:{" "}
+                    <code className="mono">{launchedRollout.rollout.id}</code>) with recommended
+                    guardrails attached.
+                  </p>
+                </div>
+                <Link href="/rollout" className="cta" prefetch={false}>
+                  Open Canary Watchdog (/rollout)
+                </Link>
+              </div>
+            )}
+          </div>
+
+          {/* 5-Axis Radar Pentagon SVG + Smallest Unblocking Experiment & Guardrails */}
+          <div className="grid g2">
+            <div className="sheet" style={{ padding: 16 }}>
+              <PreflightRadarSvg
+                invariants={decision?.invariants}
+                allPass={allPass}
+                passedCount={decision?.passed_invariants_count ?? 0}
+              />
+            </div>
+
+            <div className="sheet" style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+              <div>
+                <p className="eyebrow" style={{ color: "#9b4019" }}>
+                  Smallest Unblocking Experiment
+                </p>
+                <h3 style={{ marginTop: 6 }}>Next Physical or Safety Action</h3>
+                <p
+                  data-testid="preflight-unblocking-experiment"
+                  style={{ marginTop: 8, color: "#211a16" }}
+                >
+                  {decision?.smallest_unblocking_experiment ||
+                    "Run the pre-flight evaluation to compute the smallest unblocking experiment."}
+                </p>
+              </div>
+
+              <div style={{ borderTop: "1px solid #dccfba", paddingTop: 14 }}>
+                <p className="eyebrow">Recommended Canary Guardrails</p>
+                <div className="grid g2" style={{ marginTop: 10 }}>
+                  <div className="card">
+                    <span className="eyebrow">Max TTFT</span>
+                    <div className="mono num" style={{ fontSize: 22, fontWeight: 500 }}>
+                      {decision?.recommended_guardrails
+                        ? `${decision.recommended_guardrails.max_ttft_ms} ms`
+                        : "—"}
+                    </div>
+                  </div>
+                  <div className="card">
+                    <span className="eyebrow">Max TPOT</span>
+                    <div className="mono num" style={{ fontSize: 22, fontWeight: 500 }}>
+                      {decision?.recommended_guardrails
+                        ? `${decision.recommended_guardrails.max_tpot_ms} ms`
+                        : "—"}
+                    </div>
+                  </div>
+                  <div className="card">
+                    <span className="eyebrow">Max Error Rate</span>
+                    <div className="mono num" style={{ fontSize: 22, fontWeight: 500 }}>
+                      {decision?.recommended_guardrails
+                        ? `${decision.recommended_guardrails.max_error_rate_pct}%`
+                        : "—"}
+                    </div>
+                  </div>
+                  <div className="card">
+                    <span className="eyebrow">Max RDMA Drop</span>
+                    <div className="mono num" style={{ fontSize: 22, fontWeight: 500 }}>
+                      {decision?.recommended_guardrails
+                        ? `${decision.recommended_guardrails.max_rdma_drop_pct}%`
+                        : "—"}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* 5-Invariant Scorecard Grid */}
+          <div className="sheet">
+            <p className="eyebrow">6-Plane Pre-Flight Scorecard</p>
+            <h2 style={{ fontSize: 24, marginTop: 4 }}>5 Coupled Invariant Checks</h2>
+            <div className="grid g3" style={{ marginTop: 18 }} data-testid="preflight-invariants-grid">
+              {(decision?.invariants || []).map((inv) => {
+                const score = normalizeScore(inv.score_0_to_100);
+                const barColor = inv.ok ? "#266541" : "#a23026";
+                return (
+                  <article key={inv.name} className="card" data-testid="preflight-invariant-card">
+                    <div
+                      style={{
+                        display: "flex",
+                        justifyContent: "space-between",
+                        alignItems: "center",
+                        gap: 8,
+                      }}
+                    >
+                      <span className="eyebrow">{inv.name}</span>
+                      <span className={inv.ok ? "badge ok" : "badge err"}>
+                        {inv.ok ? "PASS" : "FAIL"}
+                      </span>
+                    </div>
+
+                    <div
+                      className="mono num"
+                      style={{
+                        fontSize: 28,
+                        fontWeight: 500,
+                        color: barColor,
+                        marginTop: 6,
+                      }}
+                    >
+                      {Math.round(score)}
+                      <span style={{ fontSize: 14, color: "#5e5045" }}> / 100</span>
+                    </div>
+
+                    <div
+                      style={{
+                        height: 8,
+                        borderRadius: 4,
+                        background: "#ece4d5",
+                        border: "1px solid #dccfba",
+                        overflow: "hidden",
+                        margin: "8px 0 10px",
+                      }}
+                    >
+                      <div
+                        style={{
+                          width: `${score}%`,
+                          height: "100%",
+                          background: barColor,
+                        }}
+                      />
+                    </div>
+
+                    <p style={{ margin: 0, fontSize: 13.5, color: "#211a16" }}>{inv.summary}</p>
+                  </article>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* SHA-256 Stamped Provenance Receipt */}
+          <div className="sheet">
+            <p className="eyebrow">Cryptographic Provenance</p>
+            <h3 style={{ marginTop: 6 }}>SHA-256 Stamped Pre-Flight Decision Receipt</h3>
+            <div
+              className="mono"
+              style={{
+                marginTop: 12,
+                padding: "12px 14px",
+                borderRadius: 6,
+                background: "#f4ede1",
+                border: "1px solid #dccfba",
+                fontSize: 12,
+                display: "flex",
+                flexDirection: "column",
+                gap: 6,
+                wordBreak: "break-all",
+              }}
+            >
+              <div>
+                <span style={{ color: "#5e5045" }}>Receipt ID: </span>
+                <strong data-testid="preflight-receipt-id">{receiptId}</strong>
+              </div>
+              <div>
+                <span style={{ color: "#5e5045" }}>Digest: </span>
+                <span data-testid="preflight-receipt-sha256">{receiptSha}</span>
+              </div>
+              <div>
+                <span style={{ color: "#5e5045" }}>Ledger Head: </span>
+                <span>{formatLedgerHead(response?.ledger_head)}</span>
+              </div>
+              <div>
+                <span style={{ color: "#5e5045" }}>Honesty Gate: </span>
+                <span>
+                  {decision?.review_status || "draft_awaiting_meaning_review"} ·
+                  hardware_validated: {String(decision?.hardware_validated ?? false)} ·
+                  claims_allowed: {String(decision?.claims_allowed ?? false)}
+                </span>
+              </div>
+            </div>
+            <p style={{ marginTop: 10, fontSize: 13, color: "#5e5045" }}>
+              Every pre-flight decision appends to the immutable SHA-256 chain. Inspect or verify
+              the chain on{" "}
+              <Link href="/evidence" prefetch={false}>
+                Sheet 04 · Evidence &amp; Audit
+              </Link>
+              .
+            </p>
+          </div>
+        </div>
+      </section>
+    </>
+  );
+}

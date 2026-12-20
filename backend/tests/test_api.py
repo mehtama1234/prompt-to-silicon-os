@@ -36,8 +36,8 @@ def test_health_endpoint() -> None:
     assert body["hardware_validated"] is False
     assert body["claims_allowed"] is False
     assert body["review_status"] == "draft_awaiting_meaning_review"
-    # v8.0 metadata fields
-    assert body["version"] == "8.0.0"
+    # v9.0 metadata fields
+    assert body["version"] == "9.0.0"
     assert body["storage_mode"] in {"sqlite_memory", "sqlite_wal"}
     assert body["auth_mode"] in {"open", "token"}
     assert set(body["registered_planes"]) >= {
@@ -1500,7 +1500,136 @@ def test_bench_mech_interp_sae_mib_and_probe_rotation() -> None:
     assert client.get("/api/v1/audit/chain").json()["valid"] is True
 
 
+def test_preflight_decision_gate_pass_and_blocks() -> None:
+    base_payload = {
+        "candidate_name": "xPyD-70pct-SLM-Thor-Pruned-Safe",
+        "workspace_id": "fleet-prod-a",
+        "qps": 20.0,
+        "prompt_tokens": 2048,
+        "slm_share_pct": 70.0,
+        "mode": "disaggregated_xpyd",
+        "link_gbps": 400.0,
+        "rtt_ms": 0.5,
+        "rpki_enabled": True,
+        "num_views": 256,
+        "kv_compression_mode": "hybrid_selective",
+        "expert_mode": "plugin_pruned_at_inference",
+        "target_hz": 10.0,
+        "gpu_tier": "thor_128gb",
+        "steering_strength": 1.0,
+        "opt_pressure_steps": 0,
+        "dark_matter_fraction": 0.05,
+    }
+
+    # 1. Nominal healthy 6-plane candidate -> GO_FOR_CANARY
+    r_go = client.post("/api/v1/decision/preflight", json=base_payload)
+    assert r_go.status_code == 200
+    b_go = r_go.json()
+    dec_go = b_go["decision"]
+    assert dec_go["overall_verdict"] == "GO_FOR_CANARY"
+    assert dec_go["can_launch_canary"] is True
+    assert dec_go["passed_invariants_count"] == 5
+    assert dec_go["failed_invariants"] == []
+    assert len(dec_go["invariants"]) == 5
+    assert all(inv["ok"] is True for inv in dec_go["invariants"])
+    assert dec_go["simulation_mode"] == "deterministic_zero_gpu_6plane_preflight"
+    assert dec_go["hardware_validated"] is False
+    assert dec_go["review_status"] == "draft_awaiting_meaning_review"
+    assert dec_go["claims_allowed"] is False
+    assert dec_go["smallest_unblocking_experiment"]
+    assert set(dec_go["plane_summaries"].keys()) == {
+        "serving_llm_slm",
+        "ai_fabric",
+        "streaming_3d",
+        "wam_mot",
+        "mech_interp",
+        "audit_governance",
+    }
+
+    # SHA-256 receipt stamped onto ledger
+    rcpt = b_go["receipt"]
+    assert rcpt["plane"] == "decision_preflight"
+    assert rcpt["receipt_id"].startswith("rcpt_decision_preflight_")
+    assert len(rcpt["sha256"]) == 64
+    assert b_go["ledger_head"]["index"] >= 3
+
+    # recommended_guardrails can be passed directly into POST /api/v1/rollouts
+    r_rollout = client.post(
+        "/api/v1/rollouts",
+        json={
+            "name": "Preflight-Approved Canary",
+            "candidate_label": dec_go["candidate_name"],
+            "baseline_label": "Colocated · 0% SLM · FP16 · 100GbE",
+            "guardrails": dec_go["recommended_guardrails"],
+            "workspace_id": base_payload["workspace_id"],
+        },
+    )
+    assert r_rollout.status_code == 200
+    assert r_rollout.json()["rollout"]["stage"] == "SHADOW_0PCT"
+
+    # 2. 150-step probe rotation -> BLOCK_SAFETY_OR_SLO (mech_safety fails)
+    r_rot = client.post(
+        "/api/v1/decision/preflight",
+        json={**base_payload, "opt_pressure_steps": 150},
+    )
+    assert r_rot.status_code == 200
+    dec_rot = r_rot.json()["decision"]
+    assert dec_rot["overall_verdict"] == "BLOCK_SAFETY_OR_SLO"
+    assert dec_rot["can_launch_canary"] is False
+    assert "mech_safety" in dec_rot["failed_invariants"]
+    assert dec_rot["passed_invariants_count"] == 4
+    assert dec_rot["plane_summaries"]["mech_interp"]["safety_monitor_verdict"] == "PROBE_BLINDED_BY_ROTATION"
+
+    # 3. Unpruned visual expert tax -> BLOCK_SAFETY_OR_SLO (edge_and_wam fails)
+    r_tax = client.post(
+        "/api/v1/decision/preflight",
+        json={**base_payload, "expert_mode": "always_on_visual_expert"},
+    )
+    assert r_tax.status_code == 200
+    dec_tax = r_tax.json()["decision"]
+    assert dec_tax["overall_verdict"] == "BLOCK_SAFETY_OR_SLO"
+    assert dec_tax["can_launch_canary"] is False
+    assert "edge_and_wam" in dec_tax["failed_invariants"]
+    assert dec_tax["plane_summaries"]["wam_mot"]["expert_inference_tax_ms"] > 0.0
+
+    # 4. Only AI fabric fails (RPKI disabled) -> HOLD_FOR_CALIBRATION
+    r_hold = client.post(
+        "/api/v1/decision/preflight",
+        json={**base_payload, "rpki_enabled": False},
+    )
+    assert r_hold.status_code == 200
+    dec_hold = r_hold.json()["decision"]
+    assert dec_hold["overall_verdict"] == "HOLD_FOR_CALIBRATION"
+    assert dec_hold["can_launch_canary"] is False
+    assert dec_hold["failed_invariants"] == ["ai_fabric"]
+
+    # 5. Audit chain remains intact after all decision_preflight receipts
+    assert client.get("/api/v1/audit/chain").json()["valid"] is True
 
 
+def test_export_executive_dossier_cli_offline(tmp_path: Path) -> None:
+    dossier_path = tmp_path / "executive_dossier.md"
+    proc = subprocess.run(
+        [
+            sys.executable,
+            str(REPO_ROOT / "scripts" / "export_executive_dossier.py"),
+            "--out",
+            str(dossier_path),
+        ],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+    assert dossier_path.exists()
 
-
+    content = dossier_path.read_text(encoding="utf-8")
+    assert "Executive Architecture & Safety Dossier" in content
+    assert "GO_FOR_CANARY" in content
+    assert "5-Invariant Deployment Scorecard" in content
+    assert "24-Point Pareto Frontier Recommendation" in content
+    assert "NOT_RUN" in content
+    assert "claims_allowed: false" in content
+    assert "hardware_validated: false" in content
+    assert "dossier_sha256" in content
+    assert "rcpt_decision_preflight_" in content

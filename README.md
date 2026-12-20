@@ -18,7 +18,7 @@ Prompt-to-Silicon OS brings three interconnected research corpora into one Sense
 
 **Total:** 36 core topics, **144 SOTA subtopics** (each with *Core Why Question*, *Research Problem*, *Solution Approaches*, and *Open Gap*), **36 verified Zero-GPU labs**, and **6 pluggable simulation planes** (`llm`, `slm`, `fabric`, `streaming_3d`, `wam_mot`, `mech_interp`) backed by a durable SQLite WAL SHA-256 hash-chained audit ledger.
 
-## Architectural Sheets (9 Sheets)
+## Architectural Sheets (10 Sheets)
 
 1. **Sheet 01 (`/`) — The Prompt-to-Silicon Bench:** Interactive **Exploded / Assembled** 5-layer vector stack diagram (`Wire → Router → Disaggregated GPUs → RDMA KV Pool → Silicon Roofline`), `Always · 01..03` invariants, and `GHOSTS` live-hardware honesty cards.
 2. **Sheet 02 (`/bench`) — Live 5-Plane Engineering Bench:** Interactive parameter sliders wired to FastAPI (`POST /api/v1/bench/{llm,slm,fabric,streaming-3d,wam-mot}`), inline vector charts, explicit disproof conditions, and deterministic SHA-256 receipts per run.
@@ -29,6 +29,7 @@ Prompt-to-Silicon OS brings three interconnected research corpora into one Sense
 7. **Sheet 07 (`/optimizer`) — Counterfactual Diff & Pareto Frontier Studio:** Live 24-candidate Cost-vs-TTFT SVG Pareto frontier sweep (`POST /api/v1/optimizer/pareto`) + side-by-side Candidate A vs Candidate B Counterfactual Diff with SHA-256 Diff Receipt and smallest physical experiment recommendation (`POST /api/v1/optimizer/compare`).
 8. **Sheet 08 (`/rollout`) — Fleet Rollout, SLO Watchdog & Rollback Studio:** 4-stage canary progression (`0% Shadow → 5% Canary → 25% Regional → 100% Fleet`), deterministic SLO/RDMA watchdog with automatic rollback & follow-up evidence tasks, manual kill-switch, and exportable Markdown/JSON Evidence Passports (`POST /api/v1/rollouts/*`).
 9. **Sheet 09 (`/mech-interp`) — Mechanistic Interpretability & Causal Microscope Studio:** Interactive SAE superposition, MIB Track 2 causal variable localization (`DAS` vs `Raw Neurons` vs `SAE` vs `tPD`), `92.44°` probe nullspace rotation dial under optimization pressure, attribution-graph faithfulness vs dark-matter bypass, and SHA-256 receipt (`POST /api/v1/bench/mech-interp`).
+10. **Sheet 10 (`/decision`) — Executive Pre-Flight Decision Gate & 6-Plane Scorecard:** Unified 5-invariant deployment gate (`Serving SLO`, `AI Fabric`, `Edge & WAM`, `Mech Safety`, `Audit & Governance`) with 5-axis radar SVG, SHA-256 Pre-Flight Receipt (`POST /api/v1/decision/preflight`), 1-click governed canary launch into `/rollout`, and offline dossier CLI (`scripts/export_executive_dossier.py`).
 
 ## Platform Vision & Production Architecture
 
