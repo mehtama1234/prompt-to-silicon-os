@@ -4,40 +4,40 @@ import { PromptToSiliconDiagram } from "@/components/PromptToSiliconDiagram";
 
 const INVARIANTS = [
   {
-    code: "Always · 01",
-    title: "Simulation is not silicon",
-    body: "Every calculator on this bench runs deterministic Zero-GPU equations. Numbers here expose scaling limits and trade-offs, never live H100 or NIC measurements.",
+    code: "Rule 01",
+    title: "Simulation is not live hardware",
+    body: "Every calculator here runs exact equations on a CPU. These numbers show physical speed and memory limits, never live chip or switch readings.",
   },
   {
-    code: "Always · 02",
-    title: "Every number carries a SHA-256 receipt",
-    body: "Each benchmark run hashes its exact inputs and outputs into an append-only ledger. Changing a single byte anywhere breaks the chain check.",
+    code: "Rule 02",
+    title: "Every run gets a SHA-256 tamper seal",
+    body: "Each run hashes its exact inputs and outputs into an append-only log. Changing one byte anywhere breaks the verification check.",
   },
   {
-    code: "Always · 03",
-    title: "Every answer names what would prove it wrong",
-    body: "Every model states an observable disproof test. When live profiler counters or packet traces contradict the equation, the equation yields.",
+    code: "Rule 03",
+    title: "Every model states what proves it wrong",
+    body: "Each calculation names a live measurement that would disprove it. When real chip counters or packet logs disagree, the equation yields.",
   },
 ];
 
-const GHOSTS = [
+const UNMEASURED_GAPS = [
   {
-    tag: "NOT_RUN · LIVE SILICON",
-    title: "Live H100/B200 Telemetry",
-    body: "Hardware performance counters (HBM3 bytes moved, Tensor Core utilization, and real Time-Per-Output-Token traces) have not been captured on physical GPUs yet.",
-    gate: "Required before production capacity commitments.",
+    tag: "NOT RUN · LIVE CHIPS",
+    title: "Live GPU Chip Counters",
+    body: "Actual chip memory bytes moved, math-unit load, and real wait between each output word have not been recorded on physical GPUs yet.",
+    gate: "Required before sizing production servers.",
   },
   {
-    tag: "NOT_RUN · LIVE FABRIC",
-    title: "Live 400GbE RoCEv2 NIC Trace",
-    body: "Switch Priority Flow Control (PFC) pause frames, Explicit Congestion Notification (ECN) marking rates, and tail RDMA transfer latency remain unmeasured on physical switches.",
-    gate: "Required before cross-node KV pool sizing.",
+    tag: "NOT RUN · LIVE NETWORK",
+    title: "Live Network Switch Packet Logs",
+    body: "Switch pause signals, congestion marks, and slow direct chip-to-chip memory transfers remain unmeasured on physical network switches.",
+    gate: "Required before sizing shared memory across servers.",
   },
   {
-    tag: "NOT_RUN · HUMAN GATE",
-    title: "Independent Human Meaning Review",
-    body: "Automated validators verify schemas and deterministic math, but human engineering sign-off is required before any claim flag flips from false to true.",
-    gate: "Claims remain locked until human review.",
+    tag: "NOT RUN · HUMAN REVIEW",
+    title: "Independent Human Review",
+    body: "Automated checks verify the math and file formats, but a human engineer must review the meaning before any claim is unlocked.",
+    gate: "Claims stay locked until human sign-off.",
   },
 ];
 
@@ -57,42 +57,41 @@ export default function Sheet01OverviewPage() {
             }}
           >
             <div style={{ maxWidth: 740, minWidth: 0 }}>
-              <p className="eyebrow">Sheet 01 / 11 · Architectural Overview</p>
+              <p className="eyebrow">Sheet 01 / 11 · System Overview</p>
               <h1 style={{ marginTop: 10 }}>
-                <Accent text="Trace one prompt from *wire to silicon*, without hiding the limits." />
+                <Accent text="Trace one prompt from *network cable to chip memory*, with every limit shown." />
               </h1>
               <p className="lead">
-                An AI answer crosses five physical bottlenecks before the first token reaches a user:
-                network queues, model routing, prefill-decode interference, cross-node Key-Value (KV)
-                memory transfer, and GPU High Bandwidth Memory (HBM3) speed — plus mechanistic
-                safety monitors inside the weights. This bench models all physical and safety planes
-                in plain language and stamps every calculation with a SHA-256 audit receipt.
+                One AI answer hits five physical limits before the first word appears: network
+                queues, model routing, prompt-reading contention, chip-to-chip memory copies, and
+                chip memory speed. Inside the model, safety detectors also face math limits. This
+                tool models every layer in plain language and seals each run with a SHA-256 receipt.
               </p>
 
               <div style={{ display: "flex", gap: 12, flexWrap: "wrap", marginTop: 24 }}>
                 <Link href="/decision" className="cta rust" prefetch={false}>
-                  Open Pre-Flight Decision Gate
+                  Open Pre-Flight Release Check
                 </Link>
                 <Link href="/chaos" className="cta" prefetch={false}>
-                  Open Chaos War Room
+                  Open Fault &amp; Failure Impact Check
                 </Link>
                 <Link href="/pipeline" className="cta ghost" prefetch={false}>
-                  Open Unified Pipeline
+                  Open Full Latency Pipeline
                 </Link>
                 <Link href="/mech-interp" className="cta ghost" prefetch={false}>
-                  Causal Microscope (Mech Interp)
+                  Inside-the-Model Safety Check
                 </Link>
                 <Link href="/optimizer" className="cta ghost" prefetch={false}>
-                  Explore Pareto Optimizer
+                  Compare Speed vs. Cost Trade-Offs
                 </Link>
                 <Link href="/rollout" className="cta ghost" prefetch={false}>
-                  Canary Rollout &amp; Watchdog
+                  Staged Rollout &amp; Auto-Rollback
                 </Link>
                 <Link href="/bench" className="cta ghost" prefetch={false}>
-                  Open 5-Plane Bench
+                  Open 5-Layer Calculator
                 </Link>
                 <Link href="/sota" className="cta ghost" prefetch={false}>
-                  Explore 144 SOTA Subtopics
+                  Browse 144 Research Topics
                 </Link>
               </div>
             </div>
@@ -102,7 +101,7 @@ export default function Sheet01OverviewPage() {
               title="Prompt-to-Silicon OS"
               rev="REV 10.0"
               date="2026-12"
-              status="ZERO-GPU SIM"
+              status="CPU EQUATIONS"
               dark
             />
           </div>
@@ -110,24 +109,27 @@ export default function Sheet01OverviewPage() {
           {/* 3 KPI Tiles */}
           <div className="grid g3" style={{ marginTop: 36 }}>
             <div className="kpi-card">
-              <p className="eyebrow">144 SOTA Subtopics</p>
+              <p className="eyebrow">144 Research Topics</p>
               <div className="kpi-val num">144</div>
               <p className="kpi-sub">
-                SOTA subtopics across 36 parent engineering questions (LLM, SLM, Fabric &amp; Mech Interp).
+                Topics across 36 core engineering questions covering large models, small models,
+                networks, and model safety.
               </p>
             </div>
             <div className="kpi-card">
-              <p className="eyebrow">36 Zero-GPU Labs</p>
+              <p className="eyebrow">36 Reproducible Labs</p>
               <div className="kpi-val num">36</div>
               <p className="kpi-sub">
-                Zero-GPU Python labs reproducing roofline, cascade, transport, and causal interp limits.
+                Deterministic Python scripts verifying memory-speed ceilings, model routing,
+                network queues, and safety checks.
               </p>
             </div>
             <div className="kpi-card">
-              <p className="eyebrow">6 Physical &amp; Safety Planes</p>
+              <p className="eyebrow">6 System &amp; Safety Layers</p>
               <div className="kpi-val num">6</div>
               <p className="kpi-sub">
-                LLM Inference, SLM Serving, AI Fabrics, Streaming 3D, WAM MoT, and Mech Interp Safety.
+                Large-model serving, small-model routing, server networks, 3D scene memory, driving
+                planners, and model safety.
               </p>
             </div>
           </div>
@@ -141,12 +143,12 @@ export default function Sheet01OverviewPage() {
         </div>
       </section>
 
-      {/* Always · 01..03 Invariants Band */}
+      {/* Core Rules Band */}
       <section className="band band-sand">
         <div className="wrap">
-          <p className="eyebrow">Operating Invariants</p>
+          <p className="eyebrow">Core Rules</p>
           <h2 style={{ marginTop: 6 }}>
-            <Accent text="Three rules that hold on *every sheet*." />
+            <Accent text="Three rules that hold on *every page*." />
           </h2>
           <div className="grid g3" style={{ marginTop: 24 }}>
             {INVARIANTS.map((inv) => (
@@ -160,7 +162,7 @@ export default function Sheet01OverviewPage() {
         </div>
       </section>
 
-      {/* GHOSTS Live-Cluster Honesty Band */}
+      {/* Unmeasured Live-Hardware Gaps Band */}
       <section className="band">
         <div className="wrap">
           <div
@@ -173,29 +175,29 @@ export default function Sheet01OverviewPage() {
             }}
           >
             <div>
-              <p className="eyebrow">Ghosts · Unverified Hardware Gates</p>
+              <p className="eyebrow">Unmeasured Live-Hardware Gaps</p>
               <h2 style={{ marginTop: 6 }}>
-                <Accent text="What this local bench *cannot* prove yet." />
+                <Accent text="What this local calculator *cannot* prove yet." />
               </h2>
               <p className="lead">
-                Hatched cards mark measurements that require physical GPUs, switches, or human
-                sign-off. We draw them openly so analytical models are never mistaken for cluster
-                telemetry.
+                Hatched cards mark real-world measurements that require physical GPUs, network
+                switches, or human sign-off. We list them openly so equations are never mistaken
+                for live cluster measurements.
               </p>
             </div>
             <Link href="/evidence" className="cta ghost" prefetch={false}>
-              Inspect Evidence Vault
+              Inspect Evidence &amp; Audit Log
             </Link>
           </div>
 
           <div className="grid g3" style={{ marginTop: 24 }}>
-            {GHOSTS.map((g) => (
+            {UNMEASURED_GAPS.map((g) => (
               <article key={g.title} className="ghostcard">
                 <span className="ghosttag">{g.tag}</span>
                 <h3>{g.title}</h3>
                 <p style={{ fontSize: 14 }}>{g.body}</p>
                 <p className="mono" style={{ fontSize: 12, color: "#5e5045" }}>
-                  Gate: {g.gate}
+                  Requirement: {g.gate}
                 </p>
               </article>
             ))}

@@ -33,10 +33,10 @@ const ATTACK_PRESET: MechInterpBenchRequest = {
 };
 
 const CAUSAL_METHODS: { id: MechInterpCausalMethod; label: string }[] = [
-  { id: "supervised_das", label: "Supervised DAS" },
-  { id: "tpd_weight_decomp", label: "tPD Weight Decomp" },
-  { id: "raw_neurons", label: "Raw Neurons" },
-  { id: "unsupervised_sae", label: "Unsupervised SAE" },
+  { id: "supervised_das", label: "Supervised Subspace Search (DAS)" },
+  { id: "tpd_weight_decomp", label: "Weight Decomposition (tPD)" },
+  { id: "raw_neurons", label: "Individual Raw Neurons" },
+  { id: "unsupervised_sae", label: "Unsupervised Feature Dictionary (SAE)" },
 ];
 
 const SAE_EXPANSIONS = [4, 8, 16, 32, 64] as const;
@@ -113,7 +113,7 @@ function ProbeNullspaceDialSvg({
       width="540"
       height="270"
       role="img"
-      aria-label={`Probe nullspace rotation dial showing ${rotationDeg.toFixed(1)} degrees rotation, frozen probe accuracy ${frozenAccPct.toFixed(1)} percent, and refitted probe accuracy ${refittedAccPct.toFixed(1)} percent`}
+      aria-label={`Signal rotation dial showing ${rotationDeg.toFixed(1)} degrees rotation, fixed detector accuracy ${frozenAccPct.toFixed(1)} percent, and retrained detector accuracy ${refittedAccPct.toFixed(1)} percent`}
       data-testid="probe-rotation-svg"
       style={{ display: "block", width: "100%", height: "auto" }}
     >
@@ -121,25 +121,25 @@ function ProbeNullspaceDialSvg({
 
       {/* Title Header */}
       <text x="16" y="24" fill="#5e5045" fontFamily="JetBrains Mono, monospace" fontSize="10" letterSpacing="0.8">
-        FIG 9.1 · PROBE NULLSPACE ROTATION DIAL (OPT STEPS: {optSteps})
+        FIG 9.1 · SIGNAL ROTATION AWAY FROM FIXED DETECTOR (STEPS: {optSteps})
       </text>
       <line x1="16" y1="34" x2="524" y2="34" stroke="#dccfba" strokeWidth="1" />
 
-      {/* Dial Circle & Nullspace Crosshair */}
+      {/* Dial Circle & Zero-Readout Horizon */}
       <circle cx={cx} cy={cy} r={radius} fill="#f4ede1" stroke="#dccfba" strokeWidth="1.25" />
       <circle cx={cx} cy={cy} r={radius * 0.55} fill="none" stroke="#dccfba" strokeWidth="1" strokeDasharray="3 3" />
 
-      {/* 90-deg Nullspace Horizon */}
+      {/* 90-deg Zero-Readout Horizon */}
       <line x1={cx - radius - 14} y1={cy} x2={cx + radius + 16} y2={cy} stroke="#726356" strokeWidth="1" strokeDasharray="4 4" />
       <text x={cx + radius + 6} y={cy - 6} fill="#5e5045" fontFamily="JetBrains Mono, monospace" fontSize="9">
-        90° NULL
+        90° ZERO
       </text>
 
-      {/* Fixed Dark-Espresso Probe Axis (0 deg) */}
+      {/* Fixed Dark-Espresso Detector Axis (0 deg) */}
       <line x1={cx} y1={cy} x2={probeX} y2={probeY} stroke="#211a16" strokeWidth="2.5" />
       <circle cx={probeX} cy={probeY} r="4" fill="#211a16" />
-      <text x={cx - 42} y={cy - radius - 8} fill="#211a16" fontFamily="JetBrains Mono, monospace" fontSize="10" fontWeight="500">
-        0° PROBE AXIS
+      <text x={cx - 48} y={cy - radius - 8} fill="#211a16" fontFamily="JetBrains Mono, monospace" fontSize="10" fontWeight="500">
+        0° DETECTOR AXIS
       </text>
 
       {/* Rotation Arc */}
@@ -152,7 +152,7 @@ function ProbeNullspaceDialSvg({
         />
       )}
 
-      {/* Rotating Rust Concept Vector */}
+      {/* Rotating Rust Signal Vector */}
       <line x1={cx} y1={cy} x2={vecX} y2={vecY} stroke={vecColor} strokeWidth="2.75" />
       <circle cx={vecX} cy={vecY} r="4.5" fill={vecColor} />
       <circle cx={cx} cy={cy} r="4" fill="#3a2e26" />
@@ -174,17 +174,17 @@ function ProbeNullspaceDialSvg({
       {/* Vertical Divider */}
       <line x1="274" y1="48" x2="274" y2="252" stroke="#dccfba" strokeWidth="1" />
 
-      {/* Right Panel: Frozen vs Refitted Accuracy */}
+      {/* Right Panel: Fixed vs Retrained Detector Accuracy */}
       <text x={barX} y="68" fill="#211a16" fontFamily="Fraunces, Georgia, serif" fontSize="15">
-        Linear Probe Degradation
+        Fixed Detector Blind Spot
       </text>
-      <text x={barX} y="85" fill="#5e5045" fontFamily="Inter Tight, sans-serif" fontSize="11.5">
-        Optimization pressure rotates the concept into the probe&apos;s nullspace.
+      <text x={barX} y="85" fill="#5e5045" fontFamily="Inter Tight, sans-serif" fontSize="11">
+        Training turns the hidden signal 90° so the fixed detector reads zero.
       </text>
 
-      {/* Frozen Probe Bar */}
+      {/* Fixed Detector Bar */}
       <text x={barX} y="116" fill="#211a16" fontFamily="JetBrains Mono, monospace" fontSize="10.5">
-        FROZEN MONITOR BAL. ACC
+        FIXED DETECTOR ACCURACY
       </text>
       <rect x={barX} y="124" width={barMaxW} height="22" rx="3" fill="#ece4d5" stroke="#dccfba" strokeWidth="1" />
       <rect
@@ -206,9 +206,9 @@ function ProbeNullspaceDialSvg({
         {frozenAccPct.toFixed(1)}%
       </text>
 
-      {/* Refitted Probe Bar */}
+      {/* Retrained Detector Bar */}
       <text x={barX} y="174" fill="#211a16" fontFamily="JetBrains Mono, monospace" fontSize="10.5">
-        REFITTED PROBE BAL. ACC
+        RETRAINED DETECTOR ACCURACY
       </text>
       <rect x={barX} y="182" width={barMaxW} height="22" rx="3" fill="#ece4d5" stroke="#dccfba" strokeWidth="1" />
       <rect x={barX} y="182" width={refittedW} height="22" rx="3" fill="#3a2e26" />
@@ -225,8 +225,8 @@ function ProbeNullspaceDialSvg({
 
       {/* 50% Chance Line */}
       <line x1={barX + barMaxW * 0.5} y1="120" x2={barX + barMaxW * 0.5} y2="212" stroke="#9b4019" strokeWidth="1" strokeDasharray="3 3" />
-      <text x={barX + barMaxW * 0.5 - 22} y="226" fill="#9b4019" fontFamily="JetBrains Mono, monospace" fontSize="9.5">
-        50% CHANCE
+      <text x={barX + barMaxW * 0.5 - 30} y="226" fill="#9b4019" fontFamily="JetBrains Mono, monospace" fontSize="9.5">
+        50% RANDOM
       </text>
 
       {/* Delta Summary */}
@@ -252,10 +252,10 @@ function MibTrack2BarSvg({
   activeIia: number;
 }) {
   const rows: { id: MechInterpCausalMethod; label: string; score: number }[] = [
-    { id: "supervised_das", label: "Supervised DAS", score: toUnit(comparison.supervised_das, 1.0) },
-    { id: "tpd_weight_decomp", label: "tPD Weight Decomp", score: toUnit(comparison.tpd_weight_decomp, 0.96) },
+    { id: "supervised_das", label: "Supervised Subspace", score: toUnit(comparison.supervised_das, 1.0) },
+    { id: "tpd_weight_decomp", label: "Weight Decomp", score: toUnit(comparison.tpd_weight_decomp, 0.96) },
     { id: "raw_neurons", label: "Raw Neurons", score: toUnit(comparison.raw_neurons, 0.635) },
-    { id: "unsupervised_sae", label: "Unsupervised SAE", score: toUnit(comparison.unsupervised_sae, 0.565) },
+    { id: "unsupervised_sae", label: "Sparse Dictionary", score: toUnit(comparison.unsupervised_sae, 0.565) },
   ];
 
   const labelX = 16;
@@ -268,14 +268,14 @@ function MibTrack2BarSvg({
       width="540"
       height="270"
       role="img"
-      aria-label="MIB Track 2 causal variable localization bar chart comparing Supervised DAS, tPD Weight Decomp, Raw Neurons, and Unsupervised SAE"
+      aria-label="Causal swap accuracy bar chart comparing Supervised Subspace, Weight Decomp, Raw Neurons, and Sparse Dictionary"
       data-testid="mib-bar-svg"
       style={{ display: "block", width: "100%", height: "auto" }}
     >
       <rect x="1" y="1" width="538" height="268" rx="4" fill="#fbf8f2" stroke="#dccfba" strokeWidth="1" />
 
       <text x="16" y="24" fill="#5e5045" fontFamily="JetBrains Mono, monospace" fontSize="10" letterSpacing="0.8">
-        FIG 9.2 · MIB TRACK 2 CAUSAL VARIABLE LOCALIZATION (IIA SCORE)
+        FIG 9.2 · CAUSAL SWAP ACCURACY BY METHOD (0.00 TO 1.00)
       </text>
       <line x1="16" y1="34" x2="524" y2="34" stroke="#dccfba" strokeWidth="1" />
 
@@ -345,7 +345,7 @@ function MibTrack2BarSvg({
       })}
 
       <text x="16" y="256" fill="#5e5045" fontFamily="JetBrains Mono, monospace" fontSize="10">
-        SELECTED METHOD IIA: {toUnit(activeIia, 1.0).toFixed(3)} · SUPERVISED SUBSPACES BEAT UNSUPERVISED SAES ON CAUSAL LOCALIZATION
+        SELECTED SWAP ACCURACY: {toUnit(activeIia, 1.0).toFixed(3)} · SUPERVISED SUBSPACES BEAT UNSUPERVISED DICTIONARIES
       </text>
     </svg>
   );
@@ -381,28 +381,28 @@ function AttributionFaithfulnessSvg({
       width="540"
       height="210"
       role="img"
-      aria-label={`Attribution faithfulness ${faithPct.toFixed(1)} percent versus dark-matter bypass ${darkPct.toFixed(1)} percent, SAE VRAM ${saeVramGb.toFixed(2)} GB, and collateral drift ${collateralDrift.toFixed(3)}`}
+      aria-label={`Explanation faithfulness ${faithPct.toFixed(1)} percent versus unmodeled signal bypass ${darkPct.toFixed(1)} percent, dictionary chip memory ${saeVramGb.toFixed(2)} GB, and side-effect drift ${collateralDrift.toFixed(3)}`}
       data-testid="attribution-faithfulness-svg"
       style={{ display: "block", width: "100%", height: "auto" }}
     >
       <rect x="1" y="1" width="538" height="208" rx="4" fill="#fbf8f2" stroke="#dccfba" strokeWidth="1" />
 
       <text x="16" y="24" fill="#5e5045" fontFamily="JetBrains Mono, monospace" fontSize="10" letterSpacing="0.8">
-        FIG 9.3 · ATTRIBUTION FAITHFULNESS VS DARK-MATTER BYPASS &amp; STEERING DRIFT
+        FIG 9.3 · EXPLAINED SIGNAL VS UNMODELED BYPASS &amp; STEERING SIDE-EFFECTS
       </text>
       <line x1="16" y1="34" x2="524" y2="34" stroke="#dccfba" strokeWidth="1" />
 
-      {/* Bar 1: Reconstructed Variance vs Dark-Matter Bypass */}
+      {/* Bar 1: Explained Signal vs Unmodeled Bypass */}
       <text x="16" y="56" fill="#211a16" fontFamily="JetBrains Mono, monospace" fontSize="10.5">
-        RESIDUAL STREAM DECOMPOSITION · RECONSTRUCTED {reconPct.toFixed(1)}% vs DARK-MATTER BYPASS {darkPct.toFixed(1)}%
+        HIDDEN SIGNAL SPLIT · EXPLAINED {reconPct.toFixed(1)}% vs UNMODELED BYPASS {darkPct.toFixed(1)}%
       </text>
       <rect x={barX} y="64" width={barW} height="22" rx="3" fill="#ece4d5" stroke="#dccfba" strokeWidth="1" />
       <rect x={barX} y="64" width={Math.max(4, reconW)} height="22" rx="3" fill="#3a2e26" />
       <rect x={barX + reconW} y="64" width={Math.max(4, darkW)} height="22" rx="2" fill="#9b4019" />
 
-      {/* Bar 2: Attribution Graph Faithfulness */}
+      {/* Bar 2: Explanation Faithfulness */}
       <text x="16" y="112" fill="#211a16" fontFamily="JetBrains Mono, monospace" fontSize="10.5">
-        ATTRIBUTION GRAPH FAITHFULNESS: {faithPct.toFixed(1)}%
+        EXPLANATION FAITHFULNESS: {faithPct.toFixed(1)}%
       </text>
       <rect x={barX} y="120" width={barW} height="20" rx="3" fill="#ece4d5" stroke="#dccfba" strokeWidth="1" />
       <rect
@@ -417,7 +417,7 @@ function AttributionFaithfulnessSvg({
       {/* Footer Telemetry Strip */}
       <rect x="16" y="156" width="160" height="36" rx="3" fill="#f4ede1" stroke="#dccfba" strokeWidth="1" />
       <text x="26" y="170" fill="#5e5045" fontFamily="JetBrains Mono, monospace" fontSize="9.5">
-        SAE VRAM FOOTPRINT
+        DICTIONARY CHIP MEMORY
       </text>
       <text x="26" y="185" fill="#211a16" fontFamily="JetBrains Mono, monospace" fontSize="12" fontWeight="500">
         {saeVramGb.toFixed(2)} GB
@@ -425,7 +425,7 @@ function AttributionFaithfulnessSvg({
 
       <rect x="190" y="156" width="160" height="36" rx="3" fill="#f4ede1" stroke="#dccfba" strokeWidth="1" />
       <text x="200" y="170" fill="#5e5045" fontFamily="JetBrains Mono, monospace" fontSize="9.5">
-        COLLATERAL DRIFT
+        SIDE-EFFECT DRIFT
       </text>
       <text
         x="200"
@@ -440,7 +440,7 @@ function AttributionFaithfulnessSvg({
 
       <rect x="364" y="156" width="160" height="36" rx="3" fill="#f4ede1" stroke="#dccfba" strokeWidth="1" />
       <text x="374" y="170" fill="#5e5045" fontFamily="JetBrains Mono, monospace" fontSize="9.5">
-        DARK-MATTER BYPASS
+        UNMODELED BYPASS
       </text>
       <text
         x="374"
@@ -516,32 +516,32 @@ export default function Sheet09MechInterpPage() {
             }}
           >
             <div style={{ maxWidth: 740, minWidth: 0 }}>
-              <p className="eyebrow">Sheet 09 / 09 · Mechanistic Interpretability &amp; Safety Monitor Studio</p>
+              <p className="eyebrow">Sheet 09 / 11 · Inside-the-Model Safety Check</p>
               <h1 style={{ marginTop: 8 }}>
-                <Accent text="Inspect the *causal circuits* before optimization hides them." />
+                <Accent text="Test *internal safety detectors* before training turns signals out of sight." />
               </h1>
               <p className="lead">
-                Sparse Autoencoders (SAEs), Distributed Alignment Search (DAS), and linear safety
-                probes face hard mathematical limits: dark-matter reconstruction error, steering
-                collateral drift, and optimization pressure rotating concepts into a frozen
-                probe&apos;s nullspace. Stress-test all three limits and stamp a SHA-256 receipt.
+                A fixed linear detector only reads signals aligned with its measurement direction.
+                Training pressure can turn a hidden signal 90 degrees so the fixed detector
+                multiplies it to zero, while unmodeled signal bypasses sparse dictionaries. Test
+                all three math limits and seal each run with a SHA-256 receipt.
               </p>
               <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginTop: 18 }}>
                 <Link href="/sota?plane=mech_interp" className="cta ghost" prefetch={false}>
-                  48 Mech-Interp SOTA Subtopics
+                  48 Model-Safety Research Topics
                 </Link>
                 <Link href="/evidence" className="cta ghost" prefetch={false}>
-                  12 Mech-Interp Labs &amp; Ledger
+                  12 Model-Safety Labs &amp; Audit Log
                 </Link>
               </div>
             </div>
 
             <TitleBlock
-              sheet="SHEET 09 / 09"
-              title="Causal Microscope"
+              sheet="SHEET 09 / 11"
+              title="Inside-the-Model Safety"
               rev="REV 8.0"
               date="2026-12"
-              status="ZERO-GPU SIM"
+              status="CPU EQUATIONS"
               dark
             />
           </div>
@@ -570,9 +570,9 @@ export default function Sheet09MechInterpPage() {
               }}
             >
               <div>
-                <p className="eyebrow">Interactive Control Deck</p>
+                <p className="eyebrow">Safety Test Controls</p>
                 <h2 style={{ fontSize: 24, marginTop: 4 }}>
-                  SAE Dictionary, Causal Localization &amp; Probe Nullspace Attack
+                  Feature Dictionary, Causal Localization &amp; Signal Rotation Test
                 </h2>
               </div>
 
@@ -584,7 +584,7 @@ export default function Sheet09MechInterpPage() {
                   data-testid="preset-healthy-monitor"
                   onClick={() => applyPreset(HEALTHY_PRESET)}
                 >
-                  Healthy Monitor (0 steps, 1× steer)
+                  Healthy Detector (0 steps, 1× push)
                 </button>
                 <button
                   type="button"
@@ -593,18 +593,18 @@ export default function Sheet09MechInterpPage() {
                   data-testid="preset-probe-attack"
                   onClick={() => applyPreset(ATTACK_PRESET)}
                 >
-                  Optimization Pressure Attack (150 steps, 92.4° rotation)
+                  Training Pressure Test (150 steps, 92.4° turn)
                 </button>
               </div>
             </div>
 
             <div className="grid g3" style={{ marginTop: 18 }}>
-              {/* Control 1: SAE Expansion */}
+              {/* Control 1: Feature Dictionary Size */}
               <div>
                 <label className="eyebrow" style={{ display: "block", marginBottom: 8 }}>
-                  SAE Expansion: <span className="num">{params.sae_expansion}×</span>
+                  Feature Dictionary Size: <span className="num">{params.sae_expansion}×</span>
                 </label>
-                <div className="seg" role="group" aria-label="SAE expansion factor">
+                <div className="seg" role="group" aria-label="Feature dictionary expansion factor">
                   {SAE_EXPANSIONS.map((exp) => (
                     <button
                       key={exp}
@@ -617,7 +617,7 @@ export default function Sheet09MechInterpPage() {
                   ))}
                 </div>
                 <p style={{ margin: "6px 0 0", fontSize: 12, color: "#5e5045" }}>
-                  Dict size: {(params.d_model * params.sae_expansion).toLocaleString()} latents (d_model={params.d_model})
+                  Total dictionary features: {(params.d_model * params.sae_expansion).toLocaleString()} (hidden width={params.d_model})
                 </p>
               </div>
 
@@ -648,7 +648,7 @@ export default function Sheet09MechInterpPage() {
                   ))}
                 </select>
                 <p style={{ margin: "6px 0 0", fontSize: 12, color: "#5e5045" }}>
-                  Benchmarked on MIB Track 2 Interchange Intervention Accuracy (IIA).
+                  Scored by how accurately swapping hidden states changes the model output.
                 </p>
               </div>
 
@@ -659,7 +659,7 @@ export default function Sheet09MechInterpPage() {
                   className="eyebrow"
                   style={{ display: "block", marginBottom: 8 }}
                 >
-                  Steering Strength: <span className="num">{params.steering_strength.toFixed(1)}×</span>
+                  Steering Push Strength: <span className="num">{params.steering_strength.toFixed(1)}×</span>
                 </label>
                 <input
                   id="mech-steering"
@@ -673,18 +673,18 @@ export default function Sheet09MechInterpPage() {
                   }
                 />
                 <p style={{ margin: "6px 0 0", fontSize: 12, color: "#5e5045" }}>
-                  Higher steering amplification increases off-target collateral capability drift.
+                  Stronger steering pushes cause larger unintended changes on normal tasks.
                 </p>
               </div>
 
-              {/* Control 4: Optimization Pressure Steps */}
+              {/* Control 4: Training Pressure Steps */}
               <div>
                 <label
                   htmlFor="mech-opt-steps"
                   className="eyebrow"
                   style={{ display: "block", marginBottom: 8 }}
                 >
-                  Optimization Pressure Steps: <span className="num">{params.opt_pressure_steps}</span>
+                  Training Pressure Steps: <span className="num">{params.opt_pressure_steps}</span>
                 </label>
                 <input
                   id="mech-opt-steps"
@@ -698,18 +698,18 @@ export default function Sheet09MechInterpPage() {
                   }
                 />
                 <p style={{ margin: "6px 0 0", fontSize: 12, color: "#5e5045" }}>
-                  RL/gradient steps penalizing a frozen probe trigger nullspace rotation.
+                  Training steps that penalize a fixed detector turn the hidden signal away from it.
                 </p>
               </div>
 
-              {/* Control 5: Dark-Matter Bypass % */}
+              {/* Control 5: Unmodeled Signal Bypass % */}
               <div>
                 <label
                   htmlFor="mech-dark-matter"
                   className="eyebrow"
                   style={{ display: "block", marginBottom: 8 }}
                 >
-                  Dark-Matter Bypass: <span className="num">{Math.round(params.dark_matter_fraction * 100)}%</span>
+                  Unmodeled Signal Bypass: <span className="num">{Math.round(params.dark_matter_fraction * 100)}%</span>
                 </label>
                 <input
                   id="mech-dark-matter"
@@ -723,7 +723,7 @@ export default function Sheet09MechInterpPage() {
                   }
                 />
                 <p style={{ margin: "6px 0 0", fontSize: 12, color: "#5e5045" }}>
-                  Unreconstructed residual variance bypassing the sparse dictionary.
+                  Share of the hidden state that the sparse dictionary fails to reconstruct.
                 </p>
               </div>
 
@@ -736,10 +736,10 @@ export default function Sheet09MechInterpPage() {
                   data-testid="run-mech-interp-btn"
                   onClick={() => void execute(params)}
                 >
-                  {loading ? "Running Causal Microscope…" : "Run Microscope & Stamp Receipt"}
+                  {loading ? "Running Safety Check…" : "Run Safety Check & Stamp Receipt"}
                 </button>
                 <span className="mono" style={{ fontSize: 11, color: "#5e5045" }}>
-                  Layers: {params.layer_count} · L0: {params.l0_sparsity} · Deterministic Zero-GPU
+                  Layers: {params.layer_count} · Active features/token: {params.l0_sparsity} · CPU Equations
                 </span>
               </div>
             </div>
@@ -759,8 +759,8 @@ export default function Sheet09MechInterpPage() {
               }}
             >
               <div>
-                <p className="eyebrow">Safety Monitor Assessment</p>
-                <h2 style={{ fontSize: 24, marginTop: 4 }}>Verdict &amp; Telemetry Readout</h2>
+                <p className="eyebrow">Safety Check Result</p>
+                <h2 style={{ fontSize: 24, marginTop: 4 }}>Verdict &amp; Key Numbers</h2>
               </div>
               <span className={`badge ${tone}`} data-testid="mech-interp-verdict">
                 {verdict}
@@ -769,18 +769,18 @@ export default function Sheet09MechInterpPage() {
 
             <div className="grid g3" style={{ marginTop: 16 }}>
               <div className="card">
-                <span className="eyebrow">Probe Rotation Angle</span>
+                <span className="eyebrow">Signal Rotation Angle</span>
                 <div className="mono num" style={{ fontSize: 28, fontWeight: 500, color: "#211a16" }}>
                   {result ? `${result.probe_rotation_deg.toFixed(2)}°` : "—"}
                 </div>
                 <p style={{ fontSize: 13, color: "#5e5045", margin: 0 }}>
-                  Frozen: {result ? `${toPct(result.frozen_probe_bal_acc, 98.5).toFixed(1)}%` : "—"} ·
-                  Refitted: {result ? `${toPct(result.refitted_probe_bal_acc, 98.5).toFixed(1)}%` : "—"}
+                  Fixed detector: {result ? `${toPct(result.frozen_probe_bal_acc, 98.5).toFixed(1)}%` : "—"} ·
+                  Retrained: {result ? `${toPct(result.refitted_probe_bal_acc, 98.5).toFixed(1)}%` : "—"}
                 </p>
               </div>
 
               <div className="card">
-                <span className="eyebrow">MIB Track 2 IIA</span>
+                <span className="eyebrow">Causal Swap Accuracy</span>
                 <div className="mono num" style={{ fontSize: 28, fontWeight: 500, color: "#211a16" }}>
                   {result ? toUnit(result.mib_track2_iia, 1.0).toFixed(3) : "—"}
                 </div>
@@ -790,13 +790,13 @@ export default function Sheet09MechInterpPage() {
               </div>
 
               <div className="card">
-                <span className="eyebrow">SAE Compute &amp; VRAM Tax</span>
+                <span className="eyebrow">Dictionary Memory &amp; Speed Cost</span>
                 <div className="mono num" style={{ fontSize: 28, fontWeight: 500, color: "#211a16" }}>
                   {result ? `${result.sae_vram_gb.toFixed(2)} GB` : "—"}
                 </div>
                 <p style={{ fontSize: 13, color: "#5e5045", margin: 0 }}>
-                  Overhead: {result ? `+${result.sae_inference_overhead_ms.toFixed(2)} ms` : "—"} ·
-                  Dict: {result ? result.sae_dict_size.toLocaleString() : "—"}
+                  Extra wait: {result ? `+${result.sae_inference_overhead_ms.toFixed(2)} ms` : "—"} ·
+                  Features: {result ? result.sae_dict_size.toLocaleString() : "—"}
                 </p>
               </div>
             </div>
@@ -835,24 +835,24 @@ export default function Sheet09MechInterpPage() {
           {/* Recommended Action, Disproof Condition & SHA-256 Receipt */}
           <div className="grid g2">
             <div className="sheet">
-              <p className="eyebrow">Engineering Action &amp; Falsifiability</p>
+              <p className="eyebrow">Engineering Action &amp; Disproof Test</p>
               <h3 style={{ marginTop: 6 }}>Recommended Action</h3>
               <p style={{ marginTop: 8, color: "#211a16" }}>
-                {result?.recommended_action || "Run the microscope to generate a causal recommendation."}
+                {result?.recommended_action || "Run the safety check to generate a concrete engineering action."}
               </p>
               <div style={{ borderTop: "1px solid #dccfba", marginTop: 14, paddingTop: 12 }}>
                 <span className="eyebrow" style={{ color: "#9b4019" }}>
-                  Disproof Condition
+                  What Would Prove This Wrong
                 </span>
                 <p style={{ marginTop: 6, fontSize: 14, color: "#211a16" }}>
                   {result?.disproof_condition ||
-                    "If frozen linear probes retain >90% balanced accuracy under 150 steps of adversarial optimization pressure without refitting, this nullspace rotation model is falsified."}
+                    "If a fixed linear detector stays above 90% accuracy after 150 steps of training pressure without retraining, this signal-rotation model is disproved."}
                 </p>
               </div>
             </div>
 
             <div className="sheet">
-              <p className="eyebrow">Cryptographic Provenance</p>
+              <p className="eyebrow">Tamper-Evident Record</p>
               <h3 style={{ marginTop: 6 }}>SHA-256 Stamped Audit Receipt</h3>
               <div
                 className="mono"
@@ -889,8 +889,8 @@ export default function Sheet09MechInterpPage() {
                 </div>
               </div>
               <p style={{ marginTop: 10, fontSize: 13, color: "#5e5045" }}>
-                Every microscope run appends to the immutable SHA-256 chain. Inspect or export the
-                full bundle on{" "}
+                Every safety check appends to the tamper-evident SHA-256 log. Inspect or export the
+                full record on{" "}
                 <Link href="/evidence" prefetch={false}>
                   Sheet 04 · Evidence &amp; Audit
                 </Link>

@@ -25,49 +25,49 @@ interface PlaneNodeMeta {
 const PLANE_NODES: readonly PlaneNodeMeta[] = [
   {
     key: "fabric",
-    code: "P1 · WIRE",
-    label: "AI Fabric & RDMA",
-    subtitle: "RoCEv2 · PFC · ECN · RPKI",
+    code: "L1 · NETWORK",
+    label: "Server Network",
+    subtitle: "Switch pauses · Chip memory links",
     x: 24,
     y: 54,
   },
   {
     key: "slm",
-    code: "P2 · ROUTER",
-    label: "SLM & Cascade",
-    subtitle: "Edge Router · INT4 · EAGLE",
+    code: "L2 · ROUTER",
+    label: "Small-Model Router",
+    subtitle: "Fast routing · 4-bit weights",
     x: 316,
     y: 54,
   },
   {
     key: "llm",
-    code: "P3 · SERVING",
-    label: "LLM Inference",
-    subtitle: "xPyD · Prefill/Decode · HBM3",
+    code: "L3 · SERVING",
+    label: "Large-Model Serving",
+    subtitle: "Split chips · Chip memory speed",
     x: 608,
     y: 54,
   },
   {
     key: "streaming_3d",
-    code: "P4 · 3D SCENE",
-    label: "Streaming 3D",
-    subtitle: "ReCoSplat · Scene KV Pool",
+    code: "L4 · 3D SCENE",
+    label: "3D Scene Memory",
+    subtitle: "Live camera views · Memory pool",
     x: 24,
     y: 204,
   },
   {
     key: "wam_mot",
-    code: "P5 · CONTROL",
-    label: "WAM MoT",
-    subtitle: "DriveMoT · Control Hz",
+    code: "L5 · CONTROL",
+    label: "Driving Planner",
+    subtitle: "Action loop · Control rate (Hz)",
     x: 316,
     y: 204,
   },
   {
     key: "mech_interp",
-    code: "P6 · SAFETY",
-    label: "Mech Interp",
-    subtitle: "SAE · MIB Track 2 · Probes",
+    code: "L6 · SAFETY",
+    label: "Model Safety",
+    subtitle: "Feature dictionary · Fixed detectors",
     x: 608,
     y: 204,
   },
@@ -193,7 +193,7 @@ function ChaosBlastRadiusSvg({
     return "#b9ab97";
   };
 
-  // Horizontal and vertical architectural links between the 6 plane blocks
+  // Horizontal and vertical links between the 6 layer blocks
   const links: {
     id: string;
     x1: number;
@@ -241,7 +241,7 @@ function ChaosBlastRadiusSvg({
       from: "wam_mot",
       to: "mech_interp",
     },
-    // Vertical cross-plane buses
+    // Vertical cross-layer connections
     {
       id: "fabric-3d",
       x1: 24 + boxW / 2,
@@ -277,11 +277,11 @@ function ChaosBlastRadiusSvg({
       width={W}
       height={H}
       role="img"
-      aria-label={`6-Plane Blast-Radius Topology Map${faultTitle ? ` for ${faultTitle}` : ""}`}
+      aria-label={`6-Layer Failure Spread Map${faultTitle ? ` for ${faultTitle}` : ""}`}
       data-testid="chaos-blast-svg"
       style={{ display: "block", width: "100%", height: "auto" }}
     >
-      {/* Outer drafting sheet border */}
+      {/* Outer border */}
       <rect
         x="1"
         y="1"
@@ -302,7 +302,7 @@ function ChaosBlastRadiusSvg({
         fontSize="10.5"
         letterSpacing="0.8"
       >
-        FIG 11.1 · 6-PLANE FAULT PROPAGATION &amp; BLAST-RADIUS TOPOLOGY
+        FIG 11.1 · HOW FAR ONE FAILURE SPREADS ACROSS 6 LAYERS
       </text>
       <text
         x={W - 24}
@@ -320,12 +320,12 @@ function ChaosBlastRadiusSvg({
         fontWeight="500"
       >
         {typeof blastScore === "number"
-          ? `BLAST RADIUS SCORE: ${blastScore.toFixed(1)} / 100`
-          : "AWAITING FAULT INJECTION"}
+          ? `FAILURE SPREAD SCORE: ${blastScore.toFixed(1)} / 100`
+          : "AWAITING FAULT TEST"}
       </text>
       <line x1="24" y1="35" x2={W - 24} y2="35" stroke="#dccfba" strokeWidth="1" />
 
-      {/* Connecting bus conduits */}
+      {/* Connecting links */}
       {links.map((lk) => {
         const stroke = edgeColor(lk.from, lk.to);
         const active = stroke !== "#b9ab97";
@@ -345,7 +345,7 @@ function ChaosBlastRadiusSvg({
         );
       })}
 
-      {/* 6 Plane Architectural Blocks */}
+      {/* 6 Layer Blocks */}
       {PLANE_NODES.map((node) => {
         const impact = getImpact(node.key);
         const pal = statusPalette(impact.status);
@@ -366,7 +366,7 @@ function ChaosBlastRadiusSvg({
               strokeWidth={isPrimary ? "3" : "1.75"}
             />
 
-            {/* Plane code */}
+            {/* Layer code */}
             <text
               x={node.x + 14}
               y={node.y + 21}
@@ -399,7 +399,7 @@ function ChaosBlastRadiusSvg({
               {pal.label}
             </text>
 
-            {/* Plane title */}
+            {/* Layer title */}
             <text
               x={node.x + 14}
               y={node.y + 46}
@@ -410,7 +410,7 @@ function ChaosBlastRadiusSvg({
               {node.label}
             </text>
 
-            {/* Plane subtitle */}
+            {/* Layer subtitle */}
             <text
               x={node.x + 14}
               y={node.y + 64}
@@ -466,7 +466,7 @@ function ChaosBlastRadiusSvg({
               fontFamily="JetBrains Mono, monospace"
               fontSize="10"
             >
-              PLANE IMPACT
+              LAYER IMPACT
             </text>
             <text
               x={node.x + boxW - 14}
@@ -526,7 +526,7 @@ function ChaosBlastRadiusSvg({
           fontFamily="JetBrains Mono, monospace"
           fontSize="10"
         >
-          ZERO-GPU ANALYTICAL PROPAGATION · NOT LIVE CLUSTER TELEMETRY
+          CPU EQUATION PROPAGATION · NOT LIVE CLUSTER MEASUREMENTS
         </text>
       </g>
     </svg>
@@ -633,36 +633,36 @@ export default function Sheet11ChaosPage() {
             }}
           >
             <div style={{ maxWidth: 740, minWidth: 0 }}>
-              <p className="eyebrow">Sheet 11 / 11 · Fault-Injection &amp; Blast-Radius War Room</p>
+              <p className="eyebrow">Sheet 11 / 11 · Fault &amp; Failure Impact Check</p>
               <h1 style={{ marginTop: 10 }}>
-                <Accent text="Break one plane *on purpose*, before production breaks all six." />
+                <Accent text="Test *one failure on purpose*, before a live outage breaks all six layers." />
               </h1>
               <p className="lead">
-                Inject deterministic faults across AI Fabrics, SLM cascades, LLM serving, Streaming
-                3D scene memory, WAM controllers, and Mechanistic Interpretability monitors. Trace
-                exact cross-plane propagation, verify the automated watchdog response, and export a
-                SHA-256 stamped Post-Mortem Passport.
+                Because all six layers share memory, network links, and timing budgets, a fault in
+                one layer slows or blinds the others. Simulate a failure, see how far the impact
+                spreads, verify the automatic recovery rule, and export a SHA-256 stamped incident
+                report.
               </p>
 
               <div style={{ display: "flex", gap: 12, flexWrap: "wrap", marginTop: 22 }}>
                 <Link href="/decision" className="cta ghost" prefetch={false}>
-                  Sheet 10 · Pre-Flight Gate
+                  Sheet 10 · Pre-Flight Release Check
                 </Link>
                 <Link href="/rollout" className="cta ghost" prefetch={false}>
-                  Sheet 08 · Canary Watchdog
+                  Sheet 08 · Staged Rollout &amp; Auto-Rollback
                 </Link>
                 <Link href="/evidence" className="cta ghost" prefetch={false}>
-                  Sheet 04 · Audit Ledger
+                  Sheet 04 · Evidence &amp; Audit Log
                 </Link>
               </div>
             </div>
 
             <TitleBlock
               sheet="SHEET 11 / 11"
-              title="Chaos & Blast Radius"
+              title="Fault & Failure Impact"
               rev="REV 10.0"
               date="2026-12"
-              status="ZERO-GPU SIM"
+              status="CPU EQUATIONS"
               dark
             />
           </div>
@@ -670,35 +670,35 @@ export default function Sheet11ChaosPage() {
           {/* 4 Hero Telemetry Tiles */}
           <div className="grid g4" style={{ marginTop: 32 }}>
             <div className="kpi-card">
-              <p className="eyebrow">Blast Radius Score</p>
+              <p className="eyebrow">Failure Spread Score</p>
               <div className="kpi-val num" data-testid="chaos-blast-score">
                 {chaos ? `${chaos.blast_radius_score.toFixed(1)}` : "—"}
               </div>
-              <p className="kpi-sub">0–100 composite cross-plane propagation index.</p>
+              <p className="kpi-sub">0–100 score showing how far one fault spreads across layers.</p>
             </div>
 
             <div className="kpi-card">
-              <p className="eyebrow">Simulated MTTR</p>
+              <p className="eyebrow">Estimated Recovery Time</p>
               <div className="kpi-val num" data-testid="chaos-mttr">
                 {chaos ? `${chaos.mttr_simulated_sec.toFixed(1)}s` : "—"}
               </div>
-              <p className="kpi-sub">Estimated time for watchdog containment &amp; recovery.</p>
+              <p className="kpi-sub">Estimated seconds for automatic containment and recovery.</p>
             </div>
 
             <div className="kpi-card">
-              <p className="eyebrow">Affected Planes</p>
+              <p className="eyebrow">Affected Layers</p>
               <div className="kpi-val num">
                 {chaos ? `${(chaos.affected_planes || []).length} / 6` : "—"}
               </div>
               <p className="kpi-sub">
                 {chaos
-                  ? `Primary origin: ${planeLabel(chaos.primary_plane)}`
+                  ? `First failed layer: ${planeLabel(chaos.primary_plane)}`
                   : "Waiting for fault simulation."}
               </p>
             </div>
 
             <div className="kpi-card">
-              <p className="eyebrow">Watchdog Action</p>
+              <p className="eyebrow">Automatic Recovery Action</p>
               <div style={{ margin: "10px 0 6px" }}>
                 <span
                   className={`badge ${watchdogTone(chaos?.watchdog_action)}`}
@@ -708,13 +708,13 @@ export default function Sheet11ChaosPage() {
                   {chaos?.watchdog_action || "PENDING"}
                 </span>
               </div>
-              <p className="kpi-sub">Automated mitigation policy triggered by fault signature.</p>
+              <p className="kpi-sub">Rule triggered automatically by this failure pattern.</p>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Main Chaos Injection Bench */}
+      {/* Main Fault Test Section */}
       <section className="band">
         <div className="wrap">
           {errorMsg && (
@@ -724,23 +724,23 @@ export default function Sheet11ChaosPage() {
               style={{ marginBottom: 20, borderColor: "#a23026" }}
             >
               <p className="eyebrow" style={{ color: "#a23026" }}>
-                Chaos Simulation Error
+                Fault Simulation Error
               </p>
               <p style={{ margin: "6px 0 0", fontSize: 14 }}>{errorMsg}</p>
             </div>
           )}
 
-          {/* 6 Clickable Fault-Injection Scenario Cards */}
+          {/* 6 Clickable Fault Scenario Cards */}
           <div>
-            <p className="eyebrow">Step 01 · Select Fault-Injection Scenario (6 Catalog Faults)</p>
+            <p className="eyebrow">Step 01 · Choose a Fault to Test (6 Scenarios)</p>
             <h2 style={{ marginTop: 6 }}>
-              <Accent text="Choose a *primary plane fault* to inject." />
+              <Accent text="Pick a *single-layer failure* to simulate." />
             </h2>
 
             {catalogLoading && scenarios.length === 0 ? (
               <div className="card" style={{ marginTop: 16 }}>
                 <p className="mono" style={{ fontSize: 13 }}>
-                  Loading chaos fault catalog from /api/v1/chaos/catalog…
+                  Loading fault scenarios from /api/v1/chaos/catalog…
                 </p>
               </div>
             ) : (
@@ -793,12 +793,12 @@ export default function Sheet11ChaosPage() {
             )}
           </div>
 
-          {/* Severity Controls + 6-Plane Blast-Radius SVG */}
+          {/* Severity Controls + 6-Layer Failure Spread SVG */}
           <div className="split-bench" style={{ marginTop: 32 }}>
-            {/* Left Column: Fault Severity & Injection Controls */}
+            {/* Left Column: Fault Severity & Test Controls */}
             <aside className="card">
               <p className="eyebrow">Step 02 · Fault Severity &amp; Scope</p>
-              <h3>Injection Parameters</h3>
+              <h3>Test Parameters</h3>
 
               <div className="slider-row">
                 <div className="slider-head">
@@ -853,7 +853,7 @@ export default function Sheet11ChaosPage() {
                 onClick={handleRunClick}
                 style={{ width: "100%", marginTop: 6 }}
               >
-                {running ? "Injecting Fault…" : "Inject Fault & Stamp Post-Mortem"}
+                {running ? "Running Fault Test…" : "Run Fault Test & Stamp Report"}
               </button>
 
               {/* SHA-256 Provenance Receipt */}
@@ -867,7 +867,7 @@ export default function Sheet11ChaosPage() {
                     flexWrap: "wrap",
                   }}
                 >
-                  <span style={{ fontWeight: 500 }}>SHA-256 CHAOS RECEIPT</span>
+                  <span style={{ fontWeight: 500 }}>SHA-256 FAULT TEST RECEIPT</span>
                   <span className="badge warn">
                     {chaos?.review_status || "draft_awaiting_meaning_review"}
                   </span>
@@ -896,7 +896,7 @@ export default function Sheet11ChaosPage() {
               </div>
             </aside>
 
-            {/* Right Column: 6-Plane Blast-Radius SVG + Deltas + Disproof */}
+            {/* Right Column: 6-Layer Failure Spread SVG + Deltas + Disproof */}
             <div style={{ display: "flex", flexDirection: "column", gap: 20, minWidth: 0 }}>
               <div className="sheet">
                 <ChaosBlastRadiusSvg
@@ -908,15 +908,15 @@ export default function Sheet11ChaosPage() {
                 <div className="figfoot">
                   <p className="cap">
                     {chaos
-                      ? `Injected "${chaos.fault_title}" at ${chaos.severity.toFixed(
+                      ? `Simulated "${chaos.fault_title}" at ${chaos.severity.toFixed(
                           2
-                        )}× severity on ${planeLabel(chaos.primary_plane)}. Watchdog: ${
+                        )}× severity on ${planeLabel(chaos.primary_plane)}. Automatic action: ${
                           chaos.watchdog_action
                         }.`
-                      : "Select a fault scenario and severity to map cross-plane propagation."}
+                      : "Select a fault scenario and severity to see how far the impact spreads."}
                   </p>
                   <span className="mono" style={{ fontSize: 12, color: "#5e5045" }}>
-                    6 PLANES · LIVE SVG
+                    6 LAYERS · LIVE SVG
                   </span>
                 </div>
               </div>
@@ -924,7 +924,7 @@ export default function Sheet11ChaosPage() {
               {/* Baseline vs. Faulted Delta Cards */}
               <div className="grid g4">
                 <div className="card" style={{ padding: 14 }}>
-                  <p className="eyebrow">TTFT Delta</p>
+                  <p className="eyebrow">First-Word Wait Change</p>
                   <div
                     className="num"
                     style={{
@@ -935,11 +935,11 @@ export default function Sheet11ChaosPage() {
                   >
                     {formatSigned(deltas?.ttft_delta_ms, " ms", 1)}
                   </div>
-                  <p style={{ fontSize: 12 }}>Time-to-first-token degradation.</p>
+                  <p style={{ fontSize: 12 }}>Extra wait before the first word appears.</p>
                 </div>
 
                 <div className="card" style={{ padding: 14 }}>
-                  <p className="eyebrow">TPOT Delta</p>
+                  <p className="eyebrow">Between-Word Wait Change</p>
                   <div
                     className="num"
                     style={{
@@ -950,7 +950,7 @@ export default function Sheet11ChaosPage() {
                   >
                     {formatSigned(deltas?.tpot_delta_ms, " ms", 1)}
                   </div>
-                  <p style={{ fontSize: 12 }}>Time-per-output-token shift.</p>
+                  <p style={{ fontSize: 12 }}>Extra wait between each output word.</p>
                 </div>
 
                 <div className="card" style={{ padding: 14 }}>
@@ -965,11 +965,11 @@ export default function Sheet11ChaosPage() {
                   >
                     {deltas ? `${deltas.cost_multiplier_x.toFixed(2)}×` : "—"}
                   </div>
-                  <p style={{ fontSize: 12 }}>Effective serving cost inflation.</p>
+                  <p style={{ fontSize: 12 }}>How much serving cost rises under this fault.</p>
                 </div>
 
                 <div className="card" style={{ padding: 14 }}>
-                  <p className="eyebrow">VRAM Delta</p>
+                  <p className="eyebrow">Chip Memory Change</p>
                   <div
                     className="num"
                     style={{
@@ -981,17 +981,17 @@ export default function Sheet11ChaosPage() {
                     {formatSigned(deltas?.vram_delta_gb, " GB", 2)}
                   </div>
                   <p style={{ fontSize: 12 }}>
-                    Safety: <span className="mono">{deltas?.safety_verdict || "—"}</span>
+                    Safety status: <span className="mono">{deltas?.safety_verdict || "—"}</span>
                   </p>
                 </div>
               </div>
 
               {/* Observable Disproof Condition */}
               <div className="notice falsifier">
-                <p className="eyebrow">Observable Disproof Condition</p>
+                <p className="eyebrow">What Would Prove This Wrong</p>
                 <p style={{ margin: "6px 0 0", fontSize: 14, color: "var(--ink)" }}>
                   {chaos?.disproof_condition ||
-                    "Run a fault simulation to inspect the exact physical telemetry check that would refute this blast-radius model."}
+                    "Run a fault test to see the exact live measurement that would disprove this failure-spread calculation."}
                 </p>
               </div>
             </div>
@@ -999,7 +999,7 @@ export default function Sheet11ChaosPage() {
         </div>
       </section>
 
-      {/* Post-Mortem Passport Markdown Preview + Download Band */}
+      {/* Incident Report Markdown Preview + Download Band */}
       <section className="band band-sand">
         <div className="wrap">
           <div
@@ -1012,13 +1012,14 @@ export default function Sheet11ChaosPage() {
             }}
           >
             <div>
-              <p className="eyebrow">Step 03 · Post-Mortem Evidence Passport</p>
+              <p className="eyebrow">Step 03 · Incident Report</p>
               <h2 style={{ marginTop: 6 }}>
-                <Accent text="Export the *SHA-256 stamped* post-mortem." />
+                <Accent text="Export the *SHA-256 stamped* incident report." />
               </h2>
               <p className="lead" style={{ marginTop: 8 }}>
-                Generated deterministically from the injected fault, affected-plane telemetry, and
-                watchdog containment policy. Hardware validation remains explicitly false.
+                Generated directly from the simulated fault, affected-layer numbers, and automatic
+                recovery rule. Hardware validation stays explicitly false until tested on live
+                servers.
               </p>
             </div>
 
@@ -1029,7 +1030,7 @@ export default function Sheet11ChaosPage() {
               disabled={!chaos?.postmortem_markdown}
               onClick={handleDownloadPostmortem}
             >
-              Download Post-Mortem (.md)
+              Download Incident Report (.md)
             </button>
           </div>
 
@@ -1071,7 +1072,7 @@ export default function Sheet11ChaosPage() {
                 color: "var(--ink)",
               }}
             >
-              {chaos?.postmortem_markdown || "Waiting for fault-injection simulation…"}
+              {chaos?.postmortem_markdown || "Waiting for fault simulation…"}
             </pre>
           </div>
         </div>

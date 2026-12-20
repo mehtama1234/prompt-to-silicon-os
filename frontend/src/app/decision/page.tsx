@@ -15,15 +15,15 @@ import {
 } from "@/lib/api";
 
 const RADAR_AXES = [
-  "Serving SLO",
-  "AI Fabric",
-  "Edge & WAM",
-  "Mech Safety",
-  "Audit & Gov",
+  { keyword: "serving", label: "Serving Speed" },
+  { keyword: "fabric", label: "Server Network" },
+  { keyword: "edge", label: "Edge & Control" },
+  { keyword: "mech", label: "Model Safety" },
+  { keyword: "audit", label: "Audit & Review" },
 ] as const;
 
 const PRESET_PASS: PreflightDecisionRequest = {
-  candidate_name: "xPyD + 70% SLM + Pruned WAM + Safe Monitor",
+  candidate_name: "Split Chips + 70% Small Model + Pruned Planner + Safe Detector",
   workspace_id: "prod-canary-us-west",
   qps: 240,
   prompt_tokens: 2048,
@@ -44,14 +44,14 @@ const PRESET_PASS: PreflightDecisionRequest = {
 
 const PRESET_SAFETY_BLOCK: PreflightDecisionRequest = {
   ...PRESET_PASS,
-  candidate_name: "Safety Probe Rotation Breach (150 steps / 92.4°)",
+  candidate_name: "Safety Detector Blinded by 92.4° Signal Turn (150 steps)",
   steering_strength: 6.0,
   opt_pressure_steps: 150,
   dark_matter_fraction: 0.35,
 };
 
 const PRESET_SLO_BLOCK: PreflightDecisionRequest = {
-  candidate_name: "Unpruned Expert + Low-Link Breach",
+  candidate_name: "Unpruned Vision Expert + Slow 50 Gbps Network",
   workspace_id: "prod-canary-us-west",
   qps: 480,
   prompt_tokens: 8192,
@@ -104,12 +104,11 @@ function mapInvariantsToAxes(invariants: PreflightInvariant[] | undefined): {
   ok: boolean;
 }[] {
   const list = invariants || [];
-  return RADAR_AXES.map((axisLabel, idx) => {
-    const keyword = axisLabel.toLowerCase().split(" ")[0];
+  return RADAR_AXES.map((axis, idx) => {
     const matched =
-      list.find((inv) => inv.name.toLowerCase().includes(keyword)) || list[idx];
+      list.find((inv) => inv.name.toLowerCase().includes(axis.keyword)) || list[idx];
     return {
-      label: axisLabel,
+      label: axis.label,
       score: matched ? normalizeScore(matched.score_0_to_100) : 0,
       ok: matched ? Boolean(matched.ok) : false,
     };
@@ -168,7 +167,7 @@ function PreflightRadarSvg({
       width={W}
       height={H}
       role="img"
-      aria-label={`5-Axis Pre-Flight Radar Pentagon showing ${passedCount} of 5 invariants passing`}
+      aria-label={`5-Check Pre-Flight Scorecard showing ${passedCount} of 5 checks passing`}
       data-testid="preflight-radar-svg"
       style={{ display: "block", width: "100%", height: "auto" }}
     >
@@ -192,7 +191,7 @@ function PreflightRadarSvg({
         fontSize="10"
         letterSpacing="0.8"
       >
-        FIG 10.1 · 5-INVARIANT PRE-FLIGHT RADAR SCORECARD ({passedCount}/5 PASS)
+        FIG 10.1 · 5-CHECK PRE-FLIGHT SCORECARD ({passedCount}/5 PASS)
       </text>
       <line x1="16" y1="34" x2={W - 16} y2="34" stroke="#dccfba" strokeWidth="1" />
 
@@ -210,11 +209,11 @@ function PreflightRadarSvg({
       ))}
 
       {/* Axis spokes */}
-      {RADAR_AXES.map((label, idx) => {
+      {RADAR_AXES.map((axis, idx) => {
         const tip = pointAt(idx, 100);
         return (
           <line
-            key={label}
+            key={axis.label}
             x1={cx}
             y1={cy}
             x2={tip.x}
@@ -309,8 +308,8 @@ function PreflightRadarSvg({
         fontSize="10"
       >
         {allPass
-          ? "ALL 5 INVARIANTS PASS · GREEN CANARY ENVELOPE"
-          : "INVARIANT BREACH · TERRACOTTA HOLD / BLOCK ENVELOPE"}
+          ? "ALL 5 CHECKS PASS · READY FOR STAGED ROLLOUT"
+          : "CHECK FAILED · RELEASE BLOCKED UNTIL FIXED"}
       </text>
     </svg>
   );
@@ -398,36 +397,35 @@ export default function Sheet10DecisionPage() {
           >
             <div style={{ maxWidth: 740, minWidth: 0 }}>
               <p className="eyebrow">
-                Sheet 10 / 10 · Executive Pre-Flight Deployment Decision Gate
+                Sheet 10 / 11 · Pre-Flight Release Check
               </p>
               <h1 style={{ marginTop: 8 }}>
-                <Accent text="Clear all *five planes* before a single canary packet ships." />
+                <Accent text="Pass all *five checks* before sending live user traffic." />
               </h1>
               <p className="lead">
-                Before promoting an architecture into a live canary ring, every release candidate
-                must clear five coupled invariants: Serving SLO, AI Fabric, Edge &amp; WAM,
-                Mechanistic Safety, and Audit Governance. Stamp a SHA-256 pre-flight receipt and
-                launch a guarded canary rollout directly from a passing gate.
+                One failing layer can break speed, memory, or safety across the entire release.
+                Every candidate must clear serving speed, server network capacity, edge control
+                timing, inside-the-model safety, and audit logging before starting a staged rollout.
               </p>
               <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginTop: 18 }}>
                 <Link href="/rollout" className="cta ghost" prefetch={false}>
-                  Sheet 08 · Canary Rollout &amp; Watchdog
+                  Sheet 08 · Staged Rollout &amp; Auto-Rollback
                 </Link>
                 <Link href="/mech-interp" className="cta ghost" prefetch={false}>
-                  Sheet 09 · Causal Microscope
+                  Sheet 09 · Inside-the-Model Safety Check
                 </Link>
                 <Link href="/evidence" className="cta ghost" prefetch={false}>
-                  Sheet 04 · Audit Ledger
+                  Sheet 04 · Evidence &amp; Audit Log
                 </Link>
               </div>
             </div>
 
             <TitleBlock
-              sheet="SHEET 10 / 10"
-              title="Pre-Flight Decision Gate"
+              sheet="SHEET 10 / 11"
+              title="Pre-Flight Release Check"
               rev="REV 9.0"
               date="2026-12"
-              status="ZERO-GPU SIM"
+              status="CPU EQUATIONS"
               dark
             />
           </div>
@@ -442,7 +440,7 @@ export default function Sheet10DecisionPage() {
             </div>
           )}
 
-          {/* 3 One-Click Executive Presets + Interactive Control Deck */}
+          {/* 3 One-Click Presets + Interactive Control Deck */}
           <div className="sheet" data-testid="preflight-controls">
             <div
               style={{
@@ -456,9 +454,9 @@ export default function Sheet10DecisionPage() {
               }}
             >
               <div>
-                <p className="eyebrow">Executive Presets &amp; 6-Plane Parameters</p>
+                <p className="eyebrow">Release Presets &amp; System Settings</p>
                 <h2 style={{ fontSize: 24, marginTop: 4 }}>
-                  Pre-Flight Release Candidate Configuration
+                  Release Candidate Configuration
                 </h2>
               </div>
 
@@ -470,7 +468,7 @@ export default function Sheet10DecisionPage() {
                   data-testid="preset-preflight-pass"
                   onClick={() => applyPreset(PRESET_PASS)}
                 >
-                  Canary-Ready Candidate (All 5 Invariants Pass)
+                  Ready to Ship (All 5 Checks Pass)
                 </button>
                 <button
                   type="button"
@@ -479,7 +477,7 @@ export default function Sheet10DecisionPage() {
                   data-testid="preset-preflight-safety-block"
                   onClick={() => applyPreset(PRESET_SAFETY_BLOCK)}
                 >
-                  Safety Probe Rotation Breach (150 steps / 92.4°)
+                  Safety Detector Blinded (150 steps / 92.4° turn)
                 </button>
                 <button
                   type="button"
@@ -488,7 +486,7 @@ export default function Sheet10DecisionPage() {
                   data-testid="preset-preflight-slo-block"
                   onClick={() => applyPreset(PRESET_SLO_BLOCK)}
                 >
-                  Unpruned Expert + Low-Link Breach
+                  Slow Network + Heavy Vision Cost
                 </button>
               </div>
             </div>
@@ -520,7 +518,7 @@ export default function Sheet10DecisionPage() {
                   className="eyebrow"
                   style={{ display: "block", marginBottom: 8 }}
                 >
-                  Serving Topology
+                  Chip Split Mode
                 </label>
                 <select
                   id="pf-serving-mode"
@@ -532,8 +530,10 @@ export default function Sheet10DecisionPage() {
                     }))
                   }
                 >
-                  <option value="disaggregated_xpyd">Disaggregated xPyD</option>
-                  <option value="colocated">Colocated Prefill + Decode</option>
+                  <option value="disaggregated_xpyd">
+                    Split prompt reading &amp; word writing onto separate chips
+                  </option>
+                  <option value="colocated">Share chips for prompt reading &amp; word writing</option>
                 </select>
               </div>
 
@@ -544,8 +544,8 @@ export default function Sheet10DecisionPage() {
                   className="eyebrow"
                   style={{ display: "block", marginBottom: 8 }}
                 >
-                  Traffic Load: <span className="num">{params.qps} QPS</span> ·{" "}
-                  <span className="num">{params.slm_share_pct}% SLM</span>
+                  Traffic Load: <span className="num">{params.qps} req/s</span> ·{" "}
+                  <span className="num">{params.slm_share_pct}% small model</span>
                 </label>
                 <input
                   id="pf-qps"
@@ -560,14 +560,14 @@ export default function Sheet10DecisionPage() {
                 />
               </div>
 
-              {/* Fabric Link Gbps */}
+              {/* Network Link Gbps */}
               <div>
                 <label
                   htmlFor="pf-link"
                   className="eyebrow"
                   style={{ display: "block", marginBottom: 8 }}
                 >
-                  AI Fabric Link: <span className="num">{params.link_gbps} Gbps</span> · RPKI{" "}
+                  Server Network: <span className="num">{params.link_gbps} Gbps</span> · Signed Route{" "}
                   {params.rpki_enabled ? "ON" : "OFF"}
                 </label>
                 <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
@@ -590,19 +590,19 @@ export default function Sheet10DecisionPage() {
                       setParams((p) => ({ ...p, rpki_enabled: !p.rpki_enabled }))
                     }
                   >
-                    RPKI
+                    Route Check
                   </button>
                 </div>
               </div>
 
-              {/* WAM Expert Mode */}
+              {/* Edge Vision Expert Mode */}
               <div>
                 <label
                   htmlFor="pf-expert-mode"
                   className="eyebrow"
                   style={{ display: "block", marginBottom: 8 }}
                 >
-                  Edge &amp; WAM Expert Mode
+                  Edge Vision Expert Mode
                 </label>
                 <select
                   id="pf-expert-mode"
@@ -615,24 +615,24 @@ export default function Sheet10DecisionPage() {
                   }
                 >
                   <option value="plugin_pruned_at_inference">
-                    Plugin Pruned at Inference (0 ms tax)
+                    Removed at runtime (0 ms extra wait)
                   </option>
                   <option value="always_on_visual_expert">
-                    Always-On Visual Expert (Heavy Tax)
+                    Always running (heavy extra wait)
                   </option>
-                  <option value="no_visual_expert">No Visual Expert</option>
+                  <option value="no_visual_expert">No vision expert</option>
                 </select>
               </div>
 
-              {/* Mech Safety Optimization Steps */}
+              {/* Safety Training Pressure Steps */}
               <div>
                 <label
                   htmlFor="pf-opt-steps"
                   className="eyebrow"
                   style={{ display: "block", marginBottom: 8 }}
                 >
-                  Probe Opt Pressure: <span className="num">{params.opt_pressure_steps} steps</span> ·
-                  Steer <span className="num">{params.steering_strength.toFixed(1)}×</span>
+                  Safety Training Pressure: <span className="num">{params.opt_pressure_steps} steps</span> ·
+                  Push <span className="num">{params.steering_strength.toFixed(1)}×</span>
                 </label>
                 <input
                   id="pf-opt-steps"
@@ -664,8 +664,8 @@ export default function Sheet10DecisionPage() {
               }}
             >
               <span className="mono" style={{ fontSize: 12, color: "#5e5045" }}>
-                GPU: {params.gpu_tier} · KV: {params.kv_compression_mode} · Views:{" "}
-                {params.num_views} · Target: {params.target_hz} Hz · Dark-Matter:{" "}
+                Chip: {params.gpu_tier} · Memory mode: {params.kv_compression_mode} · Views:{" "}
+                {params.num_views} · Target: {params.target_hz} Hz · Unmodeled bypass:{" "}
                 {Math.round(params.dark_matter_fraction * 100)}%
               </span>
               <button
@@ -676,13 +676,13 @@ export default function Sheet10DecisionPage() {
                 onClick={() => void evaluate(params)}
               >
                 {loading
-                  ? "Evaluating 5 Invariants…"
-                  : "Evaluate Pre-Flight Gate & Stamp Receipt"}
+                  ? "Checking All 5 Layers…"
+                  : "Run Pre-Flight Check & Stamp Receipt"}
               </button>
             </div>
           </div>
 
-          {/* Executive Verdict + 1-Click Governed Canary Launch Banner */}
+          {/* Release Decision + 1-Click Staged Rollout Banner */}
           <div className="sheet">
             <div
               style={{
@@ -696,12 +696,12 @@ export default function Sheet10DecisionPage() {
               }}
             >
               <div>
-                <p className="eyebrow">Executive Deployment Gate</p>
+                <p className="eyebrow">Release Decision</p>
                 <h2 style={{ fontSize: 26, marginTop: 4 }}>
                   {decision?.candidate_name || params.candidate_name}
                 </h2>
                 <p className="mono" style={{ fontSize: 12, color: "#5e5045", margin: "6px 0 0" }}>
-                  Workspace: {decision?.workspace_id || params.workspace_id} · Passed Invariants:{" "}
+                  Workspace: {decision?.workspace_id || params.workspace_id} · Checks Passed:{" "}
                   {decision ? `${decision.passed_invariants_count} / 5` : "—"}
                 </p>
               </div>
@@ -727,10 +727,10 @@ export default function Sheet10DecisionPage() {
                   }
                 >
                   {launching
-                    ? "Creating Canary Rollout…"
+                    ? "Starting Staged Rollout…"
                     : canLaunch
-                    ? "Launch Canary Rollout from Receipt"
-                    : "Blocked until failing invariants pass"}
+                    ? "Start Staged Rollout from Receipt"
+                    : "Blocked until all 5 checks pass"}
                 </button>
               </div>
             </div>
@@ -745,9 +745,9 @@ export default function Sheet10DecisionPage() {
                   color: "#211a16",
                 }}
               >
-                <strong style={{ color: "#a23026" }}>Canary Launch Blocked:</strong> Failing
-                invariants ({decision.failed_invariants.join(", ")}) must pass before promoting this
-                candidate into <code>SHADOW_0PCT</code>.
+                <strong style={{ color: "#a23026" }}>Staged Rollout Blocked:</strong> Failing
+                checks ({decision.failed_invariants.join(", ")}) must pass before starting{" "}
+                <code>SHADOW_0PCT</code>.
               </div>
             )}
 
@@ -777,23 +777,23 @@ export default function Sheet10DecisionPage() {
               >
                 <div>
                   <p className="eyebrow" style={{ color: "#266541" }}>
-                    Governed Canary Rollout Created
+                    Staged Rollout Created
                   </p>
                   <p style={{ margin: "4px 0 0", color: "#211a16" }}>
                     <strong>{launchedRollout.rollout.name}</strong> initialized at{" "}
                     <code className="mono">{launchedRollout.rollout.stage}</code> (ID:{" "}
-                    <code className="mono">{launchedRollout.rollout.id}</code>) with recommended
-                    guardrails attached.
+                    <code className="mono">{launchedRollout.rollout.id}</code>) with automatic
+                    rollback limits attached.
                   </p>
                 </div>
                 <Link href="/rollout" className="cta" prefetch={false}>
-                  Open Canary Watchdog (/rollout)
+                  Open Staged Rollout (/rollout)
                 </Link>
               </div>
             )}
           </div>
 
-          {/* 5-Axis Radar Pentagon SVG + Smallest Unblocking Experiment & Guardrails */}
+          {/* 5-Check Radar SVG + Smallest Unblocking Test & Rollback Limits */}
           <div className="grid g2">
             <div className="sheet" style={{ padding: 16 }}>
               <PreflightRadarSvg
@@ -806,23 +806,23 @@ export default function Sheet10DecisionPage() {
             <div className="sheet" style={{ display: "flex", flexDirection: "column", gap: 16 }}>
               <div>
                 <p className="eyebrow" style={{ color: "#9b4019" }}>
-                  Smallest Unblocking Experiment
+                  Smallest Unblocking Test
                 </p>
-                <h3 style={{ marginTop: 6 }}>Next Physical or Safety Action</h3>
+                <h3 style={{ marginTop: 6 }}>Next Physical or Safety Fix</h3>
                 <p
                   data-testid="preflight-unblocking-experiment"
                   style={{ marginTop: 8, color: "#211a16" }}
                 >
                   {decision?.smallest_unblocking_experiment ||
-                    "Run the pre-flight evaluation to compute the smallest unblocking experiment."}
+                    "Run the pre-flight check to compute the smallest unblocking test."}
                 </p>
               </div>
 
               <div style={{ borderTop: "1px solid #dccfba", paddingTop: 14 }}>
-                <p className="eyebrow">Recommended Canary Guardrails</p>
+                <p className="eyebrow">Automatic Rollback Limits</p>
                 <div className="grid g2" style={{ marginTop: 10 }}>
                   <div className="card">
-                    <span className="eyebrow">Max TTFT</span>
+                    <span className="eyebrow">Max Wait Before 1st Word</span>
                     <div className="mono num" style={{ fontSize: 22, fontWeight: 500 }}>
                       {decision?.recommended_guardrails
                         ? `${decision.recommended_guardrails.max_ttft_ms} ms`
@@ -830,7 +830,7 @@ export default function Sheet10DecisionPage() {
                     </div>
                   </div>
                   <div className="card">
-                    <span className="eyebrow">Max TPOT</span>
+                    <span className="eyebrow">Max Wait Between Words</span>
                     <div className="mono num" style={{ fontSize: 22, fontWeight: 500 }}>
                       {decision?.recommended_guardrails
                         ? `${decision.recommended_guardrails.max_tpot_ms} ms`
@@ -846,7 +846,7 @@ export default function Sheet10DecisionPage() {
                     </div>
                   </div>
                   <div className="card">
-                    <span className="eyebrow">Max RDMA Drop</span>
+                    <span className="eyebrow">Max Network Packet Drop</span>
                     <div className="mono num" style={{ fontSize: 22, fontWeight: 500 }}>
                       {decision?.recommended_guardrails
                         ? `${decision.recommended_guardrails.max_rdma_drop_pct}%`
@@ -858,10 +858,10 @@ export default function Sheet10DecisionPage() {
             </div>
           </div>
 
-          {/* 5-Invariant Scorecard Grid */}
+          {/* 5-Check Scorecard Grid */}
           <div className="sheet">
-            <p className="eyebrow">6-Plane Pre-Flight Scorecard</p>
-            <h2 style={{ fontSize: 24, marginTop: 4 }}>5 Coupled Invariant Checks</h2>
+            <p className="eyebrow">6-Layer Pre-Flight Scorecard</p>
+            <h2 style={{ fontSize: 24, marginTop: 4 }}>5 Coupled Pass/Fail Checks</h2>
             <div className="grid g3" style={{ marginTop: 18 }} data-testid="preflight-invariants-grid">
               {(decision?.invariants || []).map((inv) => {
                 const score = normalizeScore(inv.score_0_to_100);
@@ -923,8 +923,8 @@ export default function Sheet10DecisionPage() {
 
           {/* SHA-256 Stamped Provenance Receipt */}
           <div className="sheet">
-            <p className="eyebrow">Cryptographic Provenance</p>
-            <h3 style={{ marginTop: 6 }}>SHA-256 Stamped Pre-Flight Decision Receipt</h3>
+            <p className="eyebrow">Tamper-Evident Record</p>
+            <h3 style={{ marginTop: 6 }}>SHA-256 Stamped Release Receipt</h3>
             <div
               className="mono"
               style={{
@@ -953,7 +953,7 @@ export default function Sheet10DecisionPage() {
                 <span>{formatLedgerHead(response?.ledger_head)}</span>
               </div>
               <div>
-                <span style={{ color: "#5e5045" }}>Honesty Gate: </span>
+                <span style={{ color: "#5e5045" }}>Proven vs. Simulated: </span>
                 <span>
                   {decision?.review_status || "draft_awaiting_meaning_review"} ·
                   hardware_validated: {String(decision?.hardware_validated ?? false)} ·
@@ -962,8 +962,8 @@ export default function Sheet10DecisionPage() {
               </div>
             </div>
             <p style={{ marginTop: 10, fontSize: 13, color: "#5e5045" }}>
-              Every pre-flight decision appends to the immutable SHA-256 chain. Inspect or verify
-              the chain on{" "}
+              Every release check appends to the tamper-evident SHA-256 log. Inspect or verify the
+              log on{" "}
               <Link href="/evidence" prefetch={false}>
                 Sheet 04 · Evidence &amp; Audit
               </Link>

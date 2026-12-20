@@ -254,31 +254,31 @@ export default function Sheet06PipelinePage() {
   const stages = [
     {
       key: "wire_and_queue_ms",
-      label: "L1 Wire & AQM",
+      label: "L1 Network Queue",
       ms: wf?.wire_and_queue_ms ?? 0,
       matchTokens: ["l1", "wire", "aqm", "queue", "fabric", "network"],
     },
     {
       key: "router_and_cascade_ms",
-      label: "L2 Router & Cascade",
+      label: "L2 Small-Model Route",
       ms: wf?.router_and_cascade_ms ?? 0,
       matchTokens: ["l2", "router", "cascade", "slm"],
     },
     {
       key: "prefill_compute_ms",
-      label: "L3 Prefill Compute",
+      label: "L3 Prompt Reading",
       ms: wf?.prefill_compute_ms ?? 0,
       matchTokens: ["l3", "prefill", "compute"],
     },
     {
       key: "rdma_kv_transfer_ms",
-      label: "L4 RDMA KV Transfer",
+      label: "L4 Chip Memory Copy",
       ms: wf?.rdma_kv_transfer_ms ?? 0,
       matchTokens: ["l4", "rdma", "kv", "transfer"],
     },
     {
       key: "decode_first_step_ms",
-      label: "L5 Decode + EAGLE-3",
+      label: "L5 Word Generation",
       ms: wf?.decode_first_step_ms ?? 0,
       matchTokens: ["l5", "decode", "eagle", "silicon", "hbm"],
     },
@@ -309,27 +309,27 @@ export default function Sheet06PipelinePage() {
   const embodiedStages = [
     {
       key: "wire_and_fabric_ms",
-      label: "L1 Wire & RoCEv2",
+      label: "L1 Network Transfer",
       ms: embWf?.wire_and_fabric_ms ?? 0,
     },
     {
       key: "slm_router_ms",
-      label: "L2 SLM Cmd Router",
+      label: "L2 Command Router",
       ms: embWf?.slm_router_ms ?? 0,
     },
     {
       key: "streaming_3d_update_ms",
-      label: "L3 ReCoSplat 3D",
+      label: "L3 3D Scene Update",
       ms: embWf?.streaming_3d_update_ms ?? 0,
     },
     {
       key: "wam_backbone_ms",
-      label: "L4 DriveMoT WAM",
+      label: "L4 Action Planner",
       ms: embWf?.wam_backbone_ms ?? 0,
     },
     {
       key: "wam_expert_tax_ms",
-      label: "L5 Expert Tax",
+      label: "L5 Vision Extra Cost",
       ms: embWf?.wam_expert_tax_ms ?? 0,
     },
   ];
@@ -358,29 +358,30 @@ export default function Sheet06PipelinePage() {
             }}
           >
             <div style={{ maxWidth: 740, minWidth: 0 }}>
-              <p className="eyebrow">Sheet 06 / 07 · Unified End-to-End Pipeline</p>
+              <p className="eyebrow">Sheet 06 / 11 · Full End-to-End Latency Pipeline</p>
               <h1 style={{ marginTop: 8 }}>
-                <Accent text="Couple *all five planes* into one latency waterfall, then calibrate." />
+                <Accent text="Combine *all five layers* into one wait-time breakdown, then check real logs." />
               </h1>
               <p className="lead">
-                Adjust serving topology, SLM cascade share, RoCEv2 fabric, ReCoSplat streaming 3D,
-                and DriveMoT WAM planning together. Every run stamps a SHA-256 decision receipt and
-                supports predicted-vs-observed calibration against real cluster traces.
+                Delay in any single layer adds directly to the total wait before an answer or
+                action finishes. Adjust chip splitting, small-model routing, network speed, 3D
+                scene memory, and action planning together, then compare predictions against real
+                server logs.
               </p>
             </div>
             <TitleBlock
-              sheet="SHEET 06 / 07"
-              title="End-to-End Pipeline"
+              sheet="SHEET 06 / 11"
+              title="Full Latency Pipeline"
               rev="REV 7.0"
               date="2026-12"
-              status="5-PLANE SIM"
+              status="5-LAYER SIM"
               dark
             />
           </div>
         </div>
       </section>
 
-      {/* Section A: Coupled 3-Plane & 5-Plane Embodied Control Deck + SVG Latency Waterfall */}
+      {/* Section A: Coupled 3-Layer & 5-Layer Embodied Control Deck + SVG Latency Breakdown */}
       <section className="band">
         <div className="wrap">
           <div
@@ -396,15 +397,15 @@ export default function Sheet06PipelinePage() {
             <div>
               <p className="eyebrow">
                 {pipelineMode === "classic"
-                  ? "Section A · Coupled 3-Plane Simulation"
-                  : "Section A · 5-Plane Embodied Physical-AI Simulation"}
+                  ? "Section A · Coupled 3-Layer Serving Simulation"
+                  : "Section A · 5-Layer Robot & Driving Control Simulation"}
               </p>
               <h2 style={{ marginTop: 4 }}>
                 <Accent
                   text={
                     pipelineMode === "classic"
-                      ? "Five physical stages, *one* bounded decision receipt."
-                      : "Sensor to 3D Splat to WAM Action, *one* edge control budget."
+                      ? "Five physical stages, *one* SHA-256 stamped result."
+                      : "Camera to 3D scene to action, *one* edge timing budget."
                   }
                 />
               </h2>
@@ -418,7 +419,7 @@ export default function Sheet06PipelinePage() {
                 onClick={() => setPipelineMode("classic")}
                 style={{ minHeight: 40, padding: "8px 14px", fontSize: 13 }}
               >
-                3-Plane LLM/SLM/Fabric Pipeline
+                3-Layer Text Serving Pipeline
               </button>
               <button
                 type="button"
@@ -427,7 +428,7 @@ export default function Sheet06PipelinePage() {
                 onClick={handleSelectEmbodiedMode}
                 style={{ minHeight: 40, padding: "8px 14px", fontSize: 13 }}
               >
-                5-Plane Embodied Physical-AI (ReCoSplat + DriveMoT)
+                5-Layer Robot &amp; Driving Pipeline
               </button>
             </div>
           </div>
@@ -436,15 +437,17 @@ export default function Sheet06PipelinePage() {
           <div className="split-bench">
             {/* Left Coupled Control Deck */}
             <div className="sheet">
-              <p className="eyebrow">Coupled Control Deck</p>
+              <p className="eyebrow">Pipeline Controls</p>
               <h3 style={{ fontSize: 22, marginTop: 4, marginBottom: 12 }}>
-                LLM + SLM + Fabric Levers
+                Chip, Routing &amp; Network Settings
               </h3>
 
               <div className="slider-row">
                 <div className="slider-head">
-                  <label htmlFor="pipe-mode">Serving Mode</label>
-                  <span className="slider-val">{params.mode}</span>
+                  <label htmlFor="pipe-mode">Chip Split Mode</label>
+                  <span className="slider-val">
+                    {params.mode === "disaggregated_xpyd" ? "Split chips" : "Shared chips"}
+                  </span>
                 </div>
                 <select
                   id="pipe-mode"
@@ -456,14 +459,16 @@ export default function Sheet06PipelinePage() {
                     })
                   }
                 >
-                  <option value="disaggregated_xpyd">disaggregated_xpyd (Isolated P/D)</option>
-                  <option value="colocated">colocated (Shared GPUs)</option>
+                  <option value="disaggregated_xpyd">
+                    Split prompt reading &amp; word writing onto separate chips
+                  </option>
+                  <option value="colocated">Share the same chips for reading &amp; writing</option>
                 </select>
               </div>
 
               <div className="slider-row">
                 <div className="slider-head">
-                  <label htmlFor="pipe-qps">Request Rate (QPS)</label>
+                  <label htmlFor="pipe-qps">Requests per Second</label>
                   <span className="slider-val num">{params.qps} req/s</span>
                 </div>
                 <input
@@ -479,7 +484,7 @@ export default function Sheet06PipelinePage() {
 
               <div className="slider-row">
                 <div className="slider-head">
-                  <label htmlFor="pipe-tokens">Prompt Tokens</label>
+                  <label htmlFor="pipe-tokens">Prompt Length (tokens)</label>
                   <span className="slider-val num">{params.prompt_tokens}</span>
                 </div>
                 <input
@@ -495,7 +500,7 @@ export default function Sheet06PipelinePage() {
 
               <div className="slider-row">
                 <div className="slider-head">
-                  <label htmlFor="pipe-kv-hit">Prefix KV Hit Rate</label>
+                  <label htmlFor="pipe-kv-hit">Reused Prompt Memory</label>
                   <span className="slider-val num">{Math.round(params.kv_hit_rate * 100)}%</span>
                 </div>
                 <input
@@ -511,7 +516,7 @@ export default function Sheet06PipelinePage() {
 
               <div className="slider-row">
                 <div className="slider-head">
-                  <label htmlFor="pipe-slm">SLM Cascade Share</label>
+                  <label htmlFor="pipe-slm">Handled by Small Fast Model</label>
                   <span className="slider-val num">{params.slm_share_pct}%</span>
                 </div>
                 <input
@@ -527,8 +532,8 @@ export default function Sheet06PipelinePage() {
 
               <div className="slider-row">
                 <div className="slider-head">
-                  <label htmlFor="pipe-quant">Quantization</label>
-                  <span className="slider-val num">INT{params.quant_bits}</span>
+                  <label htmlFor="pipe-quant">Model Weight Precision</label>
+                  <span className="slider-val num">{params.quant_bits}-bit</span>
                 </div>
                 <select
                   id="pipe-quant"
@@ -540,15 +545,15 @@ export default function Sheet06PipelinePage() {
                     })
                   }
                 >
-                  <option value={4}>4-bit (AWQ / FP4)</option>
-                  <option value={8}>8-bit (FP8 / INT8)</option>
-                  <option value={16}>16-bit (BF16 Baseline)</option>
+                  <option value={4}>4-bit (smallest memory footprint)</option>
+                  <option value={8}>8-bit (balanced memory &amp; precision)</option>
+                  <option value={16}>16-bit (full precision baseline)</option>
                 </select>
               </div>
 
               <div className="slider-row">
                 <div className="slider-head">
-                  <label htmlFor="pipe-link">RoCEv2 Link Bandwidth</label>
+                  <label htmlFor="pipe-link">Server Network Link Speed</label>
                   <span className="slider-val num">{params.link_gbps} Gbps</span>
                 </div>
                 <input
@@ -564,8 +569,8 @@ export default function Sheet06PipelinePage() {
 
               <div className="slider-row">
                 <div className="slider-head">
-                  <label htmlFor="pipe-bdp">Switch Buffer Depth (BDP)</label>
-                  <span className="slider-val num">{params.buffer_bdp.toFixed(1)}× BDP</span>
+                  <label htmlFor="pipe-bdp">Switch Buffer Size (pipe multiples)</label>
+                  <span className="slider-val num">{params.buffer_bdp.toFixed(1)}× pipe</span>
                 </div>
                 <input
                   id="pipe-bdp"
@@ -580,7 +585,7 @@ export default function Sheet06PipelinePage() {
 
               <div className="slider-row">
                 <div className="slider-head">
-                  <label htmlFor="pipe-kvgb">KV Transfer Payload</label>
+                  <label htmlFor="pipe-kvgb">Memory Copied Between Chips</label>
                   <span className="slider-val num">{params.kv_gb.toFixed(1)} GB</span>
                 </div>
                 <input
@@ -608,7 +613,7 @@ export default function Sheet06PipelinePage() {
                     className="mono"
                     style={{ fontSize: 12, color: "#5e5045", display: "block", marginBottom: 4 }}
                   >
-                    SLO TTFT (ms)
+                    Max Wait Before 1st Word (ms)
                   </label>
                   <input
                     id="pipe-slo-ttft"
@@ -628,7 +633,7 @@ export default function Sheet06PipelinePage() {
                     className="mono"
                     style={{ fontSize: 12, color: "#5e5045", display: "block", marginBottom: 4 }}
                   >
-                    SLO TPOT (ms)
+                    Max Wait Between Words (ms)
                   </label>
                   <input
                     id="pipe-slo-tpot"
@@ -652,7 +657,7 @@ export default function Sheet06PipelinePage() {
                 onClick={() => void executePipeline(params)}
                 style={{ width: "100%", marginTop: 18 }}
               >
-                {pipeLoading ? "Running Coupled Pipeline…" : "Run End-to-End Pipeline"}
+                {pipeLoading ? "Running Full Pipeline…" : "Run Full Latency Pipeline"}
               </button>
             </div>
 
@@ -676,8 +681,8 @@ export default function Sheet06PipelinePage() {
                   }}
                 >
                   <div>
-                    <p className="eyebrow">End-to-End Verdict</p>
-                    <h3 style={{ fontSize: 24, marginTop: 2 }}>5-Stage Latency Waterfall</h3>
+                    <p className="eyebrow">End-to-End Result</p>
+                    <h3 style={{ fontSize: 24, marginTop: 2 }}>5-Stage Wait-Time Breakdown</h3>
                   </div>
                   <span
                     className={`badge ${res ? verdictTone(res.slo_verdict) : ""}`}
@@ -690,30 +695,30 @@ export default function Sheet06PipelinePage() {
                 {/* 3 KPI Tiles */}
                 <div className="grid g3" style={{ marginBottom: 18 }}>
                   <div className="card" style={{ padding: 14 }}>
-                    <span className="eyebrow">E2E TTFT p99</span>
+                    <span className="eyebrow">Wait Before First Word (p99)</span>
                     <strong className="num" style={{ fontSize: 26, fontFamily: "Fraunces, serif" }}>
                       {res ? `${res.e2e_ttft_p99_ms.toFixed(1)} ms` : "—"}
                     </strong>
                     <span className="mono" style={{ fontSize: 12, color: "#5e5045" }}>
-                      SLO target: &le; {params.slo_ttft_ms} ms
+                      Target: &le; {params.slo_ttft_ms} ms
                     </span>
                   </div>
                   <div className="card" style={{ padding: 14 }}>
-                    <span className="eyebrow">E2E TPOT p99</span>
+                    <span className="eyebrow">Wait Between Words (p99)</span>
                     <strong className="num" style={{ fontSize: 26, fontFamily: "Fraunces, serif" }}>
                       {res ? `${res.e2e_tpot_p99_ms.toFixed(2)} ms` : "—"}
                     </strong>
                     <span className="mono" style={{ fontSize: 12, color: "#5e5045" }}>
-                      SLO target: &le; {params.slo_tpot_ms} ms/tok
+                      Target: &le; {params.slo_tpot_ms} ms/word
                     </span>
                   </div>
                   <div className="card" style={{ padding: 14 }}>
-                    <span className="eyebrow">Blended Cost / 1M</span>
+                    <span className="eyebrow">Blended Cost / 1M Tokens</span>
                     <strong className="num" style={{ fontSize: 26, fontFamily: "Fraunces, serif" }}>
                       {res ? `$${res.e2e_blended_cost_per_m_usd.toFixed(3)}` : "—"}
                     </strong>
                     <span className="mono" style={{ fontSize: 12, color: "#5e5045" }}>
-                      {params.slm_share_pct}% SLM · INT{params.quant_bits}
+                      {params.slm_share_pct}% small model · {params.quant_bits}-bit
                     </span>
                   </div>
                 </div>
@@ -752,7 +757,7 @@ export default function Sheet06PipelinePage() {
                     fill="#5e5045"
                     letterSpacing="0.8"
                   >
-                    CUMULATIVE WATERFALL BAR (MS)
+                    CUMULATIVE WAIT TIME (MS)
                   </text>
                   <text
                     x="624"
@@ -837,7 +842,7 @@ export default function Sheet06PipelinePage() {
                     fontSize="10"
                     fill="#9b4019"
                   >
-                    RUST BAR = DOMINANT BOTTLENECK LAYER
+                    RUST BAR = SLOWEST STAGE (MAIN BOTTLENECK)
                   </text>
                   <text
                     x="624"
@@ -847,7 +852,7 @@ export default function Sheet06PipelinePage() {
                     fontSize="10"
                     fill="#5e5045"
                   >
-                    WATERFALL SUM: {totalWaterfallMs.toFixed(1)} ms
+                    TOTAL WAIT: {totalWaterfallMs.toFixed(1)} ms
                   </text>
                 </svg>
 
@@ -855,13 +860,13 @@ export default function Sheet06PipelinePage() {
                 {res && (
                   <div className="grid g2" style={{ marginTop: 18 }}>
                     <div className="card" style={{ padding: 14 }}>
-                      <span className="eyebrow">Dominant Bottleneck Layer</span>
+                      <span className="eyebrow">Slowest Stage (Main Bottleneck)</span>
                       <span className="badge rust" style={{ alignSelf: "flex-start" }}>
                         {res.dominant_bottleneck_layer}
                       </span>
                       <p style={{ fontSize: 14, color: "#211a16" }}>
-                        Highest single contributor in the coupled 5-stage waterfall under current
-                        load and fabric settings.
+                        This single stage adds the most wait time under your current traffic and
+                        network settings.
                       </p>
                     </div>
                     <div className="card" style={{ padding: 14 }}>
@@ -874,7 +879,7 @@ export default function Sheet06PipelinePage() {
                 {res?.disproof_condition && (
                   <div className="notice falsifier" style={{ marginTop: 16 }}>
                     <p className="eyebrow" style={{ color: "#9b4019" }}>
-                      Disproof Condition (What Would Prove This Wrong)
+                      What Would Prove This Wrong
                     </p>
                     <p style={{ margin: "6px 0 0", fontSize: 14, color: "#211a16" }}>
                       {res.disproof_condition}
@@ -893,7 +898,7 @@ export default function Sheet06PipelinePage() {
                     gap: 8,
                   }}
                 >
-                  <strong>BOUNDED DECISION RECEIPT (PIPELINE)</strong>
+                  <strong>SHA-256 DECISION RECEIPT (PIPELINE)</strong>
                   <span>
                     hardware_validated: {String(res?.hardware_validated ?? false)} · claims_allowed:{" "}
                     {String(res?.claims_allowed ?? false)} · status:{" "}
@@ -919,16 +924,16 @@ export default function Sheet06PipelinePage() {
           </div>
           ) : (
           <div className="split-bench">
-            {/* Left Embodied 5-Plane Control Deck */}
+            {/* Left Embodied 5-Layer Control Deck */}
             <div className="sheet">
-              <p className="eyebrow">5-Plane Embodied Control Deck</p>
+              <p className="eyebrow">5-Layer Control Settings</p>
               <h3 style={{ fontSize: 22, marginTop: 4, marginBottom: 12 }}>
-                Fabric + SLM + ReCoSplat + DriveMoT
+                Network, Routing, 3D Scene &amp; Planner
               </h3>
 
               <div className="slider-row">
                 <div className="slider-head">
-                  <label htmlFor="emb-gpu-tier">GPU Tier</label>
+                  <label htmlFor="emb-gpu-tier">Edge Chip Tier</label>
                   <span className="slider-val">{embodiedParams.gpu_tier}</span>
                 </div>
                 <select
@@ -950,7 +955,7 @@ export default function Sheet06PipelinePage() {
 
               <div className="slider-row">
                 <div className="slider-head">
-                  <label htmlFor="emb-target-hz">Target Control Hz</label>
+                  <label htmlFor="emb-target-hz">Required Control Rate (Hz)</label>
                   <span className="slider-val num">{embodiedParams.target_hz} Hz</span>
                 </div>
                 <input
@@ -968,7 +973,7 @@ export default function Sheet06PipelinePage() {
 
               <div className="slider-row">
                 <div className="slider-head">
-                  <label htmlFor="emb-views">Stream Views (ReCoSplat)</label>
+                  <label htmlFor="emb-views">Camera Views in 3D Scene</label>
                   <span className="slider-val num">{embodiedParams.num_views} views</span>
                 </div>
                 <input
@@ -986,7 +991,7 @@ export default function Sheet06PipelinePage() {
 
               <div className="slider-row">
                 <div className="slider-head">
-                  <label htmlFor="emb-kv-mode">KV Compression Mode</label>
+                  <label htmlFor="emb-kv-mode">3D Scene Memory Compression</label>
                   <span className="slider-val">{embodiedParams.kv_compression_mode}</span>
                 </div>
                 <select
@@ -1000,15 +1005,15 @@ export default function Sheet06PipelinePage() {
                     })
                   }
                 >
-                  <option value="hybrid_selective">hybrid_selective (&gt;90% KV reduction)</option>
-                  <option value="early_truncation">early_truncation (48% KV reduction)</option>
-                  <option value="full_kv">full_kv (uncompressed baseline)</option>
+                  <option value="hybrid_selective">Selective pruning (&gt;90% memory cut)</option>
+                  <option value="early_truncation">Early truncation (48% memory cut)</option>
+                  <option value="full_kv">Full uncompressed memory baseline</option>
                 </select>
               </div>
 
               <div className="slider-row">
                 <div className="slider-head">
-                  <label htmlFor="emb-expert-mode">DriveMoT Expert Mode</label>
+                  <label htmlFor="emb-expert-mode">Vision Expert Mode</label>
                   <span className="slider-val">{embodiedParams.expert_mode}</span>
                 </div>
                 <select
@@ -1022,18 +1027,18 @@ export default function Sheet06PipelinePage() {
                   }
                 >
                   <option value="plugin_pruned_at_inference">
-                    plugin_pruned_at_inference (0 ms tax)
+                    Removed at runtime (0 ms extra wait)
                   </option>
                   <option value="always_on_visual_expert">
-                    always_on_visual_expert (pays inference tax)
+                    Always running (adds extra wait every step)
                   </option>
-                  <option value="no_visual_expert">no_visual_expert (baseline WAM)</option>
+                  <option value="no_visual_expert">No vision expert (baseline planner)</option>
                 </select>
               </div>
 
               <div className="slider-row">
                 <div className="slider-head">
-                  <label htmlFor="emb-video-hrs">Unlabeled Video Hours</label>
+                  <label htmlFor="emb-video-hrs">Unlabeled Driving Video</label>
                   <span className="slider-val num">{embodiedParams.unlabeled_video_hours} hrs</span>
                 </div>
                 <input
@@ -1054,7 +1059,7 @@ export default function Sheet06PipelinePage() {
 
               <div className="slider-row">
                 <div className="slider-head">
-                  <label htmlFor="emb-link-gbps">RoCEv2 Link Gbps</label>
+                  <label htmlFor="emb-link-gbps">Network Link Speed</label>
                   <span className="slider-val num">{embodiedParams.link_gbps} Gbps</span>
                 </div>
                 <input
@@ -1101,8 +1106,8 @@ export default function Sheet06PipelinePage() {
                 style={{ width: "100%", marginTop: 18 }}
               >
                 {embodiedLoading
-                  ? "Running 5-Plane Embodied Pipeline…"
-                  : "Run 5-Plane Embodied Pipeline"}
+                  ? "Running 5-Layer Control Pipeline…"
+                  : "Run 5-Layer Control Pipeline"}
               </button>
             </div>
 
@@ -1110,7 +1115,7 @@ export default function Sheet06PipelinePage() {
             <div style={{ display: "flex", flexDirection: "column", gap: 20, minWidth: 0 }}>
               {embodiedError && (
                 <div className="notice" style={{ borderColor: "#a23026", color: "#a23026" }}>
-                  <strong>Embodied Pipeline Error:</strong> {embodiedError}
+                  <strong>Control Pipeline Error:</strong> {embodiedError}
                 </div>
               )}
 
@@ -1126,9 +1131,9 @@ export default function Sheet06PipelinePage() {
                   }}
                 >
                   <div>
-                    <p className="eyebrow">5-Plane Embodied Verdict</p>
+                    <p className="eyebrow">5-Layer Control Result</p>
                     <h3 style={{ fontSize: 24, marginTop: 2 }}>
-                      Embodied Control-Cycle Waterfall
+                      Control-Cycle Wait-Time Breakdown
                     </h3>
                   </div>
                   <span
@@ -1142,7 +1147,7 @@ export default function Sheet06PipelinePage() {
                 {/* 3 Embodied KPI Tiles */}
                 <div className="grid g3" style={{ marginBottom: 18 }}>
                   <div className="card" style={{ padding: 14 }}>
-                    <span className="eyebrow">Control Cycle</span>
+                    <span className="eyebrow">Total Control Cycle</span>
                     <strong className="num" style={{ fontSize: 26, fontFamily: "Fraunces, serif" }}>
                       {embRes ? `${embRes.e2e_control_cycle_ms.toFixed(1)} ms` : "—"}
                     </strong>
@@ -1153,7 +1158,7 @@ export default function Sheet06PipelinePage() {
                     </span>
                   </div>
                   <div className="card" style={{ padding: 14 }}>
-                    <span className="eyebrow">Edge VRAM Ceiling</span>
+                    <span className="eyebrow">Peak Chip Memory</span>
                     <strong className="num" style={{ fontSize: 26, fontFamily: "Fraunces, serif" }}>
                       {embRes ? `${embRes.combined_peak_vram_gb.toFixed(1)} GB` : "—"}
                     </strong>
@@ -1166,20 +1171,20 @@ export default function Sheet06PipelinePage() {
                     >
                       {embRes
                         ? `Cap ${embRes.gpu_vram_cap_gb} GB (${embVramPct}%) · ${
-                            embRes.fits_edge_vram ? "FITS" : "OOM BREACH"
+                            embRes.fits_edge_vram ? "FITS" : "OVER LIMIT"
                           }`
-                        : "Edge VRAM cap"}
+                        : "Chip memory cap"}
                     </span>
                   </div>
                   <div className="card" style={{ padding: 14 }}>
                     <span className="eyebrow">Planning &amp; 3D Quality</span>
                     <strong className="num" style={{ fontSize: 26, fontFamily: "Fraunces, serif" }}>
-                      {embRes ? `${embRes.estimated_navhard_epdms.toFixed(1)} EPDMS` : "—"}
+                      {embRes ? `${embRes.estimated_navhard_epdms.toFixed(1)} score` : "—"}
                     </strong>
                     <span className="mono" style={{ fontSize: 12, color: "#5e5045" }}>
                       {embRes
-                        ? `${embRes.estimated_psnr_db.toFixed(2)} dB PSNR · ${embRes.kv_reduction_pct.toFixed(1)}% KV cut`
-                        : "NAVSIM + DL3DV"}
+                        ? `${embRes.estimated_psnr_db.toFixed(2)} dB image · ${embRes.kv_reduction_pct.toFixed(1)}% memory cut`
+                        : "Driving + 3D quality"}
                     </span>
                   </div>
                 </div>
@@ -1190,7 +1195,7 @@ export default function Sheet06PipelinePage() {
                   width="640"
                   height="246"
                   role="img"
-                  aria-label="5-stage embodied physical-AI control-cycle latency waterfall"
+                  aria-label="5-stage robot and driving control-cycle wait-time breakdown"
                   data-testid="embodied-waterfall-svg"
                   style={{
                     width: "100%",
@@ -1208,7 +1213,7 @@ export default function Sheet06PipelinePage() {
                     fill="#5e5045"
                     letterSpacing="0.8"
                   >
-                    EMBODIED STAGE (L1 → L5)
+                    CONTROL STAGE (L1 → L5)
                   </text>
                   <text
                     x="184"
@@ -1218,7 +1223,7 @@ export default function Sheet06PipelinePage() {
                     fill="#5e5045"
                     letterSpacing="0.8"
                   >
-                    CONTROL-CYCLE WATERFALL (MS)
+                    CONTROL-CYCLE WAIT TIME (MS)
                   </text>
                   <text
                     x="624"
@@ -1303,7 +1308,7 @@ export default function Sheet06PipelinePage() {
                     fontSize="10"
                     fill="#9b4019"
                   >
-                    RUST BAR = DOMINANT BOTTLENECK · BUDGET {embRes?.control_budget_ms ?? 100} MS
+                    RUST BAR = SLOWEST STAGE · BUDGET {embRes?.control_budget_ms ?? 100} MS
                   </text>
                   <text
                     x="624"
@@ -1313,19 +1318,19 @@ export default function Sheet06PipelinePage() {
                     fontSize="10"
                     fill="#5e5045"
                   >
-                    CYCLE SUM: {totalEmbodiedMs.toFixed(1)} ms
+                    CYCLE TOTAL: {totalEmbodiedMs.toFixed(1)} ms
                   </text>
                 </svg>
 
                 {embRes && (
                   <div className="grid g2" style={{ marginTop: 18 }}>
                     <div className="card" style={{ padding: 14 }}>
-                      <span className="eyebrow">Dominant Bottleneck</span>
+                      <span className="eyebrow">Slowest Stage (Main Bottleneck)</span>
                       <span className="badge rust" style={{ alignSelf: "flex-start" }}>
                         {embRes.dominant_bottleneck_layer}
                       </span>
                       <p style={{ fontSize: 14, color: "#211a16" }}>
-                        Workspace: <code>{embRes.workspace_id}</code> · GPU:{" "}
+                        Workspace: <code>{embRes.workspace_id}</code> · Chip:{" "}
                         <code>{embRes.gpu_tier}</code>
                       </p>
                     </div>
@@ -1339,7 +1344,7 @@ export default function Sheet06PipelinePage() {
                 {embRes?.disproof_condition && (
                   <div className="notice falsifier" style={{ marginTop: 16 }}>
                     <p className="eyebrow" style={{ color: "#9b4019" }}>
-                      Disproof Condition (What Would Prove This Wrong)
+                      What Would Prove This Wrong
                     </p>
                     <p style={{ margin: "6px 0 0", fontSize: 14, color: "#211a16" }}>
                       {embRes.disproof_condition}
@@ -1358,7 +1363,7 @@ export default function Sheet06PipelinePage() {
                     gap: 8,
                   }}
                 >
-                  <strong>BOUNDED DECISION RECEIPT (EMBODIED 5-PLANE)</strong>
+                  <strong>SHA-256 DECISION RECEIPT (5-LAYER CONTROL)</strong>
                   <span>
                     hardware_validated: {String(embRes?.hardware_validated ?? false)} ·
                     claims_allowed: {String(embRes?.claims_allowed ?? false)} · status:{" "}
@@ -1386,7 +1391,7 @@ export default function Sheet06PipelinePage() {
         </div>
       </section>
 
-      {/* Section B: Predicted-vs-Observed Cluster Telemetry Calibration */}
+      {/* Section B: Predicted-vs-Observed Cluster Log Calibration */}
       <section className="band band-sand">
         <div className="wrap">
           <div
@@ -1400,14 +1405,14 @@ export default function Sheet06PipelinePage() {
             }}
           >
             <div>
-              <p className="eyebrow">Section B · Live Telemetry Calibration</p>
+              <p className="eyebrow">Section B · Check Against Real Server Logs</p>
               <h2 style={{ marginTop: 4 }}>
-                <Accent text="Compare *Zero-GPU prediction* against ingested cluster traces." />
+                <Accent text="Compare *CPU predictions* against real cluster logs." />
               </h2>
               <p className="lead">
-                Keep analytical predictions strictly separate from observed hardware counters. Any
-                TTFT or TPOT residual beyond 15% flags model drift and outputs a plain-language
-                diagnosis.
+                Keep equation estimates strictly separate from real hardware readings. If actual
+                wait before the first word or between output words differs by more than 15%, this
+                flags model drift in plain language.
               </p>
             </div>
             {telemetryMode === "manual" ? (
@@ -1417,7 +1422,7 @@ export default function Sheet06PipelinePage() {
                 data-testid="load-sample-trace-btn"
                 onClick={handleLoadSampleTrace}
               >
-                Load Sample vLLM/NIC Trace
+                Load Sample Server Log
               </button>
             ) : (
               <button
@@ -1426,7 +1431,7 @@ export default function Sheet06PipelinePage() {
                 data-testid="load-sample-prom-btn"
                 onClick={handleLoadSampleProm}
               >
-                Load Sample vLLM /metrics
+                Load Sample /metrics Log
               </button>
             )}
           </div>
@@ -1439,7 +1444,7 @@ export default function Sheet06PipelinePage() {
               data-testid="manual-metrics-tab"
               onClick={() => setTelemetryMode("manual")}
             >
-              Manual Metrics
+              Manual Numbers
             </button>
             <button
               type="button"
@@ -1447,7 +1452,7 @@ export default function Sheet06PipelinePage() {
               data-testid="raw-trace-tab"
               onClick={() => setTelemetryMode("raw")}
             >
-              Raw Prometheus / JSON Trace
+              Raw Prometheus / JSON Log
             </button>
           </div>
 
@@ -1456,15 +1461,15 @@ export default function Sheet06PipelinePage() {
             <div className="sheet">
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
                 <div>
-                  <p className="eyebrow">Ingested Cluster Trace</p>
+                  <p className="eyebrow">Observed Server Log</p>
                   <h3 style={{ fontSize: 22, marginTop: 4 }}>
                     {telemetryMode === "manual"
-                      ? "OBSERVED (Manual Counters)"
-                      : "OBSERVED (Raw /metrics or JSON)"}
+                      ? "Observed (Manual Numbers)"
+                      : "Observed (Raw /metrics or JSON)"}
                   </h3>
                 </div>
                 <span className="badge">
-                  {telemetryMode === "manual" ? "INPUT TRACE" : "RAW PARSER"}
+                  {telemetryMode === "manual" ? "MANUAL INPUT" : "RAW PARSER"}
                 </span>
               </div>
 
@@ -1484,7 +1489,7 @@ export default function Sheet06PipelinePage() {
                         className="mono"
                         style={{ fontSize: 12, color: "#5e5045", display: "block", marginBottom: 4 }}
                       >
-                        Source Kind
+                        Log Source Type
                       </label>
                       <select
                         id="cal-source-kind"
@@ -1509,7 +1514,7 @@ export default function Sheet06PipelinePage() {
                         className="mono"
                         style={{ fontSize: 12, color: "#5e5045", display: "block", marginBottom: 4 }}
                       >
-                        Cluster Label
+                        Cluster Name
                       </label>
                       <input
                         id="cal-cluster-label"
@@ -1525,7 +1530,7 @@ export default function Sheet06PipelinePage() {
                         className="mono"
                         style={{ fontSize: 12, color: "#5e5045", display: "block", marginBottom: 4 }}
                       >
-                        Observed TTFT (ms)
+                        Observed Wait Before 1st Word (ms)
                       </label>
                       <input
                         id="cal-obs-ttft"
@@ -1546,7 +1551,7 @@ export default function Sheet06PipelinePage() {
                         className="mono"
                         style={{ fontSize: 12, color: "#5e5045", display: "block", marginBottom: 4 }}
                       >
-                        Observed TPOT (ms)
+                        Observed Wait Between Words (ms)
                       </label>
                       <input
                         id="cal-obs-tpot"
@@ -1567,7 +1572,7 @@ export default function Sheet06PipelinePage() {
                         className="mono"
                         style={{ fontSize: 12, color: "#5e5045", display: "block", marginBottom: 4 }}
                       >
-                        Observed GPU Util (%)
+                        Observed Chip Load (%)
                       </label>
                       <input
                         id="cal-obs-gpu"
@@ -1589,7 +1594,7 @@ export default function Sheet06PipelinePage() {
                         className="mono"
                         style={{ fontSize: 12, color: "#5e5045", display: "block", marginBottom: 4 }}
                       >
-                        Observed RDMA (Gbps)
+                        Observed Chip-to-Chip Network (Gbps)
                       </label>
                       <input
                         id="cal-obs-rdma"
@@ -1613,7 +1618,7 @@ export default function Sheet06PipelinePage() {
                     onClick={() => void handleCalibrate()}
                     style={{ width: "100%", marginTop: 18 }}
                   >
-                    {calLoading ? "Running Residual Calibration…" : "Run Residual Calibration"}
+                    {calLoading ? "Checking Prediction Error…" : "Compare Predicted vs. Observed"}
                   </button>
                 </>
               ) : (
@@ -1651,7 +1656,7 @@ export default function Sheet06PipelinePage() {
                         className="mono"
                         style={{ fontSize: 12, color: "#5e5045", display: "block", marginBottom: 4 }}
                       >
-                        Source Kind
+                        Log Source Type
                       </label>
                       <select
                         id="raw-source-kind"
@@ -1676,7 +1681,7 @@ export default function Sheet06PipelinePage() {
                         className="mono"
                         style={{ fontSize: 12, color: "#5e5045", display: "block", marginBottom: 4 }}
                       >
-                        Cluster Label
+                        Cluster Name
                       </label>
                       <input
                         id="raw-cluster-label"
@@ -1693,7 +1698,7 @@ export default function Sheet06PipelinePage() {
                       className="mono"
                       style={{ fontSize: 12, color: "#5e5045", display: "block", marginBottom: 4 }}
                     >
-                      Raw Prometheus /metrics or JSON Trace Payload
+                      Raw Prometheus /metrics or JSON Log
                     </label>
                     <textarea
                       id="raw-trace-payload"
@@ -1701,7 +1706,7 @@ export default function Sheet06PipelinePage() {
                       rows={8}
                       value={rawPayload}
                       onChange={(e) => setRawPayload(e.target.value)}
-                      placeholder="Paste Prometheus /metrics lines (vllm:time_to_first_token_seconds, DCGM_FI_DEV_GPU_UTIL, pts_rdma_gbps) or click 'Load Sample vLLM /metrics' above..."
+                      placeholder="Paste Prometheus /metrics lines or click 'Load Sample /metrics Log' above..."
                       style={{
                         font: "400 12px/1.5 'JetBrains Mono', monospace",
                         color: "#211a16",
@@ -1723,7 +1728,7 @@ export default function Sheet06PipelinePage() {
                     onClick={() => void handleRawIngest()}
                     style={{ width: "100%", marginTop: 14 }}
                   >
-                    {calLoading ? "Parsing & Calibrating…" : "Parse & Calibrate Raw Trace"}
+                    {calLoading ? "Parsing & Comparing…" : "Parse Log & Check Prediction Error"}
                   </button>
                 </>
               )}
@@ -1733,7 +1738,7 @@ export default function Sheet06PipelinePage() {
             <div className="sheet" data-testid="calibration-result">
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
                 <div>
-                  <p className="eyebrow">Residual Analysis</p>
+                  <p className="eyebrow">Prediction Error Check</p>
                   <h3 style={{ fontSize: 22, marginTop: 4 }}>Predicted vs. Observed</h3>
                 </div>
                 {calResp ? (
@@ -1741,7 +1746,7 @@ export default function Sheet06PipelinePage() {
                     {calResp.calibration_status}
                   </span>
                 ) : (
-                  <span className="ghosttag">AWAITING CALIBRATION</span>
+                  <span className="ghosttag">NOT CHECKED YET</span>
                 )}
               </div>
 
@@ -1758,15 +1763,15 @@ export default function Sheet06PipelinePage() {
                   style={{ marginTop: 14, background: "#f4ede1", padding: "10px 14px" }}
                 >
                   <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", gap: 8, alignItems: "center" }}>
-                    <span className="eyebrow">Parsed Raw Trace</span>
+                    <span className="eyebrow">Parsed Raw Log</span>
                     <span className="badge rust">
                       {rawParsed.detected_format} · {rawParsed.parsed_metric_count} metrics
                     </span>
                   </div>
                   <p className="mono" style={{ margin: "6px 0 0", fontSize: 12, color: "#211a16" }}>
-                    TTFT: <strong>{rawParsed.observed_ttft_ms.toFixed(2)} ms</strong> · TPOT:{" "}
-                    <strong>{rawParsed.observed_tpot_ms.toFixed(2)} ms</strong> · GPU Util:{" "}
-                    <strong>{rawParsed.observed_gpu_util_pct.toFixed(1)}%</strong> · RDMA:{" "}
+                    First-word wait: <strong>{rawParsed.observed_ttft_ms.toFixed(2)} ms</strong> · Between-word wait:{" "}
+                    <strong>{rawParsed.observed_tpot_ms.toFixed(2)} ms</strong> · Chip load:{" "}
+                    <strong>{rawParsed.observed_gpu_util_pct.toFixed(1)}%</strong> · Network:{" "}
                     <strong>{rawParsed.observed_rdma_gbps.toFixed(1)} Gbps</strong>
                   </p>
                 </div>
@@ -1777,15 +1782,15 @@ export default function Sheet06PipelinePage() {
                   <thead>
                     <tr>
                       <th>Metric</th>
-                      <th>PREDICTED (Zero-GPU Sim)</th>
-                      <th>OBSERVED (Ingested Trace)</th>
-                      <th>Residual / Error</th>
+                      <th>Predicted (CPU Equations)</th>
+                      <th>Observed (Real Log)</th>
+                      <th>Difference / Error</th>
                     </tr>
                   </thead>
                   <tbody>
                     <tr>
                       <td>
-                        <strong>TTFT p99</strong>
+                        <strong>Wait Before First Word (p99)</strong>
                       </td>
                       <td className="mono num">
                         {res ? `${res.e2e_ttft_p99_ms.toFixed(2)} ms` : "—"}
@@ -1799,7 +1804,7 @@ export default function Sheet06PipelinePage() {
                     </tr>
                     <tr>
                       <td>
-                        <strong>TPOT p99</strong>
+                        <strong>Wait Between Output Words (p99)</strong>
                       </td>
                       <td className="mono num">
                         {res ? `${res.e2e_tpot_p99_ms.toFixed(2)} ms` : "—"}
@@ -1835,8 +1840,8 @@ export default function Sheet06PipelinePage() {
                 </div>
               ) : (
                 <p style={{ marginTop: 16, fontSize: 14, color: "#5e5045" }}>
-                  Load a sample trace or paste raw Prometheus /metrics on the left, then run
-                  calibration to compute signed residuals and detect model drift.
+                  Load a sample log or paste raw Prometheus /metrics on the left, then compare
+                  predictions against real numbers to check for model drift.
                 </p>
               )}
             </div>
