@@ -34,14 +34,14 @@ const CANARY_STAGES: readonly StageMeta[] = [
   {
     key: "CANARY_5PCT",
     pct: "5%",
-    label: "5% Canary",
-    subtitle: "Single-rack slice · tight SLO",
+    label: "5% Test Slice",
+    subtitle: "Single-rack slice · tight wait limit",
   },
   {
     key: "CANARY_25PCT",
     pct: "25%",
     label: "25% Regional",
-    subtitle: "Regional pool · RDMA check",
+    subtitle: "Regional pool · memory-copy check",
   },
   {
     key: "FLEET_100PCT",
@@ -52,9 +52,9 @@ const CANARY_STAGES: readonly StageMeta[] = [
 ];
 
 const DEFAULT_CREATE_FORM: CreateRolloutRequest = {
-  name: "xPyD + 70% SLM + 400GbE Canary",
-  candidate_label: "disaggregated_xpyd · 70% SLM · INT4 · 400GbE",
-  baseline_label: "colocated · 0% SLM · FP16 · 100GbE",
+  name: "Split Prompt/Word Servers + 70% Small Model + 400 Gbps",
+  candidate_label: "split prompt/word servers · 70% small model · 4-bit · 400 Gbps",
+  baseline_label: "shared servers · 0% small model · 16-bit · 100 Gbps",
   guardrails: {
     max_ttft_ms: 250,
     max_tpot_ms: 35,
@@ -124,7 +124,7 @@ function CanaryPipelineSvg({ rollout }: { rollout: RolloutRecord | null }) {
       width={W}
       height={H}
       role="img"
-      aria-label="4-Stage Canary Progression Pipeline: 0% Shadow, 5% Canary, 25% Regional, 100% Fleet"
+      aria-label="4-Stage Staged Test Rollout Pipeline: 0% Shadow, 5% Test Slice, 25% Regional, 100% Fleet"
       data-testid="rollout-stage-svg"
       style={{ display: "block", width: "100%", height: "auto" }}
     >
@@ -148,7 +148,7 @@ function CanaryPipelineSvg({ rollout }: { rollout: RolloutRecord | null }) {
         fontSize="11"
         letterSpacing="0.8"
       >
-        CANARY PROGRESSION PIPELINE · FROZEN SLO GUARDRAILS
+        STAGED TEST ROLLOUT PIPELINE · FROZEN WAIT &amp; ERROR LIMITS
       </text>
       <text
         x={W - 20}
@@ -319,7 +319,7 @@ function CanaryPipelineSvg({ rollout }: { rollout: RolloutRecord | null }) {
             fontWeight="500"
             letterSpacing="0.8"
           >
-            ROLLED BACK — AUTOMATIC SLO WATCHDOG RESTORED BASELINE TRAFFIC
+            ROLLED BACK — AUTOMATIC WATCHDOG RESTORED BASELINE TRAFFIC
           </text>
         </g>
       )}
@@ -340,7 +340,7 @@ export default function Sheet08RolloutPage() {
   // Watchdog source kind + manual rollback reason
   const [sourceKind, setSourceKind] = useState<TelemetrySourceKind>("synthetic_replay");
   const [rollbackReason, setRollbackReason] = useState(
-    "Operator-initiated safety rollback pending live NIC counter verification."
+    "Operator-initiated safety rollback pending live network card counter verification."
   );
 
   // Latest receipt, evaluation, and passport state
@@ -404,7 +404,7 @@ export default function Sheet08RolloutPage() {
       setLastReceipt(res.receipt);
       setLastLedgerHead(res.ledger_head);
     } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : "Failed to create canary rollout plan.");
+      setErrorMsg(err instanceof Error ? err.message : "Failed to create staged rollout plan.");
     } finally {
       setBusyAction(null);
     }
@@ -562,22 +562,22 @@ export default function Sheet08RolloutPage() {
             }}
           >
             <div style={{ maxWidth: 740, minWidth: 0 }}>
-              <p className="eyebrow">Sheet 08 / 08 · Fleet Rollout &amp; Canary SLO Watchdog</p>
+              <p className="eyebrow">Sheet 08 / 08 · Staged Rollout &amp; Automatic Watchdog</p>
               <h1 style={{ marginTop: 10 }}>
-                <Accent text="Promote across *four canary stages*, roll back on the first breach." />
+                <Accent text="Promote across *four staged test steps*, roll back on the first breach." />
               </h1>
               <p className="lead">
-                Every winning architecture from Sheet 07 enters the fleet behind frozen Service
-                Level Objective (SLO) guardrails: 0% Shadow, 5% Canary, 25% Regional, and 100%
-                Fleet. If observed Time-to-First-Token (TTFT), Time-Per-Output-Token (TPOT), error
-                rate, or RDMA packet drops cross the ceiling, the watchdog automatically restores
-                baseline traffic and stamps a SHA-256 receipt with the next physical evidence task.
+                Every winning setup from Sheet 07 enters the fleet through a staged test rollout
+                (0% → 5% → 25% → 100%) behind frozen wait and error limits. If observed wait before
+                first word, wait between output words, error rate, or server memory copy packet
+                drops cross the limit, the watchdog automatically restores baseline traffic and
+                stamps a SHA-256 receipt with the next physical evidence task.
               </p>
             </div>
 
             <TitleBlock
               sheet="SHEET 08 / 08"
-              title="Fleet Rollout & Watchdog"
+              title="Staged Rollout & Watchdog"
               rev="REV 4.0"
               date="2026-12"
               status="ZERO-GPU SIM"
@@ -587,7 +587,7 @@ export default function Sheet08RolloutPage() {
 
           <div className="grid g3" style={{ marginTop: 32 }}>
             <div className="kpi-card">
-              <p className="eyebrow">Tracked Canary Plans</p>
+              <p className="eyebrow">Tracked Staged Plans</p>
               <div className="kpi-val num">{rollouts.length}</div>
               <p className="kpi-sub">
                 Persisted rollout state machines with append-only transition logs.
@@ -617,7 +617,7 @@ export default function Sheet08RolloutPage() {
         </div>
       </section>
 
-      {/* Visual 4-Stage Canary Progression SVG Band */}
+      {/* Visual 4-Stage Staged Rollout Progression SVG Band */}
       <section className="band band-tight">
         <div className="wrap">
           <div className="sheet">
@@ -632,9 +632,9 @@ export default function Sheet08RolloutPage() {
               }}
             >
               <div>
-                <p className="eyebrow">Architectural Progression · 4-Gate State Machine</p>
+                <p className="eyebrow">Staged Test Rollout · 4-Gate State Machine</p>
                 <h2 style={{ marginTop: 4, fontSize: "clamp(22px, 2.4vw, 30px)" }}>
-                  {selectedRollout ? selectedRollout.name : "Canary Rollout Pipeline"}
+                  {selectedRollout ? selectedRollout.name : "Staged Test Rollout Pipeline"}
                 </h2>
               </div>
               {selectedRollout && (
@@ -651,8 +651,8 @@ export default function Sheet08RolloutPage() {
 
             <div className="figfoot">
               <p className="cap">
-                Green (#266541): passed gate · Rust (#9b4019): active canary gate · Red (#a23026):
-                breach detected &amp; automatic rollback to baseline.
+                Green (#266541): passed gate · Rust (#9b4019): active rollout gate · Red (#a23026):
+                limit breached &amp; automatic rollback to baseline.
               </p>
               <span className="mono" style={{ fontSize: 12, color: "#5e5045" }}>
                 0% → 5% → 25% → 100%
@@ -681,7 +681,7 @@ export default function Sheet08RolloutPage() {
           )}
 
           <div className="split-bench">
-            {/* LEFT COLUMN: Rollout List + Create New Canary Plan */}
+            {/* LEFT COLUMN: Rollout List + Create New Staged Plan */}
             <div style={{ display: "flex", flexDirection: "column", gap: 20, minWidth: 0 }}>
               {/* Existing Rollouts */}
               <div className="card">
@@ -710,7 +710,7 @@ export default function Sheet08RolloutPage() {
 
                 {rollouts.length === 0 && !loadingList ? (
                   <p style={{ fontSize: 14 }}>
-                    No rollout plans recorded yet. Create a new canary plan below to start the
+                    No rollout plans recorded yet. Create a new staged test plan below to start the
                     watchdog.
                   </p>
                 ) : (
@@ -768,12 +768,12 @@ export default function Sheet08RolloutPage() {
                 )}
               </div>
 
-              {/* Create New Canary Plan */}
+              {/* Create New Staged Rollout Plan */}
               <div className="card">
                 <p className="eyebrow">Stage 00 · New Promotion Plan</p>
-                <h3>Create Canary Plan</h3>
+                <h3>Create Staged Rollout Plan</h3>
                 <p style={{ fontSize: 14 }}>
-                  Freeze your SLO ceilings once at Shadow 0%. Every subsequent promotion gate is
+                  Freeze your wait and error limits once at 0% Shadow. Every promotion gate is
                   checked against these exact limits.
                 </p>
 
@@ -791,7 +791,7 @@ export default function Sheet08RolloutPage() {
 
                   <label style={{ display: "flex", flexDirection: "column", gap: 4 }}>
                     <span className="mono" style={{ fontSize: 12, color: "#5e5045" }}>
-                      Candidate Architecture
+                      Candidate Setup
                     </span>
                     <input
                       type="text"
@@ -804,7 +804,7 @@ export default function Sheet08RolloutPage() {
 
                   <label style={{ display: "flex", flexDirection: "column", gap: 4 }}>
                     <span className="mono" style={{ fontSize: 12, color: "#5e5045" }}>
-                      Baseline Architecture
+                      Baseline Setup
                     </span>
                     <input
                       type="text"
@@ -818,7 +818,7 @@ export default function Sheet08RolloutPage() {
                   <div className="grid g2" style={{ gap: 10 }}>
                     <label style={{ display: "flex", flexDirection: "column", gap: 4 }}>
                       <span className="mono" style={{ fontSize: 11, color: "#5e5045" }}>
-                        Max TTFT (ms)
+                        Max Wait Before First Word (ms)
                       </span>
                       <input
                         type="text"
@@ -837,7 +837,7 @@ export default function Sheet08RolloutPage() {
                     </label>
                     <label style={{ display: "flex", flexDirection: "column", gap: 4 }}>
                       <span className="mono" style={{ fontSize: 11, color: "#5e5045" }}>
-                        Max TPOT (ms)
+                        Max Wait Between Words (ms)
                       </span>
                       <input
                         type="text"
@@ -875,7 +875,7 @@ export default function Sheet08RolloutPage() {
                     </label>
                     <label style={{ display: "flex", flexDirection: "column", gap: 4 }}>
                       <span className="mono" style={{ fontSize: 11, color: "#5e5045" }}>
-                        Max RDMA Drop (%)
+                        Max Server Memory Copy Drop (%)
                       </span>
                       <input
                         type="text"
@@ -902,7 +902,9 @@ export default function Sheet08RolloutPage() {
                     disabled={busyAction !== null}
                     style={{ marginTop: 4, whiteSpace: "normal", textAlign: "center" }}
                   >
-                    {busyAction === "create" ? "Creating Canary Plan…" : "Create New Canary Plan"}
+                    {busyAction === "create"
+                      ? "Creating Staged Plan…"
+                      : "Create New Staged Rollout Plan"}
                   </button>
                 </div>
               </div>
@@ -913,10 +915,10 @@ export default function Sheet08RolloutPage() {
               {!selectedRollout ? (
                 <div className="card">
                   <p className="eyebrow">Watchdog Inspector</p>
-                  <h3>Select or create a canary plan</h3>
+                  <h3>Select or create a staged rollout plan</h3>
                   <p>
-                    Click <strong>Create New Canary Plan</strong> on the left to initialize a
-                    Shadow 0% deployment and run the SLO watchdog.
+                    Click <strong>Create New Staged Rollout Plan</strong> on the left to initialize
+                    a 0% Shadow test and run the automatic watchdog.
                   </p>
                 </div>
               ) : (
@@ -957,7 +959,7 @@ export default function Sheet08RolloutPage() {
                     {/* Frozen Guardrails Grid */}
                     <div style={{ marginTop: 8 }}>
                       <p className="eyebrow" style={{ marginBottom: 8 }}>
-                        Frozen SLO Guardrails
+                        Frozen Wait &amp; Error Limits
                       </p>
                       <div className="grid g4" style={{ gap: 10 }}>
                         <div
@@ -969,7 +971,7 @@ export default function Sheet08RolloutPage() {
                           }}
                         >
                           <div className="mono" style={{ fontSize: 11, color: "#5e5045" }}>
-                            MAX TTFT
+                            MAX FIRST-WORD WAIT
                           </div>
                           <div className="mono num" style={{ fontSize: 18, fontWeight: 500 }}>
                             {selectedRollout.guardrails.max_ttft_ms} ms
@@ -984,7 +986,7 @@ export default function Sheet08RolloutPage() {
                           }}
                         >
                           <div className="mono" style={{ fontSize: 11, color: "#5e5045" }}>
-                            MAX TPOT
+                            MAX BETWEEN-WORDS WAIT
                           </div>
                           <div className="mono num" style={{ fontSize: 18, fontWeight: 500 }}>
                             {selectedRollout.guardrails.max_tpot_ms} ms
@@ -1014,7 +1016,7 @@ export default function Sheet08RolloutPage() {
                           }}
                         >
                           <div className="mono" style={{ fontSize: 11, color: "#5e5045" }}>
-                            MAX RDMA DROP
+                            MAX MEMORY-COPY DROP
                           </div>
                           <div className="mono num" style={{ fontSize: 18, fontWeight: 500 }}>
                             {selectedRollout.guardrails.max_rdma_drop_pct}%
@@ -1036,12 +1038,12 @@ export default function Sheet08RolloutPage() {
                       }}
                     >
                       <div>
-                        <p className="eyebrow">SLO Watchdog Gate Evaluator</p>
+                        <p className="eyebrow">Automatic Watchdog Gate Evaluator</p>
                         <h3 style={{ marginTop: 4 }}>1-Click Gate Simulation</h3>
                       </div>
                       <label style={{ display: "flex", alignItems: "center", gap: 8 }}>
                         <span className="mono" style={{ fontSize: 12, color: "#5e5045" }}>
-                          Telemetry Source
+                          Measurement Source
                         </span>
                         <select
                           value={sourceKind}
@@ -1050,18 +1052,18 @@ export default function Sheet08RolloutPage() {
                           }
                           style={{ width: "auto", minWidth: 165, minHeight: 36 }}
                         >
-                          <option value="synthetic_replay">synthetic_replay</option>
-                          <option value="vllm_trace">vllm_trace</option>
-                          <option value="sglang_trace">sglang_trace</option>
-                          <option value="dcgm_nic_trace">dcgm_nic_trace</option>
+                          <option value="synthetic_replay">Simulated replay</option>
+                          <option value="vllm_trace">Serving log (vLLM)</option>
+                          <option value="sglang_trace">Serving log (SGLang)</option>
+                          <option value="dcgm_nic_trace">Chip &amp; network card log</option>
                         </select>
                       </label>
                     </div>
 
                     <p style={{ fontSize: 14 }}>
-                      Evaluate the active canary stage against either a clean telemetry window
-                      (promotes to the next stage) or a TTFT + RDMA packet-drop breach (triggers
-                      automatic rollback).
+                      Evaluate the active rollout stage against either a clean measurement window
+                      (promotes to the next stage) or a first-word wait + server memory copy drop
+                      breach (triggers automatic rollback).
                     </p>
 
                     <div style={{ display: "flex", flexWrap: "wrap", gap: 10, marginTop: 4 }}>
@@ -1166,7 +1168,7 @@ export default function Sheet08RolloutPage() {
                             Watchdog Decision · {lastEvaluation.action}
                           </p>
                           <p style={{ margin: "6px 0 0", color: "#211a16", fontSize: 14 }}>
-                            All four SLO guardrails passed. Promoted to{" "}
+                            All four wait and error limits passed. Promoted to{" "}
                             <strong className="mono">{lastEvaluation.next_stage}</strong> (status:{" "}
                             <span className="mono">{lastEvaluation.status}</span>).
                           </p>

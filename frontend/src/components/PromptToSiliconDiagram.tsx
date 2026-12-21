@@ -21,55 +21,55 @@ const LAYERS: StackLayer[] = [
     id: "l1",
     code: "L1",
     name: "Wire & Transport",
-    shortDesc: "Client TCP / QUIC / TLS & Congestion Control",
+    shortDesc: "Early queue warning & signed route checks",
     course: "CS144 · Networking",
     whyQuestion:
-      "Why does a single bloated router queue stall interactive token streaming even when average link bandwidth looks free?",
+      "Why does one full router queue stall live word streaming even when the cable looks mostly free?",
     fundamentalLimit: "waiting_or_movement",
     keyLever:
-      "Explicit Congestion Notification (ECN), Low-Latency Low-Loss Scalable throughput (L4S) queues, and Route Origin Validation (RPKI).",
+      "Early queue warning marks, low-wait network queues, and signed route checks that drop fake path announcements.",
     benchTab: "fabric",
     sotaPlane: "fabric",
   },
   {
     id: "l2",
     code: "L2",
-    name: "Routing & Cascade",
-    shortDesc: "RouteLLM SLM/LLM Router & Radix Prefix Cache",
-    course: "SLM Serving · Cascades",
+    name: "Routing & Prefix Reuse",
+    shortDesc: "Small-to-large model routing & prefix reuse",
+    course: "Small Model Routing",
     whyQuestion:
-      "Why pay frontier GPU memory bandwidth on routine prompts when a small language model answers 70% of requests with matching quality?",
+      "Why spend large-chip memory speed on routine prompts when a small model answers 70% of requests with matching quality?",
     fundamentalLimit: "incentive_or_proxy_gap",
     keyLever:
-      "Confidence-gated Small Language Model (SLM) cascade routing paired with Radix tree prefix cache reuse.",
+      "Confidence-checked routing to a small model paired with shared prompt-prefix memory reuse.",
     benchTab: "slm",
     sotaPlane: "slm",
   },
   {
     id: "l3",
     code: "L3",
-    name: "Disaggregated Serving",
-    shortDesc: "xPyD Prefill/Decode GPUs & EAGLE-3 Speculative Draft",
-    course: "CMU 11-868 · LLM Inference",
+    name: "Split Serving Pools",
+    shortDesc: "Split prompt-reading & word-writing chips",
+    course: "CMU 11-868 · Model Serving",
     whyQuestion:
-      "Why does mixing long prompt prefill with token-by-token decode on the same GPU break Time-Between-Tokens targets?",
+      "Why does mixing long prompt reading with one-word-at-a-time writing on the same chip break smooth word pacing?",
     fundamentalLimit: "waiting_or_movement",
     keyLever:
-      "Disaggregated xPyD prefill-decode worker pools plus EAGLE-3 speculative draft verification to lift decode arithmetic intensity.",
+      "Split prompt-reading and word-writing chip pools plus fast draft-word guessing checked in parallel.",
     benchTab: "llm",
     sotaPlane: "llm",
   },
   {
     id: "l4",
     code: "L4",
-    name: "AI Fabric & KV Pool",
-    shortDesc: "RoCEv2 / RDMA Cross-Node KV Transfer & L4S AQM",
+    name: "Cluster Memory Network",
+    shortDesc: "Direct server-to-server memory copy",
     course: "CS144 + CMU 11-868",
     whyQuestion:
-      "When is moving a Key-Value (KV) cache over Remote Direct Memory Access (RDMA) faster than recomputing the prompt on local silicon?",
+      "When is copying saved prompt state across servers faster than recomputing the prompt on the local chip?",
     fundamentalLimit: "waiting_or_movement",
     keyLever:
-      "Zero-copy RDMA over Converged Ethernet v2 (RoCEv2) transfer budgeted against prefill FLOPs and Active Queue Management (AQM).",
+      "Direct server-to-server memory copy weighed against local compute time and active queue limits.",
     benchTab: "fabric",
     sotaPlane: "fabric",
   },
@@ -77,13 +77,13 @@ const LAYERS: StackLayer[] = [
     id: "l5",
     code: "L5",
     name: "Silicon Roofline",
-    shortDesc: "GPU HBM3 Bandwidth, SRAM Tiling & AWQ INT4/FP4",
-    course: "CMU 11-868 + SLM Edge",
+    shortDesc: "Chip main memory read speed & 4-bit weights",
+    course: "CMU 11-868 + Edge Chips",
     whyQuestion:
-      "Why do decode steps leave over 90% of tensor-core compute idle while waiting on High Bandwidth Memory (HBM3)?",
+      "Why do word-writing steps leave over 90% of chip math units idle while waiting on main memory?",
     fundamentalLimit: "boundary_constraint",
     keyLever:
-      "On-chip Static RAM (SRAM) FlashAttention tiling and Activation-aware Weight Quantization (AWQ INT4/FP4) to cut bytes moved per token.",
+      "Fast on-chip cache tiling and 4-bit weight compression to cut the bytes read for each output word.",
     benchTab: "slm",
     sotaPlane: "llm",
   },
@@ -330,7 +330,7 @@ export function PromptToSiliconDiagram() {
               prefetch={false}
               style={{ fontSize: 14, minHeight: 40 }}
             >
-              Open in 3-Plane Bench
+              Open in 5-Plane Bench
             </Link>
             <Link
               href={`/sota?plane=${active.sotaPlane}`}
@@ -338,7 +338,7 @@ export function PromptToSiliconDiagram() {
               prefetch={false}
               style={{ fontSize: 14, minHeight: 40 }}
             >
-              Inspect SOTA Topics
+              Inspect Research Topics
             </Link>
           </div>
         </aside>
@@ -347,7 +347,7 @@ export function PromptToSiliconDiagram() {
       <div className="figfoot">
         <p className="cap">
           Click any slab (L1–L5) to inspect its physical bottleneck and jump straight to the matching
-          Zero-GPU calculator or SOTA atlas slice.
+          Zero-GPU calculator or research catalog slice.
         </p>
         <span className="mono" style={{ fontSize: 12, color: "#5e5045" }}>
           VIEW: {exploded ? "EXPLODED (SEPARATED)" : "ASSEMBLED (COMPACT)"}

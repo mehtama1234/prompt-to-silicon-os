@@ -185,7 +185,7 @@ function BenchContent() {
               data-testid="tab-llm"
               onClick={() => setTab("llm")}
             >
-              Plane 1 · LLM Inference (CMU 11-868)
+              Plane 1 · Large Model Serving (CMU 11-868)
             </button>
             <button
               type="button"
@@ -195,7 +195,7 @@ function BenchContent() {
               data-testid="tab-slm"
               onClick={() => setTab("slm")}
             >
-              Plane 2 · SLM &amp; Cascade Serving
+              Plane 2 · Small Model Routing &amp; Edge Fit
             </button>
             <button
               type="button"
@@ -205,7 +205,7 @@ function BenchContent() {
               data-testid="tab-fabric"
               onClick={() => setTab("fabric")}
             >
-              Plane 3 · AI Fabric &amp; Networking (CS144)
+              Plane 3 · Server Network &amp; Queues (CS144)
             </button>
             <button
               type="button"
@@ -215,7 +215,7 @@ function BenchContent() {
               data-testid="tab-streaming3d"
               onClick={() => setTab("streaming_3d")}
             >
-              Plane 4 · Streaming 3D &amp; KV Compression (ReCoSplat)
+              Plane 4 · Live 3D Scene Memory Compression
             </button>
             <button
               type="button"
@@ -225,7 +225,7 @@ function BenchContent() {
               data-testid="tab-wammot"
               onClick={() => setTab("wam_mot")}
             >
-              Plane 5 · WAM MoT &amp; Expert Pruning (DriveMoT)
+              Plane 5 · Driving Planner &amp; Expert Removal
             </button>
           </div>
 
@@ -233,20 +233,37 @@ function BenchContent() {
             {/* Left Controls Column */}
             <div className="sheet">
               <p className="eyebrow">Control Deck</p>
-              <h2 style={{ fontSize: 24, marginTop: 4, marginBottom: 12 }}>
-                {tab === "llm" && "LLM Serving Parameters"}
-                {tab === "slm" && "SLM Cascade & Edge Parameters"}
-                {tab === "fabric" && "AI Fabric & Transport Parameters"}
-                {tab === "streaming_3d" && "ReCoSplat Online 3DGS Parameters"}
-                {tab === "wam_mot" && "DriveMoT World Action Parameters"}
+              <h2 style={{ fontSize: 24, marginTop: 4, marginBottom: 6 }}>
+                {tab === "llm" && "Large Model Serving Controls"}
+                {tab === "slm" && "Small Model Routing & Device Controls"}
+                {tab === "fabric" && "Server Network & Queue Controls"}
+                {tab === "streaming_3d" && "Live 3D Scene Compression Controls"}
+                {tab === "wam_mot" && "Driving Planner & Expert Controls"}
               </h2>
+              <p style={{ margin: "0 0 14px", fontSize: 14, color: "#5e5045" }}>
+                <strong>What this tab measures: </strong>
+                {tab === "llm" &&
+                  "How traffic load, prompt length, and chip layout change wait before the first word, wait between output words, and cost per million words."}
+                {tab === "slm" &&
+                  "How routing routine prompts to a smaller model and shrinking weight precision cut serving cost and fit inside a device's chip memory."}
+                {tab === "fabric" &&
+                  "Whether copying saved prompt memory across servers beats recomputing locally, how early queue control cuts wait, and whether signed route checks block bad routes."}
+                {tab === "streaming_3d" &&
+                  "How trimming saved camera-history memory keeps a live 3D scene builder inside the chip memory limit as new views stream in."}
+                {tab === "wam_mot" &&
+                  "How dropping an extra training-only visual module at run time removes added planning delay so a vehicle planner meets its control-loop deadline."}
+              </p>
 
               {tab === "llm" && (
                 <div>
                   <div className="slider-row">
                     <div className="slider-head">
-                      <label htmlFor="llm-mode">Serving Topology</label>
-                      <span className="slider-val">{llm.mode}</span>
+                      <label htmlFor="llm-mode">Server Chip Layout</label>
+                      <span className="slider-val">
+                        {llm.mode === "disaggregated_xpyd"
+                          ? "Split prompt/word chips"
+                          : "Shared chips"}
+                      </span>
                     </div>
                     <select
                       id="llm-mode"
@@ -258,14 +275,18 @@ function BenchContent() {
                         })
                       }
                     >
-                      <option value="disaggregated_xpyd">disaggregated_xpyd (Isolated P/D)</option>
-                      <option value="colocated">colocated (Shared GPUs)</option>
+                      <option value="disaggregated_xpyd">
+                        Split prompt-reading and word-writing chips
+                      </option>
+                      <option value="colocated">
+                        Shared chips (reading and writing on same chip)
+                      </option>
                     </select>
                   </div>
 
                   <div className="slider-row">
                     <div className="slider-head">
-                      <label htmlFor="llm-qps">Request Rate (QPS)</label>
+                      <label htmlFor="llm-qps">Requests Per Second</label>
                       <span className="slider-val num">{llm.qps} req/s</span>
                     </div>
                     <input
@@ -281,7 +302,7 @@ function BenchContent() {
 
                   <div className="slider-row">
                     <div className="slider-head">
-                      <label htmlFor="llm-tokens">Prompt Length (tokens)</label>
+                      <label htmlFor="llm-tokens">Prompt Length (words / tokens)</label>
                       <span className="slider-val num">{llm.prompt_tokens}</span>
                     </div>
                     <input
@@ -297,7 +318,7 @@ function BenchContent() {
 
                   <div className="slider-row">
                     <div className="slider-head">
-                      <label htmlFor="llm-kv">Prefix KV Cache Hit Rate</label>
+                      <label htmlFor="llm-kv">Saved Prompt Prefix Reuse Rate</label>
                       <span className="slider-val num">{Math.round(llm.kv_hit_rate * 100)}%</span>
                     </div>
                     <input
@@ -313,7 +334,7 @@ function BenchContent() {
 
                   <div className="slider-row">
                     <div className="slider-head">
-                      <label htmlFor="llm-batch">Decode Batch Size</label>
+                      <label htmlFor="llm-batch">Simultaneous Word-Writing Requests</label>
                       <span className="slider-val num">{llm.batch_size}</span>
                     </div>
                     <input
@@ -329,18 +350,18 @@ function BenchContent() {
 
                   <div className="slider-row">
                     <div className="slider-head">
-                      <label htmlFor="llm-tp">Tensor Parallel GPUs (TP)</label>
-                      <span className="slider-val num">{llm.tp_size} GPUs</span>
+                      <label htmlFor="llm-tp">Chips Splitting One Model</label>
+                      <span className="slider-val num">{llm.tp_size} chips</span>
                     </div>
                     <select
                       id="llm-tp"
                       value={llm.tp_size}
                       onChange={(e) => setLlm({ ...llm, tp_size: Number(e.target.value) })}
                     >
-                      <option value={1}>1 GPU</option>
-                      <option value={2}>2 GPUs</option>
-                      <option value={4}>4 GPUs</option>
-                      <option value={8}>8 GPUs</option>
+                      <option value={1}>1 chip</option>
+                      <option value={2}>2 chips</option>
+                      <option value={4}>4 chips</option>
+                      <option value={8}>8 chips</option>
                     </select>
                   </div>
                 </div>
@@ -350,7 +371,7 @@ function BenchContent() {
                 <div>
                   <div className="slider-row">
                     <div className="slider-head">
-                      <label htmlFor="slm-share">Traffic Routed to 7B SLM</label>
+                      <label htmlFor="slm-share">Traffic Handled by 7B Small Model</label>
                       <span className="slider-val num">{slm.slm_share_pct}%</span>
                     </div>
                     <input
@@ -366,7 +387,7 @@ function BenchContent() {
 
                   <div className="slider-row">
                     <div className="slider-head">
-                      <label htmlFor="slm-qps">Request Rate (QPS)</label>
+                      <label htmlFor="slm-qps">Requests Per Second</label>
                       <span className="slider-val num">{slm.qps} req/s</span>
                     </div>
                     <input
@@ -382,7 +403,7 @@ function BenchContent() {
 
                   <div className="slider-row">
                     <div className="slider-head">
-                      <label htmlFor="slm-quant">Weight Quantization</label>
+                      <label htmlFor="slm-quant">Model Weight Size (Bits per Number)</label>
                       <span className="slider-val num">{slm.quant_bits}-bit</span>
                     </div>
                     <select
@@ -392,15 +413,15 @@ function BenchContent() {
                         setSlm({ ...slm, quant_bits: Number(e.target.value) as 4 | 8 | 16 })
                       }
                     >
-                      <option value={4}>4-bit (AWQ / INT4)</option>
-                      <option value={8}>8-bit (FP8 / INT8)</option>
-                      <option value={16}>16-bit (FP16)</option>
+                      <option value={4}>4-bit (Quarter memory size)</option>
+                      <option value={8}>8-bit (Half memory size)</option>
+                      <option value={16}>16-bit (Full baseline size)</option>
                     </select>
                   </div>
 
                   <div className="slider-row">
                     <div className="slider-head">
-                      <label htmlFor="slm-alpha">EAGLE-3 Draft Acceptance (α)</label>
+                      <label htmlFor="slm-alpha">Draft-Word Guess Acceptance Rate</label>
                       <span className="slider-val num">{slm.eagle_alpha.toFixed(2)}</span>
                     </div>
                     <input
@@ -417,7 +438,15 @@ function BenchContent() {
                   <div className="slider-row">
                     <div className="slider-head">
                       <label htmlFor="slm-tier">Target Device Memory Tier</label>
-                      <span className="slider-val">{slm.device_tier}</span>
+                      <span className="slider-val">
+                        {slm.device_tier === "phone_8gb"
+                          ? "Phone 8 GB"
+                          : slm.device_tier === "laptop_16gb"
+                            ? "Laptop 16 GB"
+                            : slm.device_tier === "gpu_24gb"
+                              ? "Workstation 24 GB"
+                              : "Datacenter 80 GB"}
+                      </span>
                     </div>
                     <select
                       id="slm-tier"
@@ -431,8 +460,8 @@ function BenchContent() {
                     >
                       <option value="phone_8gb">Phone 8 GB (5.5 GB usable)</option>
                       <option value="laptop_16gb">Laptop 16 GB (12.0 GB usable)</option>
-                      <option value="gpu_24gb">Workstation GPU 24 GB (22.5 GB usable)</option>
-                      <option value="h100_80gb">H100 80 GB (76.0 GB usable)</option>
+                      <option value="gpu_24gb">Workstation Chip 24 GB (22.5 GB usable)</option>
+                      <option value="h100_80gb">Datacenter Chip 80 GB (76.0 GB usable)</option>
                     </select>
                   </div>
                 </div>
@@ -442,7 +471,7 @@ function BenchContent() {
                 <div>
                   <div className="slider-row">
                     <div className="slider-head">
-                      <label htmlFor="fab-link">RoCEv2 Link Speed (Gbps)</label>
+                      <label htmlFor="fab-link">Server Network Link Speed (Gbps)</label>
                       <span className="slider-val num">{fabric.link_gbps} Gbps</span>
                     </div>
                     <select
@@ -460,8 +489,8 @@ function BenchContent() {
 
                   <div className="slider-row">
                     <div className="slider-head">
-                      <label htmlFor="fab-bdp">Switch Buffer Depth (× BDP)</label>
-                      <span className="slider-val num">{fabric.buffer_bdp.toFixed(1)}× BDP</span>
+                      <label htmlFor="fab-bdp">Switch Buffer Size (multiples of in-flight data)</label>
+                      <span className="slider-val num">{fabric.buffer_bdp.toFixed(1)}×</span>
                     </div>
                     <input
                       id="fab-bdp"
@@ -476,7 +505,7 @@ function BenchContent() {
 
                   <div className="slider-row">
                     <div className="slider-head">
-                      <label htmlFor="fab-rtt">Base Round-Trip Time (RTT)</label>
+                      <label htmlFor="fab-rtt">Base Round-Trip Wire Delay</label>
                       <span className="slider-val num">{fabric.rtt_ms.toFixed(2)} ms</span>
                     </div>
                     <input
@@ -492,7 +521,7 @@ function BenchContent() {
 
                   <div className="slider-row">
                     <div className="slider-head">
-                      <label htmlFor="fab-kv">KV Cache Payload (GB)</label>
+                      <label htmlFor="fab-kv">Saved Prompt Memory Size to Copy (GB)</label>
                       <span className="slider-val num">{fabric.kv_gb.toFixed(2)} GB</span>
                     </div>
                     <input
@@ -508,7 +537,7 @@ function BenchContent() {
 
                   <div className="slider-row">
                     <div className="slider-head">
-                      <label htmlFor="fab-beta">Aggressive Flow Decrease (β)</label>
+                      <label htmlFor="fab-beta">Aggressive Sender Back-Off Factor</label>
                       <span className="slider-val num">{fabric.cheater_beta.toFixed(2)}</span>
                     </div>
                     <input
@@ -526,7 +555,7 @@ function BenchContent() {
 
                   <div className="slider-row">
                     <div className="slider-head">
-                      <label htmlFor="fab-rpki">RPKI Route Origin Validation</label>
+                      <label htmlFor="fab-rpki">Signed Route Origin Check</label>
                       <span className="slider-val">
                         {fabric.rpki_enabled ? "Enforced" : "Disabled"}
                       </span>
@@ -538,7 +567,7 @@ function BenchContent() {
                         checked={fabric.rpki_enabled}
                         onChange={(e) => setFabric({ ...fabric, rpki_enabled: e.target.checked })}
                       />
-                      <span style={{ fontSize: 14 }}>Drop invalid BGP origin announcements</span>
+                      <span style={{ fontSize: 14 }}>Drop unauthorized network route announcements</span>
                     </label>
                   </div>
                 </div>
@@ -548,7 +577,7 @@ function BenchContent() {
                 <div>
                   <div className="slider-row">
                     <div className="slider-head">
-                      <label htmlFor="s3d-views">Stream Length (Views)</label>
+                      <label htmlFor="s3d-views">Incoming Camera Views</label>
                       <span className="slider-val num">{streaming3d.num_views} views</span>
                     </div>
                     <input
@@ -566,8 +595,14 @@ function BenchContent() {
 
                   <div className="slider-row">
                     <div className="slider-head">
-                      <label htmlFor="s3d-kv-mode">KV Compression Mode</label>
-                      <span className="slider-val">{streaming3d.kv_compression_mode}</span>
+                      <label htmlFor="s3d-kv-mode">History Memory Compression Mode</label>
+                      <span className="slider-val">
+                        {streaming3d.kv_compression_mode === "hybrid_selective"
+                          ? "Hybrid selective"
+                          : streaming3d.kv_compression_mode === "early_truncation"
+                            ? "Early layers trimmed"
+                            : "Full uncompressed"}
+                      </span>
                     </div>
                     <select
                       id="s3d-kv-mode"
@@ -581,18 +616,18 @@ function BenchContent() {
                       }
                     >
                       <option value="hybrid_selective">
-                        hybrid_selective (Early Truncation + Chunk Selective)
+                        Hybrid selective (early layer trim + chunk selection)
                       </option>
                       <option value="early_truncation">
-                        early_truncation (Early Layers Pruned Only)
+                        Early layer trim only
                       </option>
-                      <option value="full_kv">full_kv (Uncompressed Baseline / AnySplat)</option>
+                      <option value="full_kv">Full uncompressed history baseline</option>
                     </select>
                   </div>
 
                   <div className="slider-row">
                     <div className="slider-head">
-                      <label htmlFor="s3d-rc">Render-and-Compare Conditioning</label>
+                      <label htmlFor="s3d-rc">Render-and-Compare Feedback</label>
                       <span className="slider-val">
                         {streaming3d.render_compare_enabled ? "Enabled" : "Disabled"}
                       </span>
@@ -610,15 +645,21 @@ function BenchContent() {
                         }
                       />
                       <span style={{ fontSize: 14 }}>
-                        Render accumulated Gaussians at estimated pose to close train/inference gap
+                        Render current 3D scene at estimated camera angle to prevent drift
                       </span>
                     </label>
                   </div>
 
                   <div className="slider-row">
                     <div className="slider-head">
-                      <label htmlFor="s3d-pose">Pose Mode</label>
-                      <span className="slider-val">{streaming3d.pose_mode}</span>
+                      <label htmlFor="s3d-pose">Camera Position &amp; Lens Knowledge</label>
+                      <span className="slider-val">
+                        {streaming3d.pose_mode === "unposed_uncalibrated"
+                          ? "Unknown position & lens"
+                          : streaming3d.pose_mode === "unposed_calibrated"
+                            ? "Known lens only"
+                            : "Known position & lens"}
+                      </span>
                     </div>
                     <select
                       id="s3d-pose"
@@ -631,20 +672,20 @@ function BenchContent() {
                       }
                     >
                       <option value="unposed_uncalibrated">
-                        unposed_uncalibrated (No Pose / No Intrinsics)
+                        Unknown camera position and lens settings
                       </option>
                       <option value="unposed_calibrated">
-                        unposed_calibrated (Known Intrinsics Only)
+                        Known lens settings only
                       </option>
                       <option value="posed_calibrated">
-                        posed_calibrated (Known Poses &amp; Intrinsics)
+                        Known camera positions and lens settings
                       </option>
                     </select>
                   </div>
 
                   <div className="slider-row">
                     <div className="slider-head">
-                      <label htmlFor="s3d-vram">GPU VRAM Cap (GiB)</label>
+                      <label htmlFor="s3d-vram">Chip Memory Limit (GiB)</label>
                       <span className="slider-val num">{streaming3d.gpu_vram_gb} GiB</span>
                     </div>
                     <select
@@ -654,10 +695,10 @@ function BenchContent() {
                         setStreaming3d({ ...streaming3d, gpu_vram_gb: Number(e.target.value) })
                       }
                     >
-                      <option value={12}>12 GiB (Edge / Consumer GPU)</option>
-                      <option value={24}>24 GiB (RTX 4090 / L4)</option>
-                      <option value={48}>48 GiB (RTX 6000 Ada Reference)</option>
-                      <option value={80}>80 GiB (H100 SXM)</option>
+                      <option value={12}>12 GiB (Edge / Consumer Chip)</option>
+                      <option value={24}>24 GiB (Workstation Chip)</option>
+                      <option value={48}>48 GiB (Reference Workstation Chip)</option>
+                      <option value={80}>80 GiB (Datacenter Chip)</option>
                     </select>
                   </div>
                 </div>
@@ -667,8 +708,14 @@ function BenchContent() {
                 <div>
                   <div className="slider-row">
                     <div className="slider-head">
-                      <label htmlFor="wam-expert-mode">Expert Mode</label>
-                      <span className="slider-val">{wamMot.expert_mode}</span>
+                      <label htmlFor="wam-expert-mode">Visual Expert Run-Time Mode</label>
+                      <span className="slider-val">
+                        {wamMot.expert_mode === "plugin_pruned_at_inference"
+                          ? "Removed at run time (0 ms added)"
+                          : wamMot.expert_mode === "always_on_visual_expert"
+                            ? "Kept active at run time"
+                            : "Base planner only"}
+                      </span>
                     </div>
                     <select
                       id="wam-expert-mode"
@@ -681,21 +728,23 @@ function BenchContent() {
                       }
                     >
                       <option value="plugin_pruned_at_inference">
-                        plugin_pruned_at_inference (DriveMoT · 0 ms Tax)
+                        Removed at run time (0 ms added delay)
                       </option>
                       <option value="always_on_visual_expert">
-                        always_on_visual_expert (Coupled at Inference)
+                        Kept active at run time (adds visual delay)
                       </option>
                       <option value="no_visual_expert">
-                        no_visual_expert (Base MoT WAM Only)
+                        Base driving planner only (no visual teacher)
                       </option>
                     </select>
                   </div>
 
                   <div className="slider-row">
                     <div className="slider-head">
-                      <label htmlFor="wam-teacher">Frozen Teacher</label>
-                      <span className="slider-val">{wamMot.teacher_type}</span>
+                      <label htmlFor="wam-teacher">Frozen Training Teacher</label>
+                      <span className="slider-val">
+                        {wamMot.teacher_type === "dinov3" ? "Visual feature teacher" : "Depth teacher"}
+                      </span>
                     </div>
                     <select
                       id="wam-teacher"
@@ -707,14 +756,14 @@ function BenchContent() {
                         })
                       }
                     >
-                      <option value="dinov3">dinov3 (DINOv3 Visual Features)</option>
-                      <option value="metric_depth">metric_depth (Metric Depth Teacher)</option>
+                      <option value="dinov3">Visual feature teacher</option>
+                      <option value="metric_depth">Metric depth teacher</option>
                     </select>
                   </div>
 
                   <div className="slider-row">
                     <div className="slider-head">
-                      <label htmlFor="wam-hours">Extra Unlabeled Video Hours</label>
+                      <label htmlFor="wam-hours">Extra Unlabeled Driving Video Hours</label>
                       <span className="slider-val num">{wamMot.unlabeled_video_hours} hrs</span>
                     </div>
                     <input
@@ -732,7 +781,7 @@ function BenchContent() {
 
                   <div className="slider-row">
                     <div className="slider-head">
-                      <label htmlFor="wam-corrupt">Visual Corruption Severity</label>
+                      <label htmlFor="wam-corrupt">Camera Noise / Weather Severity</label>
                       <span className="slider-val num">{wamMot.corruption_severity.toFixed(2)}</span>
                     </div>
                     <input
@@ -750,7 +799,7 @@ function BenchContent() {
 
                   <div className="slider-row">
                     <div className="slider-head">
-                      <label htmlFor="wam-hz">Target Control Hz</label>
+                      <label htmlFor="wam-hz">Target Control Loop Rate (Hz)</label>
                       <span className="slider-val num">{wamMot.target_hz} Hz</span>
                     </div>
                     <input
@@ -766,8 +815,16 @@ function BenchContent() {
 
                   <div className="slider-row">
                     <div className="slider-head">
-                      <label htmlFor="wam-gpu">Edge/Vehicle GPU Tier</label>
-                      <span className="slider-val">{wamMot.gpu_tier}</span>
+                      <label htmlFor="wam-gpu">Vehicle / Edge Chip Tier</label>
+                      <span className="slider-val">
+                        {wamMot.gpu_tier === "orin_agx_64gb"
+                          ? "Vehicle 64 GB"
+                          : wamMot.gpu_tier === "thor_128gb"
+                            ? "Next-Gen Vehicle 128 GB"
+                            : wamMot.gpu_tier === "rtx_6000_ada"
+                              ? "Workstation 48 GB"
+                              : "Datacenter 80 GB"}
+                      </span>
                     </div>
                     <select
                       id="wam-gpu"
@@ -779,10 +836,10 @@ function BenchContent() {
                         })
                       }
                     >
-                      <option value="orin_agx_64gb">orin_agx_64gb (NVIDIA Drive Orin AGX 64 GB)</option>
-                      <option value="thor_128gb">thor_128gb (NVIDIA Drive Thor 128 GB)</option>
-                      <option value="rtx_6000_ada">rtx_6000_ada (RTX 6000 Ada 48 GB)</option>
-                      <option value="h100_80gb">h100_80gb (H100 SXM 80 GB)</option>
+                      <option value="orin_agx_64gb">Vehicle Chip 64 GB</option>
+                      <option value="thor_128gb">Next-Gen Vehicle Chip 128 GB</option>
+                      <option value="rtx_6000_ada">Workstation Chip 48 GB</option>
+                      <option value="h100_80gb">Datacenter Chip 80 GB</option>
                     </select>
                   </div>
                 </div>
@@ -824,11 +881,11 @@ function BenchContent() {
                   <div>
                     <p className="eyebrow">Deterministic Zero-GPU Readout</p>
                     <h2 style={{ fontSize: 24, marginTop: 2 }}>
-                      {tab === "llm" && "TTFT / TPOT SLO & Roofline"}
-                      {tab === "slm" && "Cascade Economics & Device VRAM Fit"}
-                      {tab === "fabric" && "RDMA vs Recompute & Queue Stability"}
-                      {tab === "streaming_3d" && "ReCoSplat KV Compression & Render-and-Compare"}
-                      {tab === "wam_mot" && "DriveMoT Zero-Tax Expert Pruning & NAVSIM Scaling"}
+                      {tab === "llm" && "Wait Limits, Cost & Chip Bottleneck"}
+                      {tab === "slm" && "Small-Model Savings & Device Memory Fit"}
+                      {tab === "fabric" && "Server Memory Copy vs. Local Recompute & Queue Wait"}
+                      {tab === "streaming_3d" && "Live 3D Memory Compression & Drift Check"}
+                      {tab === "wam_mot" && "Zero-Delay Visual Module Removal & Control Rate"}
                     </h2>
                   </div>
                   <span className="badge warn">hardware_validated: false</span>
@@ -839,7 +896,7 @@ function BenchContent() {
                   <>
                     <div className="grid g3" style={{ marginBottom: 18 }}>
                       <div className="card" style={{ padding: 14 }}>
-                        <span className="eyebrow">TTFT p99</span>
+                        <span className="eyebrow">Wait Before First Word</span>
                         <strong className="num" style={{ fontSize: 26, fontFamily: "Fraunces, serif" }}>
                           {num(res, "ttft_p99_ms").toFixed(1)} ms
                         </strong>
@@ -848,7 +905,7 @@ function BenchContent() {
                         </span>
                       </div>
                       <div className="card" style={{ padding: 14 }}>
-                        <span className="eyebrow">TPOT p99</span>
+                        <span className="eyebrow">Wait Between Output Words</span>
                         <strong className="num" style={{ fontSize: 26, fontFamily: "Fraunces, serif" }}>
                           {num(res, "tpot_p99_ms").toFixed(1)} ms
                         </strong>
@@ -857,23 +914,23 @@ function BenchContent() {
                         </span>
                       </div>
                       <div className="card" style={{ padding: 14 }}>
-                        <span className="eyebrow">SLO Goodput</span>
+                        <span className="eyebrow">Requests Meeting Wait Limit</span>
                         <strong className="num" style={{ fontSize: 26, fontFamily: "Fraunces, serif" }}>
                           {num(res, "slo_goodput_pct").toFixed(1)}%
                         </strong>
                         <span className="mono" style={{ fontSize: 12, color: "#5e5045" }}>
-                          ${num(res, "cost_per_million_good_tokens_usd").toFixed(2)} / 1M good tok
+                          ${num(res, "cost_per_million_good_tokens_usd").toFixed(2)} / 1M on-time words
                         </span>
                       </div>
                     </div>
 
-                    {/* Inline SVG TTFT & TPOT SLO Bars */}
+                    {/* Inline SVG Wait Limit Bars */}
                     <svg
                       viewBox="0 0 560 124"
                       width="560"
                       height="124"
                       role="img"
-                      aria-label="TTFT and TPOT Service Level Objective comparison bars"
+                      aria-label="Wait before first word and wait between output words compared to target limits"
                       style={{ width: "100%", height: "auto", background: "#f4ede1", borderRadius: 6, border: "1px solid #dccfba" }}
                     >
                       {(() => {
@@ -886,7 +943,7 @@ function BenchContent() {
                         return (
                           <>
                             <text x="16" y="26" fontFamily="JetBrains Mono, monospace" fontSize="11" fill="#211a16">
-                              TTFT p99 ({ttft.toFixed(1)} ms vs 400 ms SLO)
+                              Wait before first word: {ttft.toFixed(1)} ms (limit 400 ms)
                             </text>
                             <rect x="16" y="34" width="528" height="18" rx="3" fill="#ece4d5" stroke="#dccfba" />
                             <rect
@@ -900,7 +957,7 @@ function BenchContent() {
                             <line x1={16 + 0.5 * 528} y1="30" x2={16 + 0.5 * 528} y2="56" stroke="#211a16" strokeWidth="1.5" strokeDasharray="3 2" />
 
                             <text x="16" y="80" fontFamily="JetBrains Mono, monospace" fontSize="11" fill="#211a16">
-                              TPOT p99 ({tpot.toFixed(1)} ms vs 35 ms SLO)
+                              Wait between output words: {tpot.toFixed(1)} ms (limit 35 ms)
                             </text>
                             <rect x="16" y="88" width="528" height="18" rx="3" fill="#ece4d5" stroke="#dccfba" />
                             <rect
@@ -919,12 +976,12 @@ function BenchContent() {
 
                     <div className="grid g2" style={{ marginTop: 14 }}>
                       <div className="mono" style={{ fontSize: 12, color: "#5e5045" }}>
-                        Decode AI: <strong style={{ color: "#211a16" }}>{num(res, "decode_arithmetic_intensity")} FLOPs/B</strong>{" "}
-                        (Ridge: {num(res, "ridge_point_flops_per_byte")}) · Regime:{" "}
+                        Math ops per byte read: <strong style={{ color: "#211a16" }}>{num(res, "decode_arithmetic_intensity")}</strong>{" "}
+                        (Chip balance point: {num(res, "ridge_point_flops_per_byte")}) · Regime:{" "}
                         <strong style={{ color: "#9b4019" }}>{str(res, "decode_regime")}</strong>
                       </div>
                       <div className="mono" style={{ fontSize: 12, color: "#5e5045" }}>
-                        PagedAttention KV waste: <strong style={{ color: "#266541" }}>{num(res, "paged_kv_waste_pct")}%</strong>{" "}
+                        Paged memory waste: <strong style={{ color: "#266541" }}>{num(res, "paged_kv_waste_pct")}%</strong>{" "}
                         vs contiguous {num(res, "contiguous_kv_waste_pct")}%
                       </div>
                     </div>
@@ -941,16 +998,16 @@ function BenchContent() {
                           ${num(res, "blended_cost_per_m_usd").toFixed(2)}
                         </strong>
                         <span className="mono" style={{ fontSize: 12, color: "#266541" }}>
-                          -{num(res, "cost_savings_vs_frontier_pct").toFixed(1)}% vs frontier
+                          -{num(res, "cost_savings_vs_frontier_pct").toFixed(1)}% vs large model only
                         </span>
                       </div>
                       <div className="card" style={{ padding: 14 }}>
-                        <span className="eyebrow">EAGLE-3 Speedup</span>
+                        <span className="eyebrow">Draft-Word Speedup</span>
                         <strong className="num" style={{ fontSize: 26, fontFamily: "Fraunces, serif" }}>
                           {num(res, "eagle_effective_speedup_x").toFixed(2)}×
                         </strong>
                         <span className="mono" style={{ fontSize: 12, color: "#5e5045" }}>
-                          {num(res, "eagle_expected_accepted_tokens").toFixed(2)} tok/step
+                          {num(res, "eagle_expected_accepted_tokens").toFixed(2)} words/step
                         </span>
                       </div>
                       <div className="card" style={{ padding: 14 }}>
@@ -964,13 +1021,13 @@ function BenchContent() {
                       </div>
                     </div>
 
-                    {/* Inline SVG VRAM Fit Bar */}
+                    {/* Inline SVG Chip Memory Fit Bar */}
                     <svg
                       viewBox="0 0 560 96"
                       width="560"
                       height="96"
                       role="img"
-                      aria-label="SLM weights and KV cache VRAM fit bar against device capacity"
+                      aria-label="Small model weights and saved prompt memory compared to device capacity"
                       style={{ width: "100%", height: "auto", background: "#f4ede1", borderRadius: 6, border: "1px solid #dccfba" }}
                     >
                       {(() => {
@@ -986,14 +1043,14 @@ function BenchContent() {
                         return (
                           <>
                             <text x="16" y="24" fontFamily="JetBrains Mono, monospace" fontSize="11" fill="#211a16">
-                              VRAM Footprint: {total.toFixed(2)} GB ({wGb.toFixed(2)} GB weights + {kvGb.toFixed(2)} GB KV) vs {cap.toFixed(1)} GB cap — {fits ? "FITS" : "OOM OVERFLOW"}
+                              Chip Memory Used: {total.toFixed(2)} GB ({wGb.toFixed(2)} GB weights + {kvGb.toFixed(2)} GB prompt state) vs {cap.toFixed(1)} GB limit — {fits ? "FITS" : "OUT OF MEMORY"}
                             </text>
                             <rect x="16" y="34" width="528" height="24" rx="3" fill="#ece4d5" stroke="#dccfba" />
                             <rect x="16" y="34" width={Math.max(4, wBar)} height="24" fill={fits ? "#3a2e26" : "#a23026"} />
                             <rect x={16 + wBar} y="34" width={Math.max(2, kvBar)} height="24" fill={fits ? "#9b4019" : "#d96b63"} />
                             <line x1={capX} y1="28" x2={capX} y2="66" stroke="#211a16" strokeWidth="2" strokeDasharray="3 2" />
                             <text x="16" y="82" fontFamily="JetBrains Mono, monospace" fontSize="10.5" fill="#5e5045">
-                              Format: {str(res, "quant_format")} · Dedicated breakeven: {num(res, "dedicated_breakeven_qps").toFixed(1)} QPS
+                              Format: {str(res, "quant_format")} · Dedicated server breakeven: {num(res, "dedicated_breakeven_qps").toFixed(1)} req/s
                             </text>
                           </>
                         );
@@ -1007,16 +1064,16 @@ function BenchContent() {
                   <>
                     <div className="grid g3" style={{ marginBottom: 18 }}>
                       <div className="card" style={{ padding: 14 }}>
-                        <span className="eyebrow">Crossover Verdict</span>
+                        <span className="eyebrow">Faster Option</span>
                         <strong style={{ fontSize: 22, fontFamily: "Fraunces, serif", color: str(res, "crossover_verdict") === "transfer_wins" ? "#266541" : "#9b4019" }}>
-                          {str(res, "crossover_verdict") === "transfer_wins" ? "RDMA Transfer Wins" : "Local Recompute Wins"}
+                          {str(res, "crossover_verdict") === "transfer_wins" ? "Network Copy Wins" : "Local Recompute Wins"}
                         </strong>
                         <span className="mono" style={{ fontSize: 12, color: "#5e5045" }}>
                           {num(res, "transfer_speedup_x").toFixed(2)}× ratio · {num(res, "effective_rdma_gb_s").toFixed(1)} GB/s
                         </span>
                       </div>
                       <div className="card" style={{ padding: 14 }}>
-                        <span className="eyebrow">Queue Reduction (L4S)</span>
+                        <span className="eyebrow">Early Queue Wait Cut</span>
                         <strong className="num" style={{ fontSize: 26, fontFamily: "Fraunces, serif" }}>
                           {num(res, "queue_delay_reduction_x").toFixed(1)}×
                         </strong>
@@ -1025,23 +1082,23 @@ function BenchContent() {
                         </span>
                       </div>
                       <div className="card" style={{ padding: 14 }}>
-                        <span className="eyebrow">Jain Fairness &amp; RPKI</span>
+                        <span className="eyebrow">Fairness &amp; Signed Routes</span>
                         <strong className="num" style={{ fontSize: 26, fontFamily: "Fraunces, serif" }}>
                           {num(res, "jain_fairness_index").toFixed(3)}
                         </strong>
                         <span className="mono" style={{ fontSize: 12, color: "#5e5045" }}>
-                          RPKI drop: {num(res, "rpki_hijack_drop_rate_pct").toFixed(0)}%
+                          Fake route drop: {num(res, "rpki_hijack_drop_rate_pct").toFixed(0)}%
                         </span>
                       </div>
                     </div>
 
-                    {/* Inline SVG RDMA Transfer vs Local Recompute Bar */}
+                    {/* Inline SVG Server Memory Copy vs Local Recompute Bar */}
                     <svg
                       viewBox="0 0 560 116"
                       width="560"
                       height="116"
                       role="img"
-                      aria-label="RDMA KV transfer time versus local H100 recompute time"
+                      aria-label="Direct server memory copy time versus local chip recompute time"
                       style={{ width: "100%", height: "auto", background: "#f4ede1", borderRadius: 6, border: "1px solid #dccfba" }}
                     >
                       {(() => {
@@ -1051,7 +1108,7 @@ function BenchContent() {
                         return (
                           <>
                             <text x="16" y="24" fontFamily="JetBrains Mono, monospace" fontSize="11" fill="#211a16">
-                              RoCEv2 / RDMA KV Transfer: {xfer.toFixed(2)} ms
+                              Direct Server-to-Server Memory Copy: {xfer.toFixed(2)} ms
                             </text>
                             <rect x="16" y="32" width="528" height="18" rx="3" fill="#ece4d5" stroke="#dccfba" />
                             <rect
@@ -1064,7 +1121,7 @@ function BenchContent() {
                             />
 
                             <text x="16" y="76" fontFamily="JetBrains Mono, monospace" fontSize="11" fill="#211a16">
-                              Local H100 Prefill Recompute: {recomp.toFixed(2)} ms
+                              Local Chip Prompt Recompute: {recomp.toFixed(2)} ms
                             </text>
                             <rect x="16" y="84" width="528" height="18" rx="3" fill="#ece4d5" stroke="#dccfba" />
                             <rect
@@ -1082,12 +1139,12 @@ function BenchContent() {
                   </>
                 )}
 
-                {/* Plane 4 Visualization: Streaming 3D & KV Compression (ReCoSplat) */}
+                {/* Plane 4 Visualization: Live 3D Scene Memory Compression */}
                 {tab === "streaming_3d" && resp && (
                   <>
                     <div className="grid g3" style={{ marginBottom: 18 }}>
                       <div className="card" style={{ padding: 14 }}>
-                        <span className="eyebrow">Peak VRAM &amp; KV Saved</span>
+                        <span className="eyebrow">Peak Chip Memory &amp; Saved</span>
                         <strong
                           className="num"
                           style={{
@@ -1099,21 +1156,21 @@ function BenchContent() {
                           {num(res, "peak_vram_gb").toFixed(2)} GiB
                         </strong>
                         <span className="mono" style={{ fontSize: 12, color: "#5e5045" }}>
-                          -{num(res, "kv_reduction_pct").toFixed(1)}% KV ·{" "}
-                          {bool(res, "fits_gpu_vram", true) ? "FITS GPU" : "OOM OVERFLOW"}
+                          -{num(res, "kv_reduction_pct").toFixed(1)}% history ·{" "}
+                          {bool(res, "fits_gpu_vram", true) ? "FITS CHIP" : "OUT OF MEMORY"}
                         </span>
                       </div>
                       <div className="card" style={{ padding: 14 }}>
-                        <span className="eyebrow">Online Throughput</span>
+                        <span className="eyebrow">Live Frame Rate</span>
                         <strong className="num" style={{ fontSize: 26, fontFamily: "Fraunces, serif" }}>
                           {num(res, "avg_fps").toFixed(1)} FPS
                         </strong>
                         <span className="mono" style={{ fontSize: 12, color: "#5e5045" }}>
-                          Tail: {num(res, "tail_fps").toFixed(1)} FPS · Anytime 3DGS
+                          Worst-case: {num(res, "tail_fps").toFixed(1)} FPS · Live 3D updates
                         </span>
                       </div>
                       <div className="card" style={{ padding: 14 }}>
-                        <span className="eyebrow">Est. DL3DV PSNR &amp; Drift</span>
+                        <span className="eyebrow">Image Clarity &amp; Pose Drift</span>
                         <strong className="num" style={{ fontSize: 26, fontFamily: "Fraunces, serif" }}>
                           {num(res, "estimated_psnr_db").toFixed(2)} dB
                         </strong>
@@ -1123,13 +1180,13 @@ function BenchContent() {
                       </div>
                     </div>
 
-                    {/* Inline SVG VRAM Comparison Bar: Full KV vs Hybrid Compressed KV vs GPU Cap */}
+                    {/* Inline SVG Chip Memory Comparison Bar */}
                     <svg
                       viewBox="0 0 560 128"
                       width="560"
                       height="128"
                       role="img"
-                      aria-label="Full KV VRAM versus Compressed KV Peak VRAM against GPU VRAM Cap"
+                      aria-label="Full uncompressed history memory versus compressed peak memory against chip memory limit"
                       data-testid="streaming3d-vram-svg"
                       style={{
                         width: "100%",
@@ -1154,7 +1211,7 @@ function BenchContent() {
                         return (
                           <>
                             <text x="16" y="24" fontFamily="JetBrains Mono, monospace" fontSize="11" fill="#211a16">
-                              Full KV Baseline Peak: {fullTotalGb.toFixed(2)} GiB ({fullKvGb.toFixed(2)} GiB KV)
+                              Uncompressed Baseline Peak: {fullTotalGb.toFixed(2)} GiB ({fullKvGb.toFixed(2)} GiB history)
                             </text>
                             <rect x="16" y="32" width="528" height="18" rx="3" fill="#ece4d5" stroke="#dccfba" />
                             <rect
@@ -1167,7 +1224,7 @@ function BenchContent() {
                             />
 
                             <text x="16" y="74" fontFamily="JetBrains Mono, monospace" fontSize="11" fill="#211a16">
-                              Active Mode ({str(res, "kv_compression_mode")}): {peakGb.toFixed(2)} GiB ({compKvGb.toFixed(2)} GiB KV) vs {capGb.toFixed(0)} GiB Cap
+                              Active Mode ({str(res, "kv_compression_mode")}): {peakGb.toFixed(2)} GiB ({compKvGb.toFixed(2)} GiB history) vs {capGb.toFixed(0)} GiB limit
                             </text>
                             <rect x="16" y="82" width="528" height="18" rx="3" fill="#ece4d5" stroke="#dccfba" />
                             <rect
@@ -1189,7 +1246,7 @@ function BenchContent() {
                               strokeDasharray="3 2"
                             />
                             <text x="16" y="119" fontFamily="JetBrains Mono, monospace" fontSize="10.5" fill="#5e5045">
-                              Dashed line = {capGb.toFixed(0)} GiB GPU Cap · Base weights + Gaussians: {baseGb.toFixed(2)} GiB
+                              Dashed line = {capGb.toFixed(0)} GiB chip limit · Base weights + 3D scene: {baseGb.toFixed(2)} GiB
                             </text>
                           </>
                         );
@@ -1201,18 +1258,18 @@ function BenchContent() {
                         Published Reference Anchors · {str(res, "source_citation", "Cheng et al., ReCoSplat (arXiv:2603.09968, 2026)")}
                       </p>
                       <p className="mono" style={{ margin: "6px 0 0", fontSize: 12, color: "#5e5045" }}>
-                        DL3DV unposed-uncalibrated PSNR: ReCoSplat 22.097 dB (32v) / 21.774 dB (64v) / 21.284 dB (128v) / 20.220 dB (256v) vs KV Cache baseline 21.705 / 21.302 / 20.784 / 19.819 dB. RTX 6000 Ada (224×224, chunk 8): 45.1 FPS avg, 41.1 FPS tail @ 256v, &lt;12 GiB peak @ 600v.
+                        Unposed 3D scene clarity: ReCoSplat reaches 22.10 dB (32 views) to 20.22 dB (256 views) vs uncompressed baseline 21.71 to 19.82 dB, running at 45.1 FPS average (41.1 FPS worst-case) and staying under 12 GiB chip memory at 600 views.
                       </p>
                     </div>
                   </>
                 )}
 
-                {/* Plane 5 Visualization: WAM MoT & Expert Pruning (DriveMoT) */}
+                {/* Plane 5 Visualization: Driving Planner & Visual Module Removal */}
                 {tab === "wam_mot" && resp && (
                   <>
                     <div className="grid g3" style={{ marginBottom: 18 }}>
                       <div className="card" style={{ padding: 14 }}>
-                        <span className="eyebrow">Total Planning Latency</span>
+                        <span className="eyebrow">Total Planning Wait</span>
                         <strong
                           className="num"
                           style={{
@@ -1224,22 +1281,22 @@ function BenchContent() {
                           {num(res, "total_planning_latency_ms").toFixed(1)} ms
                         </strong>
                         <span className="mono" style={{ fontSize: 12, color: "#5e5045" }}>
-                          Expert tax: +{num(res, "expert_inference_tax_ms").toFixed(1)} ms ·{" "}
-                          {bool(res, "meets_control_hz", true) ? "MEETS HZ" : "MISSES HZ"}
+                          Visual module delay: +{num(res, "expert_inference_tax_ms").toFixed(1)} ms ·{" "}
+                          {bool(res, "meets_control_hz", true) ? "MEETS RATE" : "MISSES RATE"}
                         </span>
                       </div>
                       <div className="card" style={{ padding: 14 }}>
-                        <span className="eyebrow">Closed-Loop Rate &amp; VRAM</span>
+                        <span className="eyebrow">Control Rate &amp; Chip Memory</span>
                         <strong className="num" style={{ fontSize: 26, fontFamily: "Fraunces, serif" }}>
                           {num(res, "achieved_hz").toFixed(1)} Hz
                         </strong>
                         <span className="mono" style={{ fontSize: 12, color: "#5e5045" }}>
-                          VRAM: {num(res, "inference_vram_gb").toFixed(1)} GB · Train +
+                          Memory: {num(res, "inference_vram_gb").toFixed(1)} GB · Train +
                           {num(res, "training_compute_overhead_pct").toFixed(1)}%
                         </span>
                       </div>
                       <div className="card" style={{ padding: 14 }}>
-                        <span className="eyebrow">NAVSIM navhard EPDMS</span>
+                        <span className="eyebrow">Driving Benchmark Score</span>
                         <strong className="num" style={{ fontSize: 26, fontFamily: "Fraunces, serif" }}>
                           {num(res, "estimated_navhard_epdms").toFixed(2)}
                         </strong>
@@ -1249,13 +1306,13 @@ function BenchContent() {
                       </div>
                     </div>
 
-                    {/* Inline SVG Planning Latency vs Control Period Bar */}
+                    {/* Inline SVG Planning Wait vs Control Period Bar */}
                     <svg
                       viewBox="0 0 560 124"
                       width="560"
                       height="124"
                       role="img"
-                      aria-label="DriveMoT Backbone Latency plus Visual Expert Inference Tax versus Control Period Budget"
+                      aria-label="Driving planner core wait plus visual module wait compared to control-loop time budget"
                       data-testid="wammot-latency-svg"
                       style={{
                         width: "100%",
@@ -1278,7 +1335,7 @@ function BenchContent() {
                         return (
                           <>
                             <text x="16" y="24" fontFamily="JetBrains Mono, monospace" fontSize="11" fill="#211a16">
-                              Planning Step: {backboneMs.toFixed(1)} ms Backbone + {taxMs.toFixed(1)} ms Expert Tax = {totalMs.toFixed(1)} ms ({meets ? "MEETS" : "EXCEEDS"} {budgetMs.toFixed(1)} ms budget)
+                              Planning Step: {backboneMs.toFixed(1)} ms core + {taxMs.toFixed(1)} ms visual module = {totalMs.toFixed(1)} ms ({meets ? "MEETS" : "EXCEEDS"} {budgetMs.toFixed(1)} ms budget)
                             </text>
                             <rect x="16" y="34" width="528" height="24" rx="3" fill="#ece4d5" stroke="#dccfba" />
                             <rect
@@ -1309,10 +1366,10 @@ function BenchContent() {
                               strokeDasharray="3 2"
                             />
                             <text x="16" y="84" fontFamily="JetBrains Mono, monospace" fontSize="10.5" fill="#5e5045">
-                              Dashed line = {budgetMs.toFixed(1)} ms Control Period ({num(res, "target_hz").toFixed(0)} Hz) · Mode: {str(res, "expert_mode")}
+                              Dashed line = {budgetMs.toFixed(1)} ms control period ({num(res, "target_hz").toFixed(0)} Hz) · Mode: {str(res, "expert_mode")}
                             </text>
                             <text x="16" y="104" fontFamily="JetBrains Mono, monospace" fontSize="10.5" fill="#211a16">
-                              Teacher: {str(res, "teacher_type")} · GPU: {str(res, "gpu_tier")} · Unlabeled Video: {num(res, "unlabeled_video_hours")} hrs · Corruption: {num(res, "corruption_severity").toFixed(2)}
+                              Teacher: {str(res, "teacher_type")} · Chip: {str(res, "gpu_tier")} · Unlabeled Video: {num(res, "unlabeled_video_hours")} hrs · Noise: {num(res, "corruption_severity").toFixed(2)}
                             </text>
                           </>
                         );
@@ -1324,7 +1381,7 @@ function BenchContent() {
                         Published Reference Anchors · {str(res, "source_citation", "DriveMoT (arXiv:2612.12541, 2026)")}
                       </p>
                       <p className="mono" style={{ margin: "6px 0 0", fontSize: 12, color: "#5e5045" }}>
-                        NAVSIM navhard EPDMS: DriveMoT-DINO reaches 41.0 (+7.6% over strongest compared WAM) under NAVSIM-only training and scales +7.1% to 43.9 with 1,000 extra hours of unlabeled driving video — with strictly 0 ms inference latency tax because the frozen-teacher plug-in visual expert is omitted at deployment. Also validated on zero-shot nuScenes, closed-loop HUGSIM, and visual corruptions.
+                        Driving score: DriveMoT reaches 41.0 (+7.6% over the strongest compared driving planner) and rises +7.1% to 43.9 with 1,000 extra hours of unlabeled driving video — with 0 ms added run-time delay because the training-only visual module is removed before deployment.
                       </p>
                     </div>
                   </>

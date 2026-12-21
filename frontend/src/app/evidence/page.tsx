@@ -19,29 +19,29 @@ import {
 
 const LAB_PLANES: { id: PlaneId; label: string }[] = [
   { id: "all", label: "All 36 Labs" },
-  { id: "llm", label: "LLM Inference (8)" },
-  { id: "slm", label: "SLM Serving (8)" },
-  { id: "fabric", label: "AI Fabrics (8)" },
-  { id: "mech_interp", label: "Mech Interp (12)" },
+  { id: "llm", label: "Large Model Serving (8)" },
+  { id: "slm", label: "Small Model Routing (8)" },
+  { id: "fabric", label: "Server Networks (8)" },
+  { id: "mech_interp", label: "Model Internals (12)" },
 ];
 
 const NOT_RUN_BOUNDARIES = [
   {
-    gate: "Live H100/B200 GPU Telemetry",
+    gate: "Live Datacenter Chip Measurements",
     status: "NOT_RUN",
-    scope: "Zero-GPU analytical roofline models only; no Nsight Compute or CUPTI traces captured.",
-    required: "Run on physical H100 SXM node under production batch profiles.",
+    scope: "Zero-GPU analytical math models only; no live chip profiler traces captured.",
+    required: "Run on physical datacenter chips under real serving batch profiles.",
   },
   {
-    gate: "Live 400GbE RoCEv2 / InfiniBand Trace",
+    gate: "Live 400 Gbps Server Network Trace",
     status: "NOT_RUN",
-    scope: "Transfer crossover and queue delay use analytical BDP and line-rate equations.",
-    required: "Capture switch PFC pause frames, ECN marks, and p99 RDMA transfer histograms.",
+    scope: "Transfer crossover and queue delay use analytical switch buffer size and line-rate equations.",
+    required: "Capture switch pause signal frames, early queue marking counts, and worst-case direct server memory copy histograms.",
   },
   {
-    gate: "Production Prompt Drift Calibration",
+    gate: "Real Traffic Routing Calibration",
     status: "NOT_RUN",
-    scope: "RouteLLM quality curves use reference synthetic difficulty distributions.",
+    scope: "Model router quality curves use synthetic prompt difficulty distributions.",
     required: "Evaluate router accuracy on blinded real traffic slices with human rubric scoring.",
   },
   {

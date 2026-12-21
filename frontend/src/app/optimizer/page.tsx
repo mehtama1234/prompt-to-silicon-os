@@ -116,7 +116,7 @@ export default function Sheet07OptimizerPage() {
         setSelectedLabel(data.frontier.candidates[0].label);
       }
     } catch (err) {
-      setParetoError(err instanceof Error ? err.message : "Failed to run Pareto frontier sweep.");
+      setParetoError(err instanceof Error ? err.message : "Failed to run 24-setup cost-vs-speed sweep.");
     } finally {
       setParetoLoading(false);
     }
@@ -131,7 +131,7 @@ export default function Sheet07OptimizerPage() {
         setCompareResp(data);
       } catch (err) {
         setCompareError(
-          err instanceof Error ? err.message : "Failed to run A/B counterfactual comparison."
+          err instanceof Error ? err.message : "Failed to run side-by-side A/B comparison."
         );
       } finally {
         setCompareLoading(false);
@@ -237,20 +237,20 @@ export default function Sheet07OptimizerPage() {
             }}
           >
             <div style={{ maxWidth: 740, minWidth: 0 }}>
-              <p className="eyebrow">Sheet 07 / 07 · Counterfactual Diff &amp; Pareto Frontier Studio</p>
+              <p className="eyebrow">Sheet 07 / 07 · Side-by-Side A/B Comparison &amp; Best Cost-vs-Speed Trade-Off Curve</p>
               <h1 style={{ marginTop: 8 }}>
-                <Accent text="Sweep *24 architectures*, find the Pareto edge, then diff A vs B." />
+                <Accent text="Sweep *24 server setups*, find the best cost-vs-speed curve, then compare A vs B." />
               </h1>
               <p className="lead">
-                Instead of tuning one slider at a time, sweep serving mode, SLM cascade share,
-                quantization, and RoCEv2 bandwidth across 24 candidate architectures. Inspect the
-                cost-vs-TTFT frontier, compare Baseline A against Candidate B, and stamp a SHA-256
-                decision receipt.
+                Instead of tuning one slider at a time, sweep server layout, small-model routing
+                share, weight compression, and server network link speed across 24 candidate setups.
+                Inspect the best cost-vs-speed trade-off curve, compare Baseline A against Candidate
+                B side-by-side, and stamp a SHA-256 decision receipt.
               </p>
             </div>
             <TitleBlock
               sheet="SHEET 07 / 07"
-              title="Optimizer & Pareto"
+              title="Cost-vs-Wait Optimizer"
               rev="REV 3.0"
               date="2026-12"
               status="ZERO-GPU SIM"
@@ -260,27 +260,27 @@ export default function Sheet07OptimizerPage() {
         </div>
       </section>
 
-      {/* Section A: Live 24-Candidate Pareto Frontier SVG Scatter Plot */}
+      {/* Section A: Live 24-Candidate Cost-vs-Speed Trade-Off Curve SVG Scatter Plot */}
       <section className="band">
         <div className="wrap">
           <div style={{ marginBottom: 20 }}>
-            <p className="eyebrow">Section A · 24-Candidate Pareto Frontier</p>
+            <p className="eyebrow">Section A · 24-Setup Best Cost-vs-Speed Trade-Off Curve</p>
             <h2 style={{ marginTop: 4 }}>
-              <Accent text="Cheapest SLO-passing architecture on the *cost-latency frontier*." />
+              <Accent text="Cheapest setup that meets the wait limit on the *cost-vs-speed curve*." />
             </h2>
           </div>
 
           <div className="split-bench">
             {/* Left Workload Envelope Controls */}
             <div className="sheet">
-              <p className="eyebrow">Workload Envelope</p>
+              <p className="eyebrow">Traffic &amp; Speed Goals</p>
               <h3 style={{ fontSize: 22, marginTop: 4, marginBottom: 12 }}>
-                Traffic &amp; SLO Targets
+                Traffic &amp; Target Wait Limits
               </h3>
 
               <div className="slider-row">
                 <div className="slider-head">
-                  <label htmlFor="opt-qps">Request Rate (QPS)</label>
+                  <label htmlFor="opt-qps">Requests Per Second</label>
                   <span className="slider-val num">{paretoReq.qps} req/s</span>
                 </div>
                 <input
@@ -296,7 +296,7 @@ export default function Sheet07OptimizerPage() {
 
               <div className="slider-row">
                 <div className="slider-head">
-                  <label htmlFor="opt-tokens">Prompt Tokens</label>
+                  <label htmlFor="opt-tokens">Prompt Length (words / tokens)</label>
                   <span className="slider-val num">{paretoReq.prompt_tokens}</span>
                 </div>
                 <input
@@ -314,7 +314,7 @@ export default function Sheet07OptimizerPage() {
 
               <div className="slider-row">
                 <div className="slider-head">
-                  <label htmlFor="opt-kv">Prefix KV Hit Rate</label>
+                  <label htmlFor="opt-kv">Saved Prompt Prefix Reuse Rate</label>
                   <span className="slider-val num">{Math.round(paretoReq.kv_hit_rate * 100)}%</span>
                 </div>
                 <input
@@ -332,7 +332,7 @@ export default function Sheet07OptimizerPage() {
 
               <div className="slider-row">
                 <div className="slider-head">
-                  <label htmlFor="opt-slo-ttft">TTFT SLO Ceiling</label>
+                  <label htmlFor="opt-slo-ttft">Target Wait Limit — Before First Word</label>
                   <span className="slider-val num">{paretoReq.slo_ttft_ms} ms</span>
                 </div>
                 <input
@@ -350,8 +350,8 @@ export default function Sheet07OptimizerPage() {
 
               <div className="slider-row">
                 <div className="slider-head">
-                  <label htmlFor="opt-slo-tpot">TPOT SLO Ceiling</label>
-                  <span className="slider-val num">{paretoReq.slo_tpot_ms} ms/tok</span>
+                  <label htmlFor="opt-slo-tpot">Target Wait Limit — Between Output Words</label>
+                  <span className="slider-val num">{paretoReq.slo_tpot_ms} ms/word</span>
                 </div>
                 <input
                   id="opt-slo-tpot"
@@ -374,7 +374,7 @@ export default function Sheet07OptimizerPage() {
                 onClick={() => void executePareto(paretoReq)}
                 style={{ width: "100%", marginTop: 18 }}
               >
-                {paretoLoading ? "Sweeping 24 Architectures…" : "Sweep 24 Architectures"}
+                {paretoLoading ? "Sweeping 24 Setups…" : "Sweep 24 Setups"}
               </button>
 
               {/* Summary Card */}
@@ -383,7 +383,7 @@ export default function Sheet07OptimizerPage() {
                 data-testid="pareto-summary"
                 style={{ marginTop: 18, background: "#f4ede1", padding: 16 }}
               >
-                <p className="eyebrow">Frontier Summary</p>
+                <p className="eyebrow">Trade-Off Curve Summary</p>
                 <div
                   style={{
                     display: "grid",
@@ -394,7 +394,7 @@ export default function Sheet07OptimizerPage() {
                 >
                   <div>
                     <div className="mono" style={{ fontSize: 11, color: "#5e5045" }}>
-                      CANDIDATES
+                      SETUPS TESTED
                     </div>
                     <div className="num" style={{ fontFamily: "Fraunces, serif", fontSize: 22 }}>
                       {frontier ? frontier.total_candidates : "—"}
@@ -402,7 +402,7 @@ export default function Sheet07OptimizerPage() {
                   </div>
                   <div>
                     <div className="mono" style={{ fontSize: 11, color: "#5e5045" }}>
-                      PARETO
+                      BEST TRADE-OFFS
                     </div>
                     <div
                       className="num"
@@ -413,7 +413,7 @@ export default function Sheet07OptimizerPage() {
                   </div>
                   <div>
                     <div className="mono" style={{ fontSize: 11, color: "#5e5045" }}>
-                      PASSING SLO
+                      MEETS WAIT LIMIT
                     </div>
                     <div
                       className="num"
@@ -426,13 +426,13 @@ export default function Sheet07OptimizerPage() {
 
                 <div style={{ borderTop: "1px solid #dccfba", paddingTop: 10 }}>
                   <div className="mono" style={{ fontSize: 11, color: "#5e5045" }}>
-                    RECOMMENDED (CHEAPEST SLO-PASSING)
+                    RECOMMENDED (CHEAPEST MEETING WAIT LIMIT)
                   </div>
                   <div
                     className="mono"
                     style={{ fontSize: 13, fontWeight: 500, color: "#266541", marginTop: 4 }}
                   >
-                    {recommended ? recommended.label : "No candidate passes current SLO"}
+                    {recommended ? recommended.label : "No setup meets the current wait limit"}
                   </div>
                 </div>
 
@@ -449,11 +449,11 @@ export default function Sheet07OptimizerPage() {
               </div>
             </div>
 
-            {/* Right SVG Pareto Scatter Plot + Selected Inspector + Table */}
+            {/* Right SVG Trade-Off Scatter Plot + Selected Inspector + Table */}
             <div style={{ display: "flex", flexDirection: "column", gap: 20, minWidth: 0 }}>
               {paretoError && (
                 <div className="notice" style={{ borderColor: "#a23026", color: "#a23026" }}>
-                  <strong>Pareto Sweep Error:</strong> {paretoError}
+                  <strong>Sweep Error:</strong> {paretoError}
                 </div>
               )}
 
@@ -469,24 +469,24 @@ export default function Sheet07OptimizerPage() {
                   }}
                 >
                   <div>
-                    <p className="eyebrow">Cost vs. Tail Latency</p>
+                    <p className="eyebrow">Cost vs. Worst-Case Wait</p>
                     <h3 style={{ fontSize: 24, marginTop: 2 }}>
-                      24-Architecture Pareto Scatter Plot
+                      Best Cost-vs-Speed Trade-Off Curve (24 Setups)
                     </h3>
                   </div>
                   <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-                    <span className="badge rust">Rust = Pareto Frontier</span>
+                    <span className="badge rust">Rust = Best Trade-Off Curve</span>
                     <span className="badge ok">Green Ring = Recommended</span>
                   </div>
                 </div>
 
-                {/* Inline Vector SVG Pareto Scatter Plot */}
+                {/* Inline Vector SVG Cost-vs-Speed Scatter Plot */}
                 <svg
                   viewBox={`0 0 ${plot.W} ${plot.H}`}
                   width={plot.W}
                   height={plot.H}
                   role="img"
-                  aria-label="Pareto frontier scatter plot of Cost per 1M tokens versus E2E TTFT P99 ms"
+                  aria-label="Best cost-vs-speed trade-off scatter plot of cost per million tokens versus wait before first word"
                   data-testid="pareto-scatter-svg"
                   style={{
                     width: "100%",
@@ -576,7 +576,7 @@ export default function Sheet07OptimizerPage() {
                     fontSize="11"
                     fill="#211a16"
                   >
-                    BLENDED COST ($ / 1M TOKENS) →
+                    BLENDED COST ($ / 1M WORDS) →
                   </text>
                   <text
                     x={16}
@@ -587,10 +587,10 @@ export default function Sheet07OptimizerPage() {
                     fontSize="11"
                     fill="#211a16"
                   >
-                    E2E TTFT P99 (MS)
+                    WAIT BEFORE FIRST WORD (MS)
                   </text>
 
-                  {/* Horizontal Dashed SLO Target Line */}
+                  {/* Horizontal Dashed Target Wait Limit Line */}
                   {(() => {
                     const sloY = plot.yOf(plot.sloLine);
                     return (
@@ -613,13 +613,13 @@ export default function Sheet07OptimizerPage() {
                           fontWeight="500"
                           fill="#266541"
                         >
-                          TTFT SLO TARGET: {plot.sloLine} ms
+                          TARGET WAIT LIMIT: {plot.sloLine} ms
                         </text>
                       </g>
                     );
                   })()}
 
-                  {/* Rust Polyline connecting Pareto-optimal points */}
+                  {/* Rust Polyline connecting best trade-off points */}
                   {plot.paretoPoints.length > 1 && (
                     <polyline
                       fill="none"
@@ -629,7 +629,7 @@ export default function Sheet07OptimizerPage() {
                     />
                   )}
 
-                  {/* Candidate Dots (Dominated first, then Pareto on top) */}
+                  {/* Candidate Dots (Dominated first, then best trade-off on top) */}
                   {candidates
                     .slice()
                     .sort((a, b) => Number(a.is_pareto_optimal) - Number(b.is_pareto_optimal))
@@ -645,7 +645,7 @@ export default function Sheet07OptimizerPage() {
                           onClick={() => setSelectedLabel(c.label)}
                         >
                           <title>
-                            {`${c.label} · Cost $${c.e2e_blended_cost_per_m_usd.toFixed(3)}/1M · TTFT ${c.e2e_ttft_p99_ms.toFixed(1)} ms · TPOT ${c.e2e_tpot_p99_ms.toFixed(2)} ms`}
+                            {`${c.label} · Cost $${c.e2e_blended_cost_per_m_usd.toFixed(3)}/1M · Wait before first word ${c.e2e_ttft_p99_ms.toFixed(1)} ms · Wait between words ${c.e2e_tpot_p99_ms.toFixed(2)} ms`}
                           </title>
                           {isSel && (
                             <circle
@@ -698,11 +698,11 @@ export default function Sheet07OptimizerPage() {
                       }}
                     >
                       <span className="eyebrow" style={{ color: "#9b4019" }}>
-                        Selected Architecture · Click any dot or row to inspect
+                        Selected Setup · Click any dot or row to inspect
                       </span>
                       <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
                         {selectedCandidate.is_pareto_optimal && (
-                          <span className="badge rust">PARETO OPTIMAL</span>
+                          <span className="badge rust">BEST TRADE-OFF</span>
                         )}
                         {recommended?.label === selectedCandidate.label && (
                           <span className="badge ok">RECOMMENDED</span>
@@ -719,12 +719,18 @@ export default function Sheet07OptimizerPage() {
                       {selectedCandidate.label}
                     </p>
                     <p className="mono" style={{ margin: 0, fontSize: 12, color: "#5e5045" }}>
-                      Mode: <strong>{selectedCandidate.mode}</strong> · SLM:{" "}
-                      <strong>{selectedCandidate.slm_share_pct}%</strong> · Quant:{" "}
-                      <strong>INT{selectedCandidate.quant_bits}</strong> · Fabric:{" "}
-                      <strong>{selectedCandidate.link_gbps} Gbps</strong> · TTFT:{" "}
-                      <strong>{selectedCandidate.e2e_ttft_p99_ms.toFixed(1)} ms</strong> · TPOT:{" "}
-                      <strong>{selectedCandidate.e2e_tpot_p99_ms.toFixed(2)} ms</strong> · Cost:{" "}
+                      Layout:{" "}
+                      <strong>
+                        {selectedCandidate.mode === "disaggregated_xpyd"
+                          ? "Split prompt/word chips"
+                          : "Shared chips"}
+                      </strong>{" "}
+                      · Small-model share: <strong>{selectedCandidate.slm_share_pct}%</strong> ·
+                      Precision: <strong>{selectedCandidate.quant_bits}-bit</strong> · Server
+                      Network Link: <strong>{selectedCandidate.link_gbps} Gbps</strong> · First
+                      word: <strong>{selectedCandidate.e2e_ttft_p99_ms.toFixed(1)} ms</strong> ·
+                      Between words: <strong>{selectedCandidate.e2e_tpot_p99_ms.toFixed(2)} ms</strong>{" "}
+                      · Cost:{" "}
                       <strong>${selectedCandidate.e2e_blended_cost_per_m_usd.toFixed(3)}/1M</strong>{" "}
                       · Bottleneck: <strong>{selectedCandidate.dominant_bottleneck_layer}</strong>
                     </p>
@@ -736,12 +742,12 @@ export default function Sheet07OptimizerPage() {
                   <table>
                     <thead>
                       <tr>
-                        <th>Architecture</th>
+                        <th>Server Setup</th>
                         <th>Cost / 1M</th>
-                        <th>TTFT p99</th>
-                        <th>TPOT p99</th>
-                        <th>SLO</th>
-                        <th>Frontier</th>
+                        <th>Wait Before First Word</th>
+                        <th>Wait Between Output Words</th>
+                        <th>Target Wait Limit</th>
+                        <th>Trade-Off Rank</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -775,10 +781,10 @@ export default function Sheet07OptimizerPage() {
                               {isRec ? (
                                 <span className="badge ok">RECOMMENDED</span>
                               ) : c.is_pareto_optimal ? (
-                                <span className="badge rust">PARETO</span>
+                                <span className="badge rust">BEST TRADE-OFF</span>
                               ) : (
                                 <span className="mono" style={{ fontSize: 11, color: "#5e5045" }}>
-                                  dominated
+                                  slower or pricier
                                 </span>
                               )}
                             </td>
@@ -794,7 +800,7 @@ export default function Sheet07OptimizerPage() {
         </div>
       </section>
 
-      {/* Section B: Side-by-Side Candidate A vs Candidate B Counterfactual Diff */}
+      {/* Section B: Side-by-Side A/B Comparison */}
       <section className="band band-sand">
         <div className="wrap">
           <div
@@ -808,14 +814,14 @@ export default function Sheet07OptimizerPage() {
             }}
           >
             <div>
-              <p className="eyebrow">Section B · Counterfactual A vs B Diff</p>
+              <p className="eyebrow">Section B · Side-by-Side A/B Comparison</p>
               <h2 style={{ marginTop: 4 }}>
                 <Accent text="Compare *Baseline A* against *Candidate B* and stamp a receipt." />
               </h2>
               <p className="lead">
-                Evaluate two concrete serving architectures side-by-side under the same traffic
-                envelope, inspect signed TTFT/TPOT/cost deltas, and log an immutable SHA-256 diff
-                receipt to the audit ledger.
+                Evaluate two concrete server setups side-by-side under the same traffic load,
+                inspect wait-before-first-word, wait-between-words, and cost changes, and log a
+                tamper-evident SHA-256 comparison receipt to the audit ledger.
               </p>
             </div>
             <button
@@ -835,7 +841,7 @@ export default function Sheet07OptimizerPage() {
             <div className="sheet">
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
                 <div>
-                  <p className="eyebrow">Control Architecture</p>
+                  <p className="eyebrow">Current Setup</p>
                   <h3 style={{ fontSize: 22, marginTop: 4 }}>Baseline A</h3>
                 </div>
                 <span className="badge">BASELINE A</span>
@@ -843,8 +849,12 @@ export default function Sheet07OptimizerPage() {
 
               <div className="slider-row">
                 <div className="slider-head">
-                  <label htmlFor="base-mode">Serving Mode</label>
-                  <span className="slider-val">{baselineA.mode}</span>
+                  <label htmlFor="base-mode">Server Chip Layout</label>
+                  <span className="slider-val">
+                    {baselineA.mode === "disaggregated_xpyd"
+                      ? "Split prompt/word chips"
+                      : "Shared chips"}
+                  </span>
                 </div>
                 <select
                   id="base-mode"
@@ -856,14 +866,16 @@ export default function Sheet07OptimizerPage() {
                     })
                   }
                 >
-                  <option value="colocated">colocated (Shared GPUs)</option>
-                  <option value="disaggregated_xpyd">disaggregated_xpyd (Isolated P/D)</option>
+                  <option value="colocated">Shared chips (reading and writing on same chip)</option>
+                  <option value="disaggregated_xpyd">
+                    Split prompt-reading and word-writing chips
+                  </option>
                 </select>
               </div>
 
               <div className="slider-row">
                 <div className="slider-head">
-                  <label htmlFor="base-slm">SLM Cascade Share</label>
+                  <label htmlFor="base-slm">Traffic Handled by Small Model</label>
                   <span className="slider-val num">{baselineA.slm_share_pct}%</span>
                 </div>
                 <input
@@ -881,10 +893,8 @@ export default function Sheet07OptimizerPage() {
 
               <div className="slider-row">
                 <div className="slider-head">
-                  <label htmlFor="base-quant">Quantization</label>
-                  <span className="slider-val num">
-                    {baselineA.quant_bits === 16 ? "FP16" : `INT${baselineA.quant_bits}`}
-                  </span>
+                  <label htmlFor="base-quant">Model Weight Size (Bits per Number)</label>
+                  <span className="slider-val num">{baselineA.quant_bits}-bit</span>
                 </div>
                 <select
                   id="base-quant"
@@ -896,15 +906,15 @@ export default function Sheet07OptimizerPage() {
                     })
                   }
                 >
-                  <option value={16}>16-bit (FP16 / BF16 Baseline)</option>
-                  <option value={8}>8-bit (FP8 / INT8)</option>
-                  <option value={4}>4-bit (AWQ / FP4)</option>
+                  <option value={16}>16-bit (Full baseline size)</option>
+                  <option value={8}>8-bit (Half memory size)</option>
+                  <option value={4}>4-bit (Quarter memory size)</option>
                 </select>
               </div>
 
               <div className="slider-row">
                 <div className="slider-head">
-                  <label htmlFor="base-link">RoCEv2 Link Bandwidth</label>
+                  <label htmlFor="base-link">Server Network Link Speed</label>
                   <span className="slider-val num">{baselineA.link_gbps} Gbps</span>
                 </div>
                 <input
@@ -933,8 +943,12 @@ export default function Sheet07OptimizerPage() {
 
               <div className="slider-row">
                 <div className="slider-head">
-                  <label htmlFor="cand-mode">Serving Mode</label>
-                  <span className="slider-val">{candidateB.mode}</span>
+                  <label htmlFor="cand-mode">Server Chip Layout</label>
+                  <span className="slider-val">
+                    {candidateB.mode === "disaggregated_xpyd"
+                      ? "Split prompt/word chips"
+                      : "Shared chips"}
+                  </span>
                 </div>
                 <select
                   id="cand-mode"
@@ -946,14 +960,16 @@ export default function Sheet07OptimizerPage() {
                     })
                   }
                 >
-                  <option value="disaggregated_xpyd">disaggregated_xpyd (Isolated P/D)</option>
-                  <option value="colocated">colocated (Shared GPUs)</option>
+                  <option value="disaggregated_xpyd">
+                    Split prompt-reading and word-writing chips
+                  </option>
+                  <option value="colocated">Shared chips (reading and writing on same chip)</option>
                 </select>
               </div>
 
               <div className="slider-row">
                 <div className="slider-head">
-                  <label htmlFor="cand-slm">SLM Cascade Share</label>
+                  <label htmlFor="cand-slm">Traffic Handled by Small Model</label>
                   <span className="slider-val num">{candidateB.slm_share_pct}%</span>
                 </div>
                 <input
@@ -971,10 +987,8 @@ export default function Sheet07OptimizerPage() {
 
               <div className="slider-row">
                 <div className="slider-head">
-                  <label htmlFor="cand-quant">Quantization</label>
-                  <span className="slider-val num">
-                    {candidateB.quant_bits === 16 ? "FP16" : `INT${candidateB.quant_bits}`}
-                  </span>
+                  <label htmlFor="cand-quant">Model Weight Size (Bits per Number)</label>
+                  <span className="slider-val num">{candidateB.quant_bits}-bit</span>
                 </div>
                 <select
                   id="cand-quant"
@@ -986,15 +1000,15 @@ export default function Sheet07OptimizerPage() {
                     })
                   }
                 >
-                  <option value={4}>4-bit (AWQ / FP4)</option>
-                  <option value={8}>8-bit (FP8 / INT8)</option>
-                  <option value={16}>16-bit (FP16 / BF16 Baseline)</option>
+                  <option value={4}>4-bit (Quarter memory size)</option>
+                  <option value={8}>8-bit (Half memory size)</option>
+                  <option value={16}>16-bit (Full baseline size)</option>
                 </select>
               </div>
 
               <div className="slider-row">
                 <div className="slider-head">
-                  <label htmlFor="cand-link">RoCEv2 Link Bandwidth</label>
+                  <label htmlFor="cand-link">Server Network Link Speed</label>
                   <span className="slider-val num">{candidateB.link_gbps} Gbps</span>
                 </div>
                 <input
@@ -1018,7 +1032,7 @@ export default function Sheet07OptimizerPage() {
             </div>
           )}
 
-          {/* Counterfactual Diff Verdict + Deltas + Receipt */}
+          {/* Side-by-Side A/B Comparison Verdict + Deltas + Receipt */}
           <div className="sheet">
             <div
               style={{
@@ -1031,13 +1045,13 @@ export default function Sheet07OptimizerPage() {
               }}
             >
               <div>
-                <p className="eyebrow">Counterfactual Diff Result</p>
-                <h3 style={{ fontSize: 24, marginTop: 2 }}>Baseline A → Candidate B Delta</h3>
+                <p className="eyebrow">Side-by-Side A/B Comparison Result</p>
+                <h3 style={{ fontSize: 24, marginTop: 2 }}>Baseline A → Candidate B Change</h3>
               </div>
               <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
                 {cmp?.slo_transition && (
                   <span className="badge" data-testid="compare-slo-transition">
-                    SLO: {cmp.slo_transition}
+                    Wait Limit: {cmp.slo_transition}
                   </span>
                 )}
                 <span
@@ -1051,7 +1065,7 @@ export default function Sheet07OptimizerPage() {
 
             <div className="grid g4" style={{ marginBottom: 18 }}>
               <div className="card" style={{ padding: 14 }}>
-                <span className="eyebrow">TTFT p99 Delta</span>
+                <span className="eyebrow">Wait Before First Word Change</span>
                 <strong
                   className="num"
                   style={{
@@ -1068,7 +1082,7 @@ export default function Sheet07OptimizerPage() {
               </div>
 
               <div className="card" style={{ padding: 14 }}>
-                <span className="eyebrow">TPOT p99 Delta</span>
+                <span className="eyebrow">Wait Between Output Words Change</span>
                 <strong
                   className="num"
                   style={{
@@ -1085,7 +1099,7 @@ export default function Sheet07OptimizerPage() {
               </div>
 
               <div className="card" style={{ padding: 14 }}>
-                <span className="eyebrow">Cost / 1M Delta</span>
+                <span className="eyebrow">Cost / 1M Words Change</span>
                 <strong
                   className="num"
                   style={{
@@ -1102,7 +1116,7 @@ export default function Sheet07OptimizerPage() {
               </div>
 
               <div className="card" style={{ padding: 14 }}>
-                <span className="eyebrow">Annualized Cost Delta</span>
+                <span className="eyebrow">Annualized Cost Change</span>
                 <strong
                   className="num"
                   style={{
@@ -1130,7 +1144,7 @@ export default function Sheet07OptimizerPage() {
               </div>
             )}
 
-            {/* Stamped SHA-256 Diff Receipt */}
+            {/* Stamped SHA-256 Comparison Receipt */}
             <div className="receipt-box" data-testid="compare-receipt">
               <div
                 style={{
@@ -1140,7 +1154,7 @@ export default function Sheet07OptimizerPage() {
                   gap: 8,
                 }}
               >
-                <strong>COUNTERFACTUAL DIFF RECEIPT (A vs B)</strong>
+                <strong>SIDE-BY-SIDE A/B COMPARISON RECEIPT</strong>
                 <span>
                   hardware_validated: {String(cmp?.hardware_validated ?? false)} · claims_allowed:{" "}
                   {String(cmp?.claims_allowed ?? false)}
