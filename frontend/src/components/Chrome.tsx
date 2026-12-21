@@ -6,17 +6,18 @@ import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { getSota, type SotaTopicItem } from "@/lib/api";
 
 export const NAV_SHEETS = [
-  { href: "/", code: "01", label: "Overview", desc: "Prompt-to-Silicon stack, invariants & honesty gates" },
-  { href: "/decision", code: "10", label: "Decision", desc: "Executive pre-flight deployment gate, 5-invariant radar & canary launch" },
-  { href: "/chaos", code: "11", label: "Chaos", desc: "Fault-injection war room, 6-plane blast-radius map & post-mortem passport" },
-  { href: "/pipeline", code: "06", label: "Pipeline", desc: "Coupled 3-plane waterfall & live telemetry calibration" },
-  { href: "/optimizer", code: "07", label: "Optimizer", desc: "24-architecture Pareto frontier & A/B counterfactual diff" },
-  { href: "/rollout", code: "08", label: "Rollout", desc: "Canary SLO watchdog, 4-stage progression & automatic rollback" },
-  { href: "/mech-interp", code: "09", label: "Mech Interp", desc: "Causal microscope, MIB Track 2 localization & probe nullspace rotation" },
-  { href: "/bench", code: "02", label: "5-Plane Bench", desc: "Live Zero-GPU calculators for LLM, SLM, Fabric, 3D & WAM MoT" },
-  { href: "/sota", code: "03", label: "144-Subtopic SOTA", desc: "Searchable 36-topic, 144-subtopic systems & mech-interp atlas" },
-  { href: "/evidence", code: "04", label: "Evidence & Audit", desc: "36 verified labs, SHA-256 ledger & meaning review" },
-  { href: "/deck", code: "05", label: "Deck", desc: "Executive architecture briefing" },
+  { href: "/", code: "01", label: "Overview", desc: "6-layer AI system overview, core rules, and evidence limits" },
+  { href: "/decision", code: "10", label: "Decision", desc: "Pre-flight release gate, 5 mandatory checks, and staged launch" },
+  { href: "/chaos", code: "11", label: "Fault Check", desc: "6 failure tests, cross-layer impact map, and incident report" },
+  { href: "/pipeline", code: "06", label: "Pipeline", desc: "End-to-end wait breakdown and server log calibration" },
+  { href: "/optimizer", code: "07", label: "Optimizer", desc: "24-option cost-versus-wait chart and side-by-side comparison" },
+  { href: "/rollout", code: "08", label: "Rollout", desc: "4-stage traffic rollout monitor and automatic revert" },
+  { href: "/mech-interp", code: "09", label: "Safety Check", desc: "Inside-the-model safety tests, feature separation, and detector rotation" },
+  { href: "/bench", code: "02", label: "Calculator", desc: "Live zero-hardware calculators across 5 physical layers" },
+  { href: "/sota", code: "03", label: "Atlas", desc: "Searchable 36-topic, 144-subtopic engineering research index" },
+  { href: "/evidence", code: "04", label: "Evidence", desc: "36 verified Python labs, linked hash ledger, and human review" },
+  { href: "/deck", code: "05", label: "Deck", desc: "10-slide plain-English executive briefing" },
+  { href: "/whitepaper", code: "12", label: "Whitepaper", desc: "Production platform architecture, 6-layer solution, and evidence boundary" },
 ] as const;
 
 /** Renders "Plain text *italic accent*" as text with an <em>. */
@@ -171,14 +172,14 @@ export function Footer() {
     <footer className="ft dk">
       <div className="wrap">
         <div>
-          <p className="eyebrow">Prompt-to-Silicon OS · Architectural Bench</p>
+          <p className="eyebrow">Prompt-to-Silicon OS · Engineering Workspace</p>
           <p style={{ margin: "8px 0 0", maxWidth: "56ch", color: "#ece4d5" }}>
-            Traces one AI prompt from network transport through routing, disaggregated serving,
-            remote memory fabric, and GPU silicon. All local runs are deterministic Zero-GPU
-            simulations; live cluster validation remains unrun.
+            Traces one request from network cable through small-model routing, split language-model
+            serving, server-to-server links, and AI chip memory. Local runs are repeatable math
+            simulations; live cluster tests remain unrun.
           </p>
           <p className="mono" style={{ margin: "10px 0 0", fontSize: 12, color: "#e3b98f" }}>
-            Provenance: SHA-256 hash-chained receipts · Sense-to-Silicon drafting system
+            Provenance: SHA-256 linked receipts · hardware_validated: false · claims_allowed: false
           </p>
         </div>
         <nav aria-label="Footer">
@@ -369,8 +370,8 @@ export function Chrome({ children }: { children: React.ReactNode }) {
                 type="search"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Jump to a sheet or search 144 SOTA subtopics..."
-                aria-label="Search sheets and SOTA subtopics"
+                placeholder="Jump to a sheet or search 144 research subtopics..."
+                aria-label="Search sheets and research subtopics"
                 style={{ border: 0, background: "transparent", minHeight: 34, padding: 0 }}
               />
               <button
@@ -385,8 +386,8 @@ export function Chrome({ children }: { children: React.ReactNode }) {
             <ul className="cmd-list">
               {hits.length === 0 ? (
                 <li style={{ padding: "16px 12px", color: "#5e5045", fontSize: 14 }}>
-                  No matching sheet or subtopic. Try &ldquo;KV&rdquo;, &ldquo;EAGLE&rdquo;,
-                  &ldquo;RoCE&rdquo;, or &ldquo;SAE&rdquo;.
+                  No matching sheet or subtopic. Try &ldquo;memory&rdquo;, &ldquo;routing&rdquo;,
+                  &ldquo;network&rdquo;, or &ldquo;safety&rdquo;.
                 </li>
               ) : (
                 hits.map((h) => (
