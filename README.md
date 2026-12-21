@@ -18,6 +18,9 @@ When you type a prompt into an AI application or run a robot camera controller, 
 
 Prompt-to-Silicon OS lets engineers test all six layers mathematically on a regular computer—without renting expensive AI servers—and signs every result into a tamper-proof hash chain.
 
+![Six Connected Physical AI Layers — 2.5D Architectural Plate](whitepaper/assets/pts_six_layer_stack_25d.jpg)
+*Full 2.5D architectural plates (6-layer physical stack, production security boundary, and pre-flight rollback loop) are embedded in [whitepaper/prompt-to-silicon-platform-whitepaper.md](whitepaper/prompt-to-silicon-platform-whitepaper.md) and `/whitepaper`.*
+
 ## Research Coverage & Verified Software Counts
 
 | Layer / Corpus | Upstream Research Repository | Coverage |

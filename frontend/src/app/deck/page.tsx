@@ -985,7 +985,7 @@ function SlideArticle({
           {slide.lead}
         </p>
 
-        {/* Inline SVG Diagram Panel */}
+        {/* Bespoke 2.5D Plate + Inline SVG Diagram Panel */}
         <figure
           style={{
             margin: "22px 0 0",
@@ -995,6 +995,33 @@ function SlideArticle({
             background: slide.dark ? "rgba(251, 248, 242, 0.04)" : "#fbf8f2",
           }}
         >
+          {(slide.num === "01" || slide.num === "08" || slide.num === "09") && (
+            <img
+              src={
+                slide.num === "01"
+                  ? "/assets/pts_six_layer_stack_25d.jpg"
+                  : slide.num === "08"
+                    ? "/assets/pts_prod_security_arch_25d.jpg"
+                    : "/assets/pts_preflight_rollback_25d.jpg"
+              }
+              alt={
+                slide.num === "01"
+                  ? "2.5D architectural plate of the six connected physical AI computing layers"
+                  : slide.num === "08"
+                    ? "2.5D architectural plate of the locked-down production deployment boundary and linked hash database"
+                    : "2.5D architectural plate of the five pre-flight checks feeding staged rollout and automatic rollback"
+              }
+              style={{
+                width: "100%",
+                maxHeight: 240,
+                objectFit: "cover",
+                display: "block",
+                borderRadius: 4,
+                marginBottom: 12,
+                border: `1px solid ${slide.dark ? "#635549" : "#dccfba"}`,
+              }}
+            />
+          )}
           <div style={{ width: "100%", overflow: "hidden" }}>{slide.renderVisual()}</div>
           <figcaption
             className="mono"

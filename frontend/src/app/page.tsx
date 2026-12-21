@@ -162,6 +162,82 @@ export default function Sheet01OverviewPage() {
         </div>
       </section>
 
+      {/* Bespoke 2.5D Architectural Plates Band */}
+      <section className="band band-sand">
+        <div className="wrap">
+          <div
+            style={{
+              display: "flex",
+              flexWrap: "wrap",
+              justifyContent: "space-between",
+              alignItems: "flex-end",
+              gap: 16,
+            }}
+          >
+            <div>
+              <p className="eyebrow">Bespoke 2.5D Architectural Plates</p>
+              <h2 style={{ marginTop: 6 }}>
+                <Accent text="From physical hardware layers to *locked production*." />
+              </h2>
+              <p className="lead">
+                Custom coffee-cream-espresso 2.5D plates illustrating the six coupled layers,
+                the private production security boundary, and the five-check release loop.
+              </p>
+            </div>
+            <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+              <Link href="/whitepaper" className="cta" prefetch={false}>
+                Read Platform Whitepaper
+              </Link>
+              <Link href="/deck" className="cta ghost" prefetch={false}>
+                Open 10-Slide Deck
+              </Link>
+            </div>
+          </div>
+
+          <div className="grid g3" style={{ marginTop: 22 }}>
+            <figure className="sheet" style={{ margin: 0 }}>
+              <img
+                src="/assets/pts_six_layer_stack_25d.jpg"
+                alt="2.5D architectural plate of the six connected physical AI computing layers"
+                style={{ width: "100%", height: "auto", display: "block", borderRadius: 2 }}
+              />
+              <figcaption className="figfoot">
+                <p className="cap">
+                  <strong>Plate 01 · Six Physical Layers:</strong> Chip memory, routing switch,
+                  server network rack, 3D cameras, robot vision controller, and safety console.
+                </p>
+              </figcaption>
+            </figure>
+            <figure className="sheet" style={{ margin: 0 }}>
+              <img
+                src="/assets/pts_prod_security_arch_25d.jpg"
+                alt="2.5D architectural plate of the locked-down production deployment boundary"
+                style={{ width: "100%", height: "auto", display: "block", borderRadius: 2 }}
+              />
+              <figcaption className="figfoot">
+                <p className="cap">
+                  <strong>Plate 02 · Production Security Boundary:</strong> Non-root proxy gateway
+                  separating browser traffic from the token-locked private server and hash ledger.
+                </p>
+              </figcaption>
+            </figure>
+            <figure className="sheet" style={{ margin: 0 }}>
+              <img
+                src="/assets/pts_preflight_rollback_25d.jpg"
+                alt="2.5D architectural plate of five pre-flight checks feeding staged rollout and automatic rollback"
+                style={{ width: "100%", height: "auto", display: "block", borderRadius: 2 }}
+              />
+              <figcaption className="figfoot">
+                <p className="cap">
+                  <strong>Plate 03 · Pre-Flight &amp; Rollback Loop:</strong> Five verification
+                  checks gate 0% → 5% → 25% → 100% rollout with automatic revert on breach.
+                </p>
+              </figcaption>
+            </figure>
+          </div>
+        </div>
+      </section>
+
       {/* Unmeasured Live-Hardware Gaps Band */}
       <section className="band">
         <div className="wrap">
