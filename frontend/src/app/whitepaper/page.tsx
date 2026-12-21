@@ -691,6 +691,22 @@ export default function WhitepaperPage() {
             measurement that would disprove our math model.
           </p>
 
+          <figure className="sheet" style={{ marginTop: 22 }}>
+            <img
+              src="/assets/pts_six_layer_stack_25d.jpg"
+              alt="2.5D architectural illustration of the six connected physical AI computing layers from GPU chip and routing switch to network rack, 3D cameras, robot controller, and safety console"
+              style={{ width: "100%", height: "auto", display: "block", borderRadius: 2 }}
+            />
+            <figcaption className="figfoot">
+              <p className="cap">
+                <strong>Plate 01 · Six Connected Physical Layers:</strong> Chip memory, small-model
+                routing, server network switches, 3D scene cameras, robot video control, and
+                inside-the-model safety verification.
+              </p>
+              <span className="badge rust">6 Coupled Layers</span>
+            </figcaption>
+          </figure>
+
           <div className="grid g2" style={{ marginTop: 24 }}>
             {LAYERS.map((layer) => (
               <article key={layer.num} className="card">
@@ -729,7 +745,23 @@ export default function WhitepaperPage() {
             storage, token-checked writes, and automated deployment manifests.
           </p>
 
-          <div className="sheet" style={{ marginTop: 24 }}>
+          <figure className="sheet" style={{ marginTop: 22 }}>
+            <img
+              src="/assets/pts_prod_security_arch_25d.jpg"
+              alt="2.5D architectural illustration of the locked-down production deployment boundary from browser and non-root proxy to token-checked private server, linked-block audit database, and telemetry console"
+              style={{ width: "100%", height: "auto", display: "block", borderRadius: 2 }}
+            />
+            <figcaption className="figfoot">
+              <p className="cap">
+                <strong>Plate 02 · Production Security Boundary:</strong> Browser traffic enters
+                only the non-root frontend proxy, keeping the token-checked backend, linked SHA-256
+                ledger, and metrics server on a private internal network.
+              </p>
+              <span className="badge ok">Private Backend</span>
+            </figcaption>
+          </figure>
+
+          <div className="sheet" style={{ marginTop: 20 }}>
             <ProductionArchitectureSvg />
             <div className="figfoot">
               <p className="cap">
@@ -794,7 +826,23 @@ export default function WhitepaperPage() {
             network settings, or robot control models.
           </p>
 
-          <div className="sheet" style={{ marginTop: 24 }}>
+          <figure className="sheet" style={{ marginTop: 22 }}>
+            <img
+              src="/assets/pts_preflight_rollback_25d.jpg"
+              alt="2.5D architectural illustration of five pre-flight verification pillars feeding four staged fleet rollout tiers with an automatic rust-colored return track on fault"
+              style={{ width: "100%", height: "auto", display: "block", borderRadius: 2 }}
+            />
+            <figcaption className="figfoot">
+              <p className="cap">
+                <strong>Plate 03 · Pre-Flight Gate &amp; Automatic Rollback Loop:</strong> Five
+                verification checks gate staged rollout (0% → 5% → 25% → 100%) with an automatic
+                return path to 0% on any live limit breach.
+              </p>
+              <span className="badge rust">Staged Rollout</span>
+            </figcaption>
+          </figure>
+
+          <div className="sheet" style={{ marginTop: 20 }}>
             <RollbackControlLoopSvg />
             <div className="figfoot">
               <p className="cap">

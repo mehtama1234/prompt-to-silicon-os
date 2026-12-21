@@ -33,6 +33,9 @@ Prompt-to-Silicon OS brings all six layers into one plain-English calculation an
 
 ## 2. The 6-Layer Solution (Deep First Principles, Plain Language)
 
+![2.5D architectural diagram of the six connected physical AI computing layers: GPU chip and memory channels, routing switch, network rack, 3D depth-camera array, robot vision controller, and model safety console](assets/pts_six_layer_stack_25d.jpg)
+*Figure 1 — The six physical layers connected in sequence: chip memory, small-model routing, server network switches, 3D scene cameras, robot video control, and inside-the-model safety verification.*
+
 Every calculation in Prompt-to-Silicon OS traces a real physical limit. Each layer below states what happens, why it breaks, which fundamental limit governs it, and what measurement would disprove our model.
 
 ### Layer 1: Large Language Model Serving
@@ -87,6 +90,9 @@ Every calculation in Prompt-to-Silicon OS traces a real physical limit. Each lay
 
 ## 3. Production Software Architecture & Security
 
+![2.5D architectural diagram of the locked-down production software system: browser terminal, security boundary wall with non-root proxy gateway, private server rack with token lock, linked-block audit database, and live telemetry console](assets/pts_prod_security_arch_25d.jpg)
+*Figure 2 — Production deployment boundary: browser traffic enters only the non-root frontend proxy, while the token-protected backend, linked SHA-256 ledger, and metrics console stay on a private internal network.*
+
 Prompt-to-Silicon OS is built as a two-container web service with strict network isolation, write access control, and tamper-proof storage.
 
 ### 1. Non-Root Frontend Container (`Next.js`) with Runtime Server-Side Proxy
@@ -119,6 +125,9 @@ Prompt-to-Silicon OS is built as a two-container web service with strict network
 ---
 
 ## 4. Operational Workflow: From Model Check to Safe Rollout
+
+![2.5D architectural diagram of the five verification gate pillars feeding four staged fleet rollout tiers with an automatic return track on fault](assets/pts_preflight_rollback_25d.jpg)
+*Figure 3 — Staged rollout control loop: five pre-flight checks gate progression across 0%, 5%, 25%, and 100% traffic, with an automatic return track to 0% whenever a live limit is breached.*
 
 Operators follow a four-stage control loop before any model, router, or network setting reaches live traffic.
 
