@@ -1,51 +1,68 @@
 # Prompt-to-Silicon OS
 
-> **An architectural drafting bench for AI systems — tracing every prompt from client wire to GPU silicon with deterministic Zero-GPU simulations, 96 verified SOTA subtopics, 24 lab engines, and tamper-evident SHA-256 receipts.**
+> **A plain-English engineering workspace for AI systems — tracing every user request from network cable to AI chip across 6 physical layers, backed by 144 research subtopics, 36 repeatable Python math labs, and tamper-proof signed receipts.**
 
-[![Epistemic Status](https://img.shields.io/badge/review__status-draft__awaiting__meaning__review-9b4019)](#epistemic-boundaries)
-[![Hardware Validation](https://img.shields.io/badge/live__cluster__validation-NOT__RUN-3a2e26)](#epistemic-boundaries)
+[![Review Status](https://img.shields.io/badge/review__status-draft__awaiting__meaning__review-9b4019)](#honest-boundaries)
+[![Hardware Validation](https://img.shields.io/badge/live__cluster__validation-NOT__RUN-3a2e26)](#honest-boundaries)
 
-## What Prompt-to-Silicon OS Unites
+## Start Here (No Prior Hardware or AI Background Required)
 
-Prompt-to-Silicon OS brings three interconnected research corpora into one Sense-to-Silicon (`/s2s`) operating bench:
+When you type a prompt into an AI application or run a robot camera controller, the wait time you feel does not come from one chip alone. Every request passes through **six physical layers**:
 
-| Plane | Upstream Course & Research Corpus | Coverage |
+1. **Large Language Model Serving** — Reading your prompt uses the chip's math circuits heavily, while writing each output word forces the chip to re-read billions of stored numbers from chip main memory.
+2. **Small Model Routing** — Sending routine requests to a smaller, compressed model and reserving large server chips for hard questions cuts serving cost by over 70%.
+3. **Server-to-Server Network Links** — Copying saved conversation memory over high-speed cables between servers only beats recomputing from scratch when network switch queues stay shallow and switch pause storms do not stall the link.
+4. **Live 3D Scene Updates** — Rebuilding a 3D room from live video fills chip memory until an out-of-memory crash unless the system checks render error every frame and updates only changed pixels.
+5. **Robot & Self-Driving Video Control** — Robot models learn physics by predicting future video frames during training, but leaving that extra video generator active during deployment breaks strict 10-actions-per-second (100 millisecond) timing limits.
+6. **Inside-the-Model Safety Checks** — A frozen detector attached to a model's internal numbers can read near zero after 150 training-pressure steps because the model rotates its internal signal by 92.4 degrees while keeping the unsafe output active.
+
+Prompt-to-Silicon OS lets engineers test all six layers mathematically on a regular computer—without renting expensive AI servers—and signs every result into a tamper-proof hash chain.
+
+## Research Coverage & Verified Software Counts
+
+| Layer / Corpus | Upstream Research Repository | Coverage |
 |---|---|---|
-| **Plane 1 — LLM Systems & Inference** | [CMU 11-868 LLM Systems & Inference](https://github.com/mehtama1234/cmu-11868-llm-systems-inference-concepts-research) | 8 topics · 32 SOTA subtopics · 8 Zero-GPU labs (Roofline, PagedAttention, Prefill–Decode `xPyD`, FlashAttention, MoE All-to-All) |
-| **Plane 2 — SLMs & Production Serving** | [Small Language Models & Production Serving](https://github.com/mehtama1234/small-language-models-production-serving-concepts-research) | 8 topics · 32 SOTA subtopics · 8 Zero-GPU labs (RouteLLM Cascades, EAGLE-3 Speculative Decoding, AWQ/INT4/FP4 Quantization, Edge VRAM Budgets) |
-| **Plane 3 — Computer Networking & AI Fabrics** | [Stanford CS144 Computer Networking](https://github.com/mehtama1234/stanford-cs144-computer-networking-concepts-research) | 8 topics · 32 SOTA subtopics · 8 Zero-GPU labs (RoCEv2/RDMA KV Transfer vs Recompute, Bufferbloat & L4S/AQM, AIMD Fairness, RPKI Routing Security) |
-| **Plane 4 — Mechanistic Interpretability & Safety** | [Unified Mechanistic Interpretability](https://github.com/mehtama1234/mechanistic-interpretability-unified-concepts-research) | 12 topics · 48 SOTA subtopics · 12 Zero-GPU labs (Evidence Ladder, IOI Self-Repair, 120° Superposition & SAEs, Transcoders & Attribution Graphs, `92.44°` Probe Rotation, Fourier Grokking, Patchscopes, SPD/tPD & MIB) |
+| **Layer 1 — Large Language Model Serving** | [CMU 11-868 Large Language Model Systems](https://github.com/mehtama1234/cmu-11868-llm-systems-inference-concepts-research) | 8 core topics · 32 research subtopics · 8 Python math labs (chip math vs. memory read speed, fixed 16-word memory pages, split prompt-reading and word-writing server pools, fast attention tiling, multi-expert network traffic) |
+| **Layer 2 — Small Models & Cost Routing** | [Small Language Models & Production Serving](https://github.com/mehtama1234/small-language-models-production-serving-concepts-research) | 8 core topics · 32 research subtopics · 8 Python math labs (confidence-checked prompt routing, draft-and-verify multi-word decoding, 4-bit weight compression, single-card memory budgets, dedicated vs. pay-per-word break-even) |
+| **Layer 3 — Computer Networking & AI Server Links** | [Stanford CS144 Computer Networking](https://github.com/mehtama1234/stanford-cs144-computer-networking-concepts-research) | 8 core topics · 32 research subtopics · 8 Python math labs (direct server-to-server memory copy vs. local recompute, early queue marking vs. full switch buffers, bandwidth sharing fairness, cryptographic route origin verification) |
+| **Layer 6 — Inside-the-Model Safety & Causal Testing** | [Unified Mechanistic Interpretability](https://github.com/mehtama1234/mechanistic-interpretability-unified-concepts-research) | 12 core topics · 48 research subtopics · 12 Python math labs (causal evidence ladder, circuit backup behavior, overlapping feature separation, causal feature localization, 92.44-degree detector rotation under training pressure, delayed generalization) |
 
-**Total:** 36 core topics, **144 SOTA subtopics** (each with *Core Why Question*, *Research Problem*, *Solution Approaches*, and *Open Gap*), **36 verified Zero-GPU labs**, and **6 pluggable simulation planes** (`llm`, `slm`, `fabric`, `streaming_3d`, `wam_mot`, `mech_interp`) backed by a durable SQLite WAL SHA-256 hash-chained audit ledger.
+**Verified Software Totals:**
+- **36 core topics** and **144 research subtopics** (each with a plain-English core question, research problem, solution approaches, and open gap)
+- **36/36 Python math labs** passing with deterministic outputs
+- **6 pluggable simulation engines** (`llm`, `slm`, `fabric`, `streaming_3d`, `wam_mot`, `mech_interp`) backed by a durable SQLite linked-hash ledger
+- **30/30 backend automated tests** passing (`pytest`)
+- **22/22 browser end-to-end tests** passing across desktop (`1440x900`) and mobile (`390x844`) layouts (`Playwright`)
 
-## Architectural Sheets (11 Sheets)
+## The 11 Interactive Workspace Sheets
 
-1. **Sheet 01 (`/`) — The Prompt-to-Silicon Bench:** Interactive **Exploded / Assembled** 5-layer vector stack diagram (`Wire → Router → Disaggregated GPUs → RDMA KV Pool → Silicon Roofline`), `Always · 01..03` invariants, and `GHOSTS` live-hardware honesty cards.
-2. **Sheet 02 (`/bench`) — Live 5-Plane Engineering Bench:** Interactive parameter sliders wired to FastAPI (`POST /api/v1/bench/{llm,slm,fabric,streaming-3d,wam-mot}`), inline vector charts, explicit disproof conditions, and deterministic SHA-256 receipts per run.
-3. **Sheet 03 (`/sota`) — 144-Subtopic SOTA Atlas:** Filterable by Plane, Fundamental Limit, or free-text search (plus `⌘K` global quick-jump palette).
-4. **Sheet 04 (`/evidence`) — Provenance, 36 Labs & Audit Vault:** All 36 Zero-GPU lab results, durable SQLite WAL hash-chained audit ledger, `Verify intact chain`, `Simulate 1-byte tamper`, downloadable JSON Audit Bundle, and Human Meaning Review gate (`Accept / Revise / Reject`).
-5. **Sheet 05 (`/deck`) — Executive Architecture Deck:** Printable 6-sheet technical briefing.
-6. **Sheet 06 (`/pipeline`) — Unified End-to-End Pipeline & Telemetry Calibration:** Coupled 3-plane & 5-plane Embodied Physical-AI latency waterfalls + Bounded Decision Receipt + Predicted-vs-Observed calibration supporting manual metrics and raw Prometheus/vLLM or SGLang JSON traces (`POST /api/v1/telemetry/ingest`).
-7. **Sheet 07 (`/optimizer`) — Counterfactual Diff & Pareto Frontier Studio:** Live 24-candidate Cost-vs-TTFT SVG Pareto frontier sweep (`POST /api/v1/optimizer/pareto`) + side-by-side Candidate A vs Candidate B Counterfactual Diff with SHA-256 Diff Receipt and smallest physical experiment recommendation (`POST /api/v1/optimizer/compare`).
-8. **Sheet 08 (`/rollout`) — Fleet Rollout, SLO Watchdog & Rollback Studio:** 4-stage canary progression (`0% Shadow → 5% Canary → 25% Regional → 100% Fleet`), deterministic SLO/RDMA watchdog with automatic rollback & follow-up evidence tasks, manual kill-switch, and exportable Markdown/JSON Evidence Passports (`POST /api/v1/rollouts/*`).
-9. **Sheet 09 (`/mech-interp`) — Mechanistic Interpretability & Causal Microscope Studio:** Interactive SAE superposition, MIB Track 2 causal variable localization (`DAS` vs `Raw Neurons` vs `SAE` vs `tPD`), `92.44°` probe nullspace rotation dial under optimization pressure, attribution-graph faithfulness vs dark-matter bypass, and SHA-256 receipt (`POST /api/v1/bench/mech-interp`).
-10. **Sheet 10 (`/decision`) — Executive Pre-Flight Decision Gate & 6-Plane Scorecard:** Unified 5-invariant deployment gate (`Serving SLO`, `AI Fabric`, `Edge & WAM`, `Mech Safety`, `Audit & Governance`) with 5-axis radar SVG, SHA-256 Pre-Flight Receipt (`POST /api/v1/decision/preflight`), 1-click governed canary launch into `/rollout`, and offline dossier CLI (`scripts/export_executive_dossier.py`).
-11. **Sheet 11 (`/chaos`) — Fault-Injection & Blast-Radius War Room:** 6 canonical production fault scenarios (`roce_pfc_pause_storm`, `gpu_hbm_ecc_throttle`, `slm_router_collapse`, `recosplat_kv_memory_leak`, `drivemot_unpruned_deploy`, `probe_monitor_nullspace_evasion`), live 6-plane blast-radius SVG, automated watchdog failover/rollback action, downloadable blameless Post-Mortem Passport (`POST /api/v1/chaos/simulate`), and concurrent load-test CLI (`scripts/load_test.py`).
+1. **Sheet 01 (`/`) — System Overview:** Interactive assembled and separated 5-layer stack diagram, three permanent engineering rules, and explicit unrun live-hardware status cards.
+2. **Sheet 02 (`/bench`) — Live 5-Layer Engineering Calculator:** Parameter sliders wired to the backend API (`POST /api/v1/bench/{llm,slm,fabric,streaming-3d,wam-mot}`), vector charts, explicit disproof conditions, and a signed receipt per run.
+3. **Sheet 03 (`/sota`) — 144-Subtopic Research Atlas:** Filter all 144 research subtopics by layer, fundamental physical limit, or free-text search (plus `⌘K` quick-jump).
+4. **Sheet 04 (`/evidence`) — Provenance, 36 Labs & Receipt Vault:** Inspect all 36 Python math lab results, verify the intact linked-hash ledger, test 1-byte tamper detection, download the JSON audit bundle, and record human Meaning Review decisions (`Accept / Revise / Reject`).
+5. **Sheet 05 (`/deck`) — 10-Slide Executive Briefing Deck:** Zero-prior-knowledge 10-slide interactive presentation covering all 6 layers, signed receipts, release gating, and honest hardware boundaries, with inline vector charts, keyboard arrow navigation, and full 10-slide print support.
+6. **Sheet 06 (`/pipeline`) — End-to-End Request Waterfall & Cluster Calibration:** Coupled multi-layer wait-time breakdowns (including the 5-layer robot and 3D scene mode) plus predicted-vs-measured calibration using manual entries or real server metric files (`POST /api/v1/telemetry/ingest`).
+7. **Sheet 07 (`/optimizer`) — Cost-vs-Wait Frontier & Side-by-Side Comparison:** Sweeps 24 architecture candidates on a cost-versus-first-word-wait chart (`POST /api/v1/optimizer/pareto`) and compares Candidate A against Candidate B with a signed diff receipt (`POST /api/v1/optimizer/compare`).
+8. **Sheet 08 (`/rollout`) — Staged Rollout, Limit Monitor & Auto-Rollback:** Four-stage traffic progression (`0% Shadow -> 5% Canary -> 25% Regional -> 100% Fleet`), automatic rollback when wait time or network drop limits break, manual emergency stop, and exportable Markdown/JSON rollout reports (`POST /api/v1/rollouts/*`).
+9. **Sheet 09 (`/mech-interp`) — Inside-the-Model Safety & Causal Analysis:** Interactive controls for overlapping feature separation, causal localization benchmarks, the 92.44-degree detector rotation test under training pressure, and signed safety receipts (`POST /api/v1/bench/mech-interp`).
+10. **Sheet 10 (`/decision`) — Pre-Flight Release Gate & 6-Layer Scorecard:** Evaluates 5 mandatory release invariants (serving wait limit, server network queue, 3D and robot budget, safety detector drift, and receipt chain integrity), locks rollout launch on any failure (`POST /api/v1/decision/preflight`), and exports offline executive summaries (`scripts/export_executive_dossier.py`).
+11. **Sheet 11 (`/chaos`) — Fault-Injection & Impact Testing:** Simulates 6 production failures (switch pause storm, chip memory error slowdown, small-model router failure, 3D scene memory leak, unpruned robot deployment, and safety detector evasion), plots cross-layer impact, triggers automated failover or rollback, and generates a downloadable incident report (`POST /api/v1/chaos/simulate`).
 
-## Platform Vision & Production Architecture
+## Platform Documentation & Operations
 
-- **Vision & Epistemic Contract:** [`vision/PLATFORM-VISION.md`](vision/PLATFORM-VISION.md)
-- **Production Readiness & Scalability Matrix:** [`vision/PRODUCTION-READINESS-MATRIX.md`](vision/PRODUCTION-READINESS-MATRIX.md)
-- **Modular Backend:** `backend/app/core/{config,auth,observability}.py`, `backend/app/storage/ledger_store.py` (SQLite WAL durable store), `backend/app/engines/{registry,serving,pipeline,optimizer,rollout,calibration,trace_adapters,audit}.py`, and `backend/app/routers/{health,catalog,bench,optimizer,rollout,governance}.py`.
-- **Offline Receipt Verification & Edge Telemetry CLIs:**
+- **Platform Vision & Architecture:** [`vision/PLATFORM-VISION.md`](vision/PLATFORM-VISION.md)
+- **Production Readiness & Growth Capacity Matrix:** [`vision/PRODUCTION-READINESS-MATRIX.md`](vision/PRODUCTION-READINESS-MATRIX.md)
+- **Cluster Calibration & Live-Hardware Runbook:** [`docs/CLUSTER-CALIBRATION-RUNBOOK.md`](docs/CLUSTER-CALIBRATION-RUNBOOK.md)
+- **Modular Backend Layout:** `backend/app/core/{config,auth,observability}.py`, `backend/app/storage/ledger_store.py` (durable SQLite linked-hash store), `backend/app/engines/{registry,serving,pipeline,optimizer,rollout,calibration,trace_adapters,audit}.py`, and `backend/app/routers/{health,catalog,bench,optimizer,rollout,governance}.py`.
+- **Offline Receipt Verification & Metric Shipping CLIs:**
   ```bash
   python3 scripts/verify_receipts.py --bundle audit-bundle.json
   python3 scripts/ship_telemetry.py --input metrics.prom --predicted-ttft 180 --predicted-tpot 18 --dry-run
   ```
-- **Production Stack & Kubernetes:**
-  - `deploy/docker-compose.prod.yml` (persistent SQLite WAL volume, `PTS_AUTH_MODE=token`, Prometheus `/metrics` scraping via `deploy/prometheus.yml`)
-  - `deploy/k8s/deployment.yaml` (non-root backend & frontend Deployments, `/api/v1/health/live` & `/ready` probes, HorizontalPodAutoscaler)
-  - `.github/workflows/release.yml` (manual GHCR container image publishing)
+- **Container & Cluster Deployment Files:**
+  - `deploy/docker-compose.prod.yml` (persistent SQLite volume, token-protected writes via `PTS_AUTH_MODE=token`, metric scraping via `deploy/prometheus.yml`)
+  - `deploy/k8s/deployment.yaml` (non-root backend and frontend deployments, `/api/v1/health/live` and `/ready` health checks, automatic replica scaling)
+  - `.github/workflows/release.yml` (manual container image publishing)
 
 ## Quickstart (Local Development)
 
@@ -67,21 +84,21 @@ Open `http://localhost:3000`. Same-origin `/api/v1/*` requests proxy automatical
 ```bash
 docker compose up --build
 ```
-The FastAPI backend is isolated on the `internal` Docker network; only the non-root Next.js frontend binds port `3000`.
+The FastAPI backend stays isolated on the internal Docker network; only the non-root Next.js frontend binds port `3000`.
 
-### 4. Verification & E2E Tests
+### 4. Verification & Automated Tests
 ```bash
-# Backend determinism, 96-subtopic API, 24-lab API, SQLite persistence, auth, and 1-byte tamper tests
+# 30/30 backend tests: determinism, 144-subtopic API, 36-lab API, SQLite persistence, auth, and 1-byte tamper detection
 pytest backend/tests/test_api.py -v
 
-# Frontend typecheck, production build, and Playwright desktop + mobile E2E across all 6 sheets
+# Frontend typecheck, production build, and 22/22 Playwright desktop + mobile browser tests across all 11 sheets
 cd frontend
 npx tsc --noEmit
 npm run build
 npx playwright test
 ```
 
-## Epistemic Boundaries
+## Honest Boundaries
 
-- All simulation outputs, SOTA syntheses, and Zero-GPU lab metrics carry `review_status: "draft_awaiting_meaning_review"`, `claims_allowed: false`, and `hardware_validated: false`.
-- Deterministic Zero-GPU analytical models prove internal mathematical consistency and causal tradeoffs; they are **not** a substitute for live H100/B200 GPU telemetry, 400GbE RoCEv2 NIC traces, or independent human Meaning Review, all of which remain explicitly marked `NOT_RUN`.
+- Every simulation output, research summary, and Python lab metric carries `review_status: "draft_awaiting_meaning_review"`, `claims_allowed: false`, and `hardware_validated: false`.
+- Repeatable math simulations verify internal consistency and cause-and-effect tradeoffs; they do **not** replace live AI server chip counters, live network switch packet captures, or independent human Meaning Review, all of which remain explicitly marked `NOT_RUN`.

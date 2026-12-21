@@ -1,17 +1,25 @@
-# Prompt-to-Silicon OS — Production Readiness & Scalability Matrix
+# Prompt-to-Silicon OS — Production Readiness & Growth Capacity Matrix
 
-| Pillar | Capability | Current Status | Verification Evidence |
+> **Honest Status:** `review_status: "draft_awaiting_meaning_review"` · `claims_allowed: false` · `hardware_validated: false`
+
+This table separates software capabilities that are built and automatically tested today from live hardware measurements that remain `NOT_RUN`.
+
+| Area | Plain-English Capability | Current Status | Verification Evidence |
 |---|---|---|---|
-| **Modularity** | Pluggable `PLANE_REGISTRY` + domain routers (`health`, `catalog`, `bench`, `governance`) | **IMPLEMENTED** | `backend/app/engines/registry.py`, `backend/app/routers/` |
-| **End-to-End Coupling** | Unified 5-stage Prompt-to-Silicon waterfall (`POST /api/v1/pipeline/simulate`) + Sheet 06 UI | **IMPLEMENTED** | `pytest` + Playwright Desktop/Mobile E2E |
-| **Counterfactual Optimizer** | 24-point Pareto Frontier sweep + A/B Architecture Diff (`POST /api/v1/optimizer/{pareto,compare}`) + Sheet 07 UI | **IMPLEMENTED** | `pytest` + Playwright Desktop/Mobile E2E |
-| **Staged Canary & Rollback** | 4-stage rollout controller, SLO/RDMA watchdog, automatic rollback, & Evidence Passports (`/api/v1/rollouts/*`) + Sheet 08 UI | **IMPLEMENTED** | `pytest` + Playwright Desktop/Mobile E2E |
-| **Real-Format Trace Ingest** | Prometheus/vLLM & SGLang JSON parser (`POST /api/v1/telemetry/ingest`) + offline-spooled edge shipper CLI | **IMPLEMENTED** | `pytest` + `scripts/ship_telemetry.py --dry-run` |
-| **Durable Storage** | SQLite WAL (`PTS_DB_PATH`) append-only ledger, reviews, & telemetry calibrations | **IMPLEMENTED** | Persistence across restarts verified in `pytest` |
-| **Cryptographic Audit** | SHA-256 hash chain + HMAC-SHA256 receipts + JSON bundle export + offline CLI | **IMPLEMENTED** | `scripts/verify_receipts.py` (0 on intact, 1 on 1-byte tamper) |
-| **Write Security** | Gateway-injected write token (`PTS_AUTH_MODE=token`, `X-PTS-API-Key` / Bearer) + security headers | **IMPLEMENTED** | `401` on unauthorized write, `200` on valid token in `pytest` |
-| **Observability** | Structured request IDs (`X-Request-ID`), Prometheus `/metrics`, K8s `/health/live` & `/health/ready` | **IMPLEMENTED** | `pytest` + `deploy/prometheus.yml` |
-| **Horizontal Scaling** | Stateless Next.js standalone replicas + K8s Deployment/HPA/Service manifests + GHCR release workflow | **IMPLEMENTED** | `deploy/k8s/deployment.yaml`, `.github/workflows/release.yml` |
-| **Live GPU Telemetry** | Real H100/B200 vLLM/SGLang/DCGM production cluster trace calibration | **NOT_RUN** | Requires operator-owned cluster trace ingestion |
-| **Live AI Fabric Trace** | Real 400GbE RoCEv2 / L4S / ECN NIC telemetry trace | **NOT_RUN** | Requires operator-owned switch/NIC capture |
-| **Independent Meaning Review** | Human domain-expert sign-off flipping `claims_allowed` on production receipts | **NOT_RUN** | Requires human reviewer action via `/evidence` or `/api/v1/reviews` |
+| **Modular 6-Layer Engine** | Pluggable `PLANE_REGISTRY` covering all 6 physical layers (`llm`, `slm`, `fabric`, `streaming_3d`, `wam_mot`, `mech_interp`) and separate API routers (`health`, `catalog`, `bench`, `optimizer`, `rollout`, `governance`) | **IMPLEMENTED** | `backend/app/engines/registry.py`, `backend/app/routers/`, `30/30` backend pytest |
+| **End-to-End Wait-Time Pipeline** | Coupled multi-layer wait-time breakdown for text serving and 5-layer robot/3D control (`POST /api/v1/pipeline/simulate`, `/embodied`) + Sheet 06 UI | **IMPLEMENTED** | `30/30` backend pytest + `22/22` Playwright desktop & mobile E2E |
+| **Cost-vs-Wait Optimizer** | 24-candidate cost-versus-first-word-wait frontier sweep + side-by-side Candidate A vs. Candidate B comparison (`POST /api/v1/optimizer/{pareto,compare}`) + Sheet 07 UI | **IMPLEMENTED** | `30/30` backend pytest + `22/22` Playwright E2E |
+| **Staged Rollout & Auto-Rollback** | 4-stage traffic progression (`0% -> 5% -> 25% -> 100%`), wait-time and network-drop monitor, automatic rollback, emergency stop, and exportable rollout reports (`/api/v1/rollouts/*`) + Sheet 08 UI | **IMPLEMENTED** | `30/30` backend pytest + `22/22` Playwright E2E |
+| **Inside-the-Model Safety Checks** | Feature-separation metrics, causal localization scores, and 92.44-degree safety detector rotation simulation (`POST /api/v1/bench/mech-interp`) + Sheet 09 UI | **IMPLEMENTED** | `30/30` backend pytest + `22/22` Playwright E2E + `36/36` Python math labs |
+| **Pre-Flight Release Gate** | Unified 5-check deployment gate (`Serving Wait`, `Server Network`, `3D & Robot Budget`, `Safety Drift`, `Receipt Chain`) blocking unsafe rollouts (`POST /api/v1/decision/preflight`) + Sheet 10 UI | **IMPLEMENTED** | `30/30` backend pytest + `22/22` Playwright E2E |
+| **Fault-Injection Impact Testing** | 6 canonical failure simulations (switch pause storm, chip memory error slowdown, router failure, 3D memory leak, unpruned robot deploy, safety evasion) + incident reports (`POST /api/v1/chaos/simulate`) + Sheet 11 UI | **IMPLEMENTED** | `30/30` backend pytest + `22/22` Playwright E2E |
+| **Research Atlas & Math Labs** | 144 indexed research subtopics across 36 topics + 36 deterministic Python math labs + 10-slide interactive briefing deck | **IMPLEMENTED** | `36/36` Python labs + `22/22` Playwright E2E |
+| **Real-Format Metric Ingestion** | Parser for live serving metric files and JSON traces (`POST /api/v1/telemetry/ingest`) + offline-spooled shipping CLI | **IMPLEMENTED** | `30/30` backend pytest + `scripts/ship_telemetry.py --dry-run` |
+| **Durable Storage** | Persistent SQLite write-ahead database (`PTS_DB_PATH`) storing linked receipts, human reviews, and cluster calibrations across restarts | **IMPLEMENTED** | Restart persistence verified in `30/30` backend pytest |
+| **Tamper-Proof Audit Chain** | Linked SHA-256 hash chain + signed receipts + JSON bundle export + zero-dependency offline verification CLI | **IMPLEMENTED** | `scripts/verify_receipts.py` (exits `0` on intact chain, exits `1` on 1-byte edit) |
+| **Write Access Control** | Token-checked write endpoints (`PTS_AUTH_MODE=token`, `X-PTS-API-Key` or Bearer header) + HTTP security headers | **IMPLEMENTED** | `401` on unauthorized write, `200` on valid token in `30/30` backend pytest |
+| **Service Health & Metrics** | Structured request IDs (`X-Request-ID`), metric export endpoint (`/metrics`), and container liveness/readiness probes (`/api/v1/health/live`, `/ready`) | **IMPLEMENTED** | `30/30` backend pytest + `deploy/prometheus.yml` |
+| **Multi-Replica Deployment** | Stateless Next.js frontend replicas + Kubernetes deployment, service, and autoscaling manifests + container release workflow | **IMPLEMENTED** | `deploy/k8s/deployment.yaml`, `.github/workflows/release.yml` |
+| **Live AI Chip Counter Calibration** | Measuring real server chip wait-before-first-word, wait-between-words, and memory-bus counters on operator hardware | **NOT_RUN** | Requires operator-owned cluster log ingestion (`hardware_validated: false`) |
+| **Live Server Network Switch Capture** | Measuring real high-speed cable queue depths, switch pause-frame counts, and tail transfer times under cluster load | **NOT_RUN** | Requires operator-owned switch and network-card capture (`hardware_validated: false`) |
+| **Independent Human Meaning Review** | Domain-expert `Accept / Revise / Reject` sign-off changing `claims_allowed` from `false` to `true` on reviewed receipts | **NOT_RUN** | Requires human reviewer action in `/evidence` or `POST /api/v1/reviews` (`claims_allowed: false`) |

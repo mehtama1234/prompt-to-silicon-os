@@ -1,14 +1,14 @@
-# Cluster Calibration & Real-Silicon Verification Runbook (v7.0)
+# Cluster Calibration & Live-Hardware Verification Runbook (v10.0)
 
-This runbook provides zero-dependency operator commands to capture live silicon telemetry (vLLM/SGLang `/metrics`, NVIDIA GPU/RDMA NIC counters, and ReCoSplat/DriveMoT embodied streams) and ingest them into Prompt-to-Silicon OS so `NOT_RUN` hardware gates can be evaluated honestly.
+This runbook gives operators exact, zero-dependency commands to collect real measurements from live AI servers—serving wait-time counters, AI chip and network card counters, and multi-frame robot/3D control streams—and send them into Prompt-to-Silicon OS. Running these commands on real hardware is how teams honestly evaluate the `NOT_RUN` hardware gates.
 
-> **Epistemic Rule:** Zero-GPU analytical models always emit `hardware_validated: false` and `claims_allowed: false`. Never fabricate live telemetry on CPU-only hosts.
+> **Honesty Rule:** Math simulations run without real AI hardware always record `hardware_validated: false` and `claims_allowed: false`. Never invent or fake live server measurements on a regular CPU-only machine.
 
 ---
 
-## 1. Capture & Calibrate vLLM / SGLang Serving Metrics
+## 1. Collect & Compare Live Model-Serving Wait Times
 
-Scrape a live vLLM or SGLang `/metrics` endpoint and POST directly to `/api/v1/telemetry/ingest`:
+This step reads a live model-serving metrics page (for example from a `vLLM` or `SGLang` server) and compares your predicted **wait before the first word** (`--predicted-ttft`, in milliseconds) and **wait between each output word** (`--predicted-tpot`, in milliseconds) against the real measured server counters via `POST /api/v1/telemetry/ingest`:
 
 ```bash
 python3 scripts/capture_vllm_trace.py \
@@ -20,7 +20,7 @@ python3 scripts/capture_vllm_trace.py \
   --workspace-id prod-llm-west
 ```
 
-Offline dry-run against a saved Prometheus snapshot:
+To test the parser offline against a saved server metrics snapshot without sending data over the network:
 
 ```bash
 python3 scripts/capture_vllm_trace.py \
@@ -32,9 +32,9 @@ python3 scripts/capture_vllm_trace.py \
 
 ---
 
-## 2. Probe Live GPU (nvidia-smi) & RDMA/InfiniBand Counters
+## 2. Inspect Live AI Chip & High-Speed Network Card Counters
 
-Run on a GPU/RDMA host to inspect live hardware counters and emit the validated operator calibration schema:
+Run this command on a physical AI server to read chip utilization, chip memory usage, and direct server-to-server network counters (including switch pause-frame counts) in the validated calibration format:
 
 ```bash
 python3 scripts/capture_dcgm_nic.py \
@@ -43,13 +43,13 @@ python3 scripts/capture_dcgm_nic.py \
   --dry-run
 ```
 
-On CPU-only machines, the script exits `0` with `"hardware_detected": false` and never fabricates GPU or RDMA telemetry.
+On a regular CPU-only machine without AI chips or high-speed network cards, the script exits cleanly (`0`) with `"hardware_detected": false` and never fabricates hardware numbers.
 
 ---
 
-## 3. Replay Multi-Frame Embodied Stream (ReCoSplat + DriveMoT)
+## 3. Replay a Multi-Frame 3D Scene & Robot Control Stream
 
-Replay a 5-plane embodied control-cycle stream against `POST /api/v1/pipeline/embodied` to stamp a workspace-scoped SHA-256 receipt (`rcpt_embodied_5plane_...`):
+This step replays a combined 5-layer robot and live-3D-scene control cycle against `POST /api/v1/pipeline/embodied`. It verifies whether combined 3D scene memory and action-control frame time stay within the edge chip memory ceiling and the target control rate (for example, `10.0` actions per second = 100 milliseconds per step), and stamps a workspace-scoped linked-hash receipt (`rcpt_embodied_5plane_...`):
 
 ```bash
 python3 scripts/replay_wam_stream.py \
@@ -59,7 +59,7 @@ python3 scripts/replay_wam_stream.py \
   --target-hz 10.0
 ```
 
-Verify the request payload offline with `--dry-run`:
+To inspect the request payload offline before posting to the backend:
 
 ```bash
 python3 scripts/replay_wam_stream.py \
@@ -71,15 +71,15 @@ python3 scripts/replay_wam_stream.py \
 
 ---
 
-## 4. Verify Receipts & Multi-Workspace Isolation
+## 4. Verify Signed Receipts & Complete Human Meaning Review
 
-1. Query workspace-scoped audit receipts:
+1. **Inspect receipts for one isolated workspace:**
    ```bash
    curl -s "http://127.0.0.1:8100/api/v1/audit/chain?workspace_id=robot-pod-a" | jq .
    ```
-2. Export and verify the full cryptographic hash chain offline:
+2. **Download and verify the entire linked-hash chain offline** (exits `0` if every entry is intact, exits `1` if even a single byte was altered):
    ```bash
    curl -s "http://127.0.0.1:8100/api/v1/audit/export" -o /tmp/audit_bundle.json
    python3 scripts/verify_receipts.py --bundle /tmp/audit_bundle.json
    ```
-3. Complete human Meaning Review (`POST /api/v1/reviews`) once real-silicon residual drift is within the 15% tolerance band.
+3. **Complete human Meaning Review:** Once live server measurements stay within the 15% error tolerance band, a human reviewer records an explicit `Accept`, `Revise`, or `Reject` decision in Sheet 04 (`/evidence`) or via `POST /api/v1/reviews`. Until that review is accepted, every receipt remains marked `claims_allowed: false`.
