@@ -193,14 +193,14 @@ function Slide03Visual() {
 
       {/* Cost bar comparison */}
       <rect x="404" y="38" width="140" height="164" rx="5" fill="#fbf8f2" stroke="#dccfba" />
-      <text x="416" y="58" fill="#211a16" fontSize="11" fontFamily="JetBrains Mono, monospace">
+      <text x="416" y="54" fill="#211a16" fontSize="11" fontFamily="JetBrains Mono, monospace">
         RELATIVE COST
       </text>
-      <rect x="424" y="74" width="36" height="96" rx="3" fill="#9b4019" />
+      <rect x="424" y="84" width="36" height="86" rx="3" fill="#9b4019" />
       <text x="442" y="186" textAnchor="middle" fill="#5e5045" fontSize="10" fontFamily="JetBrains Mono, monospace">
         Large only
       </text>
-      <text x="442" y="70" textAnchor="middle" fill="#9b4019" fontSize="11" fontFamily="JetBrains Mono, monospace">
+      <text x="442" y="78" textAnchor="middle" fill="#9b4019" fontSize="11" fontFamily="JetBrains Mono, monospace">
         100%
       </text>
 
@@ -391,7 +391,7 @@ function Slide07Visual() {
       {/* Before training: aligned */}
       <line x1="136" y1="128" x2="196" y2="112" stroke="#266541" strokeWidth="3" />
       <circle cx="196" cy="112" r="4" fill="#266541" />
-      <text x="196" y="102" fill="#266541" fontSize="10" fontFamily="JetBrains Mono, monospace">
+      <text x="204" y="116" fill="#266541" fontSize="10" fontFamily="JetBrains Mono, monospace">
         Step 0 (caught)
       </text>
       {/* After 150 steps: rotated 92.4 deg */}
@@ -402,7 +402,7 @@ function Slide07Visual() {
       </text>
       {/* Angle arc */}
       <path d="M 164 120 A 30 30 0 0 0 135 98" fill="none" stroke="#9b4019" strokeWidth="1.5" strokeDasharray="3 2" />
-      <text x="152" y="96" fill="#9b4019" fontSize="10" fontFamily="JetBrains Mono, monospace">
+      <text x="148" y="88" fill="#9b4019" fontSize="10" fontFamily="JetBrains Mono, monospace">
         92.4 deg
       </text>
 
