@@ -966,3 +966,82 @@ export function runChaosSimulation(
   });
 }
 
+// ---------------------------------------------------------------------------
+// Community Sandbox & Shareable SHA-256 Receipt Endpoints
+// ---------------------------------------------------------------------------
+
+export interface SandboxPreset {
+  preset_id: string;
+  title: string;
+  plain_description: string;
+  category: string;
+  primary_plane: string;
+}
+
+export interface SandboxPresetsResponse {
+  total_presets: number;
+  presets: SandboxPreset[];
+  hardware_validated: boolean;
+  claims_allowed: boolean;
+}
+
+export interface SandboxRunResponse {
+  preset_id: string;
+  title: string;
+  verdict: string;
+  plain_summary: string;
+  key_metrics: Record<string, number | string | boolean>;
+  entry_hash: string;
+  receipt_id: string;
+  receipt_url: string;
+  hardware_validated: boolean;
+  claims_allowed: boolean;
+  review_status: string;
+}
+
+export interface StorageBackendInfo {
+  engine: string;
+  postgres_url_configured: boolean;
+  db_path: string;
+}
+
+export interface ShareableReceiptResponse {
+  index: number;
+  entry_hash: string;
+  prev_hash: string;
+  signature: string;
+  workspace_id: string;
+  created_at_utc: string;
+  receipt: ReceiptPayload;
+  chain_intact: boolean;
+  hardware_validated: boolean;
+  claims_allowed: boolean;
+  review_status: string;
+  summary: string;
+  storage_backend?: StorageBackendInfo;
+}
+
+export function fetchSandboxPresets(): Promise<SandboxPresetsResponse> {
+  return fetchJson<SandboxPresetsResponse>("/api/v1/sandbox/presets");
+}
+
+export function runSandboxPreset(
+  presetId: string
+): Promise<SandboxRunResponse> {
+  return fetchJson<SandboxRunResponse>(
+    `/api/v1/sandbox/run/${encodeURIComponent(presetId)}`,
+    {
+      method: "POST",
+    }
+  );
+}
+
+export function fetchReceiptByHash(
+  hash: string
+): Promise<ShareableReceiptResponse> {
+  return fetchJson<ShareableReceiptResponse>(
+    `/api/v1/receipts/${encodeURIComponent(hash)}`
+  );
+}
+
+

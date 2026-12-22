@@ -18,6 +18,7 @@ export const NAV_SHEETS = [
   { href: "/evidence", code: "04", label: "Evidence", desc: "36 verified Python labs, linked hash ledger, and human review" },
   { href: "/deck", code: "05", label: "Deck", desc: "10-slide plain-English executive briefing" },
   { href: "/whitepaper", code: "12", label: "Whitepaper", desc: "Production platform architecture, 6-layer solution, and evidence boundary" },
+  { href: "/pitch", code: "13", label: "Pitch Deck", desc: "Plain-English product pitch covering problem, proof, and business model" },
 ] as const;
 
 /** Renders "Plain text *italic accent*" as text with an <em>. */

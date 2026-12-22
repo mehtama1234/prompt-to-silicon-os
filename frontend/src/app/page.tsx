@@ -1,6 +1,31 @@
+"use client";
+
 import Link from "next/link";
+import { useState } from "react";
 import { Accent, TitleBlock } from "@/components/Chrome";
 import { PromptToSiliconDiagram } from "@/components/PromptToSiliconDiagram";
+import { runSandboxPreset, type SandboxRunResponse } from "@/lib/api";
+
+const SANDBOX_BUTTONS = [
+  {
+    id: "cut_serving_bill",
+    title: "Cut AI Serving Bill by 70%",
+    subtitle: "Route 75% of easy prompts to a 4-bit small model and measure blended cost.",
+    tag: "Cost & Routing",
+  },
+  {
+    id: "catch_safety_bypass",
+    title: "Catch a Silent Safety Bypass",
+    subtitle: "Measure how 150 training steps rotate a concept 92.4° and blind a fixed detector.",
+    tag: "Model Safety",
+  },
+  {
+    id: "keep_robot_under_100ms",
+    title: "Keep a Robot Under 100 ms",
+    subtitle: "Drop the training-only vision helper at serving time to plan each step in 68 ms.",
+    tag: "Edge Robotics",
+  },
+] as const;
 
 const INVARIANTS = [
   {
@@ -42,6 +67,23 @@ const UNMEASURED_GAPS = [
 ];
 
 export default function Sheet01OverviewPage() {
+  const [sandboxLoadingId, setSandboxLoadingId] = useState<string | null>(null);
+  const [sandboxResult, setSandboxResult] = useState<SandboxRunResponse | null>(null);
+  const [sandboxError, setSandboxError] = useState<string | null>(null);
+
+  const handleRunPreset = async (presetId: string) => {
+    setSandboxLoadingId(presetId);
+    setSandboxError(null);
+    try {
+      const res = await runSandboxPreset(presetId);
+      setSandboxResult(res);
+    } catch (err: unknown) {
+      setSandboxError(err instanceof Error ? err.message : String(err));
+    } finally {
+      setSandboxLoadingId(null);
+    }
+  };
+
   return (
     <>
       {/* Dark-ink Espresso Hero */}
@@ -133,6 +175,148 @@ export default function Sheet01OverviewPage() {
               </p>
             </div>
           </div>
+        </div>
+      </section>
+
+      {/* Try in 10 Seconds — Interactive Community Sandbox */}
+      <section className="band band-sand" data-testid="community-sandbox-section">
+        <div className="wrap">
+          <p className="eyebrow">Try in 10 Seconds · Interactive Community Sandbox</p>
+          <h2 style={{ marginTop: 6 }}>
+            <Accent text="Run one live check and stamp a *shareable SHA-256 receipt*." />
+          </h2>
+          <p className="lead">
+            Click any scenario below to run a repeatable CPU calculation against the live backend,
+            see the plain-English verdict and numbers, and open a tamper-evident receipt link.
+          </p>
+
+          <div className="grid g3" style={{ marginTop: 22 }}>
+            {SANDBOX_BUTTONS.map((btn) => {
+              const isLoading = sandboxLoadingId === btn.id;
+              const isSelected = sandboxResult?.preset_id === btn.id;
+              return (
+                <button
+                  key={btn.id}
+                  type="button"
+                  data-testid={`sandbox-btn-${btn.id}`}
+                  onClick={() => handleRunPreset(btn.id)}
+                  disabled={sandboxLoadingId !== null}
+                  className="card"
+                  style={{
+                    textAlign: "left",
+                    cursor: sandboxLoadingId !== null ? "wait" : "pointer",
+                    border: isSelected ? "2px solid #a33327" : undefined,
+                    display: "flex",
+                    flexDirection: "column",
+                    justifyContent: "space-between",
+                    gap: 10,
+                  }}
+                >
+                  <div>
+                    <p className="eyebrow">{btn.tag}</p>
+                    <h3 className="always" style={{ marginTop: 6 }}>
+                      {btn.title}
+                    </h3>
+                    <p style={{ marginTop: 8, fontSize: 14, color: "#5e5045" }}>{btn.subtitle}</p>
+                  </div>
+                  <span
+                    className="mono"
+                    style={{
+                      fontSize: 12,
+                      fontWeight: 600,
+                      color: "#a33327",
+                    }}
+                  >
+                    {isLoading ? "Running live calculation..." : "Run 1-Click Check →"}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          {sandboxError && (
+            <div
+              className="card"
+              style={{ marginTop: 18, borderLeft: "4px solid #a33327" }}
+              data-testid="sandbox-error"
+            >
+              <p className="eyebrow" style={{ color: "#a33327" }}>
+                Sandbox Request Error
+              </p>
+              <p style={{ marginTop: 6, fontSize: 14 }}>{sandboxError}</p>
+            </div>
+          )}
+
+          {sandboxResult && (
+            <div
+              className="card"
+              style={{ marginTop: 20, borderLeft: "4px solid #2d6a4f", background: "#fbf8f2" }}
+              data-testid="sandbox-result-panel"
+            >
+              <div
+                style={{
+                  display: "flex",
+                  flexWrap: "wrap",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  gap: 12,
+                }}
+              >
+                <div>
+                  <p className="eyebrow">{sandboxResult.title}</p>
+                  <p
+                    className="mono"
+                    style={{ marginTop: 4, fontSize: 13, fontWeight: 600, color: "#2d6a4f" }}
+                    data-testid="sandbox-verdict"
+                  >
+                    VERDICT: {sandboxResult.verdict}
+                  </p>
+                </div>
+                <Link
+                  href={sandboxResult.receipt_url}
+                  className="cta rust"
+                  prefetch={false}
+                  data-testid="sandbox-receipt-link"
+                >
+                  Open Shareable Receipt →
+                </Link>
+              </div>
+
+              <p style={{ marginTop: 12, fontSize: 16, lineHeight: 1.5, color: "#211a16" }}>
+                {sandboxResult.plain_summary}
+              </p>
+
+              <div className="grid g3" style={{ marginTop: 16 }}>
+                {Object.entries(sandboxResult.key_metrics).map(([k, v]) => (
+                  <div
+                    key={k}
+                    style={{
+                      padding: "10px 12px",
+                      border: "1px solid #dccfba",
+                      borderRadius: 4,
+                      background: "#f4ede1",
+                    }}
+                  >
+                    <div className="mono" style={{ fontSize: 11, color: "#5e5045" }}>
+                      {k.replace(/_/g, " ")}
+                    </div>
+                    <div className="mono num" style={{ fontSize: 16, fontWeight: 600, marginTop: 4 }}>
+                      {String(v)}
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              <p
+                className="mono"
+                style={{ marginTop: 14, fontSize: 12, color: "#5e5045", wordBreak: "break-all" }}
+                data-testid="sandbox-entry-hash"
+              >
+                SHA-256 Receipt: {sandboxResult.entry_hash} · hardware_validated: false ·
+                claims_allowed: false
+              </p>
+            </div>
+          )}
         </div>
       </section>
 

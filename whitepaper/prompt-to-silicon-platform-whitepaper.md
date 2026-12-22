@@ -164,7 +164,35 @@ Operators follow a four-stage control loop before any model, router, or network 
 
 ---
 
-## 5. Honest Evidence Boundary: Verified Today vs. Not Yet Run
+## 5. Next 3–5 Years (2027–2031): Where the Field Is Headed & Commercial Opportunities `[3–5 Year Outlook]`
+
+> **Projection Boundary (`[3–5 Year Outlook]`):** This section states forward-looking engineering and market projections for 2027–2031. It is separate from the verified `[Lab Check]` software tests and `[Published Paper]` measurements above.
+
+### What Gets Easier by 2027–2031 vs. Which Hard Walls Stay
+
+Over the next three to five years, raw AI chip speed will improve steadily. Faster stacked chip memory will read stored model numbers more quickly. Four-bit and lower-precision weights will shrink the bytes moved per output word. Tighter optical server links will copy saved conversation memory between racks with less cable delay.
+
+These hardware gains will cut the raw dollar cost per million output words. However, four physical and mathematical walls will remain through 2031:
+
+1. **Multi-layer coupling stays hard (`waiting_or_movement`):** Speeding up one server chip still stalls the service if switch queues or memory pages lag behind.
+2. **Switch queue buildup stays physical (`feedback_or_delay`):** Network congestion alerts still travel at cable speed and arrive one round-trip late.
+3. **The 100 millisecond robot timing wall stays fixed (`waiting_or_movement`):** Moving parts and falling objects do not slow down when model sizes grow.
+4. **Frozen-monitor evasion stays mathematical (`information`):** Any fixed linear safety check left inside a training loop can still be rotated away by gradient updates.
+
+### Commercial Opportunities (2027–2031): Buyers, Products & Moats
+
+As raw chip costs fall, enterprise spending shifts from buying more servers to preventing silent failures, billing waste, and unsafe releases. Four concrete product categories fit this gap:
+
+| Product Category | Primary Buyer | Measurable Cost or Risk Cut | Why Simple Monitors Cannot Copy It | Business Model |
+| :--- | :--- | :--- | :--- | :--- |
+| **1. Coupled Serving & Routing Gate** | Cloud AI platform teams and large software firms | Cuts wasted large-model spend by over 70% while preventing tail-wait breaches | Standard dashboards log metrics after failure; this gate calculates cross-layer break-even points before rollout | Per-cluster software license |
+| **2. Pause-Storm & Switch Queue Verifier** | Data-center network operators and private AI cloud providers | Stops switch pause storms that freeze hundreds of linked server racks during traffic spikes | Packet counters show drops after queues overflow; coupled queue math predicts the storm threshold ahead of time | Per-cluster software license |
+| **3. Edge 3D & Robot Pre-Flight Auditor** | Warehouse robotics, drone, and autonomous-vehicle engineering teams | Prevents edge memory crashes and missed 100 ms control deadlines before field trials | Device logs only record crashes after hardware fails; pre-flight checks verify pruning and memory ceilings together | Pre-flight compliance audit |
+| **4. Tamper-Proof AI Safety & Receipt Ledger** | Healthcare, finance, and regulated enterprise compliance teams | Catches hidden safety detector drift and proves exact release settings to external auditors | Plain log files can be edited and miss rotated inner signals; linked SHA-256 receipts plus refitted checks cannot be faked | Managed safety and verification service |
+
+---
+
+## 6. Honest Evidence Boundary: Verified Today vs. Not Yet Run
 
 Software tests verify math consistency, security controls, and tamper detection. They do **not** replace physical measurements on live AI servers or independent human review.
 

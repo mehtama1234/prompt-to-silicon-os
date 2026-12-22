@@ -8,7 +8,8 @@ const SECTIONS = [
   { id: "six-layers", num: "02", label: "6-Layer Solution" },
   { id: "architecture", num: "03", label: "Production Architecture" },
   { id: "workflow", num: "04", label: "Operator Control Loop" },
-  { id: "evidence-boundary", num: "05", label: "Evidence Boundary" },
+  { id: "horizon-outlook", num: "05", label: "2027–2031 Outlook" },
+  { id: "evidence-boundary", num: "06", label: "Evidence Boundary" },
 ] as const;
 
 const LAYERS = [
@@ -470,7 +471,7 @@ function EvidenceBoundarySvg() {
     >
       <rect x="1" y="1" width="1078" height="308" rx="6" fill="#fbf8f2" stroke="#dccfba" strokeWidth="1.5" />
       <text x="20" y="28" fill="#5e5045" fontFamily="JetBrains Mono, monospace" fontSize="11" fontWeight="500">
-        FIG 04 · VERIFIED SOFTWARE CHECKS VS. UNRUN LIVE HARDWARE &amp; HUMAN GATES
+        FIG 05 · VERIFIED SOFTWARE CHECKS VS. UNRUN LIVE HARDWARE &amp; HUMAN GATES
       </text>
 
       {bars.map((b, i) => {
@@ -508,6 +509,162 @@ function EvidenceBoundarySvg() {
           </g>
         );
       })}
+    </svg>
+  );
+}
+
+function HorizonOutlookSvg() {
+  const milestones = [
+    {
+      x: 20,
+      headerBg: "#3a2e26",
+      headerFg: "#e3b98f",
+      border: "#3a2e26",
+      era: "2026 · TODAY",
+      lines: [
+        "Split prompt & write pools",
+        "4-bit weights & 16-word pages",
+        "Manual release gates per team",
+      ],
+      foot: "High multi-layer tuning cost",
+    },
+    {
+      x: 380,
+      headerBg: "#9b4019",
+      headerFg: "#fbf8f2",
+      border: "#9b4019",
+      era: "2028 · NEAR TERM",
+      lines: [
+        "Faster stacked chip memory",
+        "Optical links across racks",
+        "Coupled pre-flight release gates",
+      ],
+      foot: "Lower raw cost per word",
+    },
+    {
+      x: 740,
+      headerBg: "#266541",
+      headerFg: "#fbf8f2",
+      border: "#266541",
+      era: "2031 · MATURE",
+      lines: [
+        "Low-precision weights default",
+        "Automated canary auto-revert",
+        "Signed receipt compliance audits",
+      ],
+      foot: "Spend shifts to safety & control",
+    },
+  ];
+
+  const opps = [
+    {
+      x: 20,
+      accent: "#9b4019",
+      title: "1. Coupled Serving Gate",
+      buyer: "Buyer: Cloud AI platform teams",
+      impact: "Cuts >70% spend & tail wait",
+      model: "Per-cluster software license",
+    },
+    {
+      x: 284,
+      accent: "#9b4019",
+      title: "2. Switch Queue Verifier",
+      buyer: "Buyer: Data-center net ops",
+      impact: "Blocks rack pause storms",
+      model: "Per-cluster software license",
+    },
+    {
+      x: 548,
+      accent: "#3a2e26",
+      title: "3. Edge 3D & Robot Audit",
+      buyer: "Buyer: Robotics & vehicle teams",
+      impact: "Enforces 100 ms & memory caps",
+      model: "Pre-flight compliance audit",
+    },
+    {
+      x: 812,
+      accent: "#266541",
+      title: "4. Safety Receipt Ledger",
+      buyer: "Buyer: Regulated enterprises",
+      impact: "Catches drift + proves config",
+      model: "Managed verification service",
+    },
+  ];
+
+  return (
+    <svg
+      viewBox="0 0 1080 420"
+      role="img"
+      aria-label="2026 to 2028 to 2031 Horizon and Commercial Opportunity Map for Prompt-to-Silicon OS"
+      style={{ width: "100%", height: "auto", display: "block" }}
+      data-testid="whitepaper-horizon-svg"
+    >
+      <rect x="1" y="1" width="1078" height="418" rx="6" fill="#fbf8f2" stroke="#dccfba" strokeWidth="1.5" />
+      <text x="20" y="28" fill="#5e5045" fontFamily="JetBrains Mono, monospace" fontSize="11" fontWeight="500">
+        FIG 04 · [3-5 YEAR OUTLOOK] 2026 -&gt; 2028 -&gt; 2031 HORIZON &amp; COMMERCIAL OPPORTUNITY MAP
+      </text>
+
+      {milestones.map((m, idx) => (
+        <g key={m.era}>
+          <rect x={m.x} y="46" width="320" height="126" rx="5" fill="#f4ede1" stroke={m.border} strokeWidth="1.5" />
+          <rect x={m.x} y="46" width="320" height="28" rx="4" fill={m.headerBg} />
+          <text x={m.x + 160} y="64" textAnchor="middle" fill={m.headerFg} fontFamily="JetBrains Mono, monospace" fontSize="11" fontWeight="600">
+            {m.era}
+          </text>
+          <text x={m.x + 16} y="95" fill="#211a16" fontFamily="Inter Tight, sans-serif" fontSize="12.5">
+            • {m.lines[0]}
+          </text>
+          <text x={m.x + 16} y="116" fill="#211a16" fontFamily="Inter Tight, sans-serif" fontSize="12.5">
+            • {m.lines[1]}
+          </text>
+          <text x={m.x + 16} y="137" fill="#211a16" fontFamily="Inter Tight, sans-serif" fontSize="12.5">
+            • {m.lines[2]}
+          </text>
+          <text x={m.x + 16} y="160" fill="#5e5045" fontFamily="JetBrains Mono, monospace" fontSize="10">
+            {m.foot}
+          </text>
+          {idx < milestones.length - 1 && (
+            <g>
+              <line x1={m.x + 320} y1="109" x2={milestones[idx + 1].x - 8} y2="109" stroke="#3a2e26" strokeWidth="2" />
+              <polygon
+                points={`${milestones[idx + 1].x - 2},109 ${milestones[idx + 1].x - 11},103 ${milestones[idx + 1].x - 11},115`}
+                fill="#3a2e26"
+              />
+            </g>
+          )}
+        </g>
+      ))}
+
+      {/* Hard Physical & Math Walls Strip */}
+      <rect x="20" y="190" width="1040" height="54" rx="5" fill="#f4ede1" stroke="#9b4019" strokeWidth="1.5" />
+      <rect x="20" y="190" width="8" height="54" rx="2" fill="#9b4019" />
+      <text x="42" y="211" fill="#9b4019" fontFamily="JetBrains Mono, monospace" fontSize="11" fontWeight="600">
+        PHYSICAL &amp; MATHEMATICAL WALLS THAT REMAIN THROUGH 2031
+      </text>
+      <text x="42" y="232" fill="#211a16" fontFamily="Inter Tight, sans-serif" fontSize="12.5">
+        Multi-layer coupling · Switch queue buildup · 100 ms robot timing wall · Frozen-monitor rotation evasion
+      </text>
+
+      {/* Commercial Opportunity Cards */}
+      {opps.map((o) => (
+        <g key={o.title}>
+          <rect x={o.x} y="262" width="248" height="136" rx="5" fill="#f4ede1" stroke={o.accent} strokeWidth="1.5" />
+          <rect x={o.x} y="262" width="248" height="6" rx="2" fill={o.accent} />
+          <text x={o.x + 14} y="290" fill="#211a16" fontFamily="Inter Tight, sans-serif" fontSize="13" fontWeight="600">
+            {o.title}
+          </text>
+          <text x={o.x + 14} y="314" fill="#5e5045" fontFamily="Inter Tight, sans-serif" fontSize="11.5">
+            {o.buyer}
+          </text>
+          <text x={o.x + 14} y="336" fill="#211a16" fontFamily="Inter Tight, sans-serif" fontSize="11.5">
+            {o.impact}
+          </text>
+          <rect x={o.x + 14} y="354" width="220" height="28" rx="4" fill="#3a2e26" />
+          <text x={o.x + 124} y="372" textAnchor="middle" fill="#e3b98f" fontFamily="JetBrains Mono, monospace" fontSize="10">
+            {o.model}
+          </text>
+        </g>
+      ))}
     </svg>
   );
 }
@@ -893,10 +1050,111 @@ export default function WhitepaperPage() {
         </div>
       </section>
 
-      {/* Section 5: Honest Evidence Boundary */}
-      <section id="evidence-boundary" className="band">
+      {/* Section 5: Next 3-5 Years (2027-2031) Outlook & Commercial Opportunities */}
+      <section id="horizon-outlook" className="band">
         <div className="wrap">
-          <p className="eyebrow">Section 05 · Honest Evidence Boundary</p>
+          <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 10 }}>
+            <p className="eyebrow" style={{ margin: 0 }}>
+              Section 05 · Next 3–5 Years (2027–2031)
+            </p>
+            <span className="badge rust">[3–5 Year Outlook]</span>
+          </div>
+          <h2 style={{ marginTop: 8 }}>
+            Next 3–5 Years (2027–2031): Where the Field Is Headed &amp; Commercial Opportunities
+          </h2>
+          <p className="lead">
+            This section gives forward-looking engineering and commercial projections for 2027–2031.
+            It is clearly separated from verified software checks and published paper measurements.
+          </p>
+
+          <div className="grid g2" style={{ marginTop: 22 }}>
+            <article className="card">
+              <span className="badge ok">SHRINKING LIMITS (2027–2031)</span>
+              <h3>What Hardware &amp; Software Gains Will Cut</h3>
+              <p>
+                Faster stacked chip memory will read stored model numbers more quickly. Four-bit and
+                lower-precision weights will shrink the bytes moved for every output word. Tighter
+                optical server links will copy saved conversation memory between racks with less
+                cable delay. Together, these advances will cut the raw dollar cost per million
+                output words.
+              </p>
+            </article>
+            <article className="card">
+              <span className="badge rust">PERMANENT WALLS THROUGH 2031</span>
+              <h3>Which Physical &amp; Math Limits Stay Fixed</h3>
+              <p>
+                Four hard limits will remain. Multi-layer coupling still stalls serving when switch
+                queues or memory pages lag behind faster chips. Switch congestion alerts still
+                arrive one cable round-trip late. Moving robots still face a fixed 100 millisecond
+                control deadline. Any frozen linear safety monitor left inside training can still be
+                rotated away by gradient updates.
+              </p>
+            </article>
+          </div>
+
+          <div className="sheet" style={{ marginTop: 22 }}>
+            <HorizonOutlookSvg />
+            <div className="figfoot">
+              <p className="cap">
+                <strong>[3–5 Year Outlook]</strong> As raw chip cost per word drops, enterprise
+                budgets shift toward cross-layer release gating, queue verification, edge timing
+                audits, and tamper-proof safety ledgers.
+              </p>
+              <span className="badge rust">[3–5 Year Outlook]</span>
+            </div>
+          </div>
+
+          <div className="grid g2" style={{ marginTop: 24 }}>
+            <article className="card">
+              <span className="badge rust">PER-CLUSTER SOFTWARE LICENSE</span>
+              <h3>1. Coupled Serving &amp; Routing Gate</h3>
+              <p>
+                <strong>Buyer:</strong> Cloud AI platform teams and large software firms.{" "}
+                <strong>Risk cut:</strong> Cuts wasted large-model spend by over 70% while blocking
+                tail-wait breaches. <strong>Moat:</strong> Plain dashboards log metrics after
+                failure; this gate computes cross-layer break-even points before rollout.
+              </p>
+            </article>
+            <article className="card">
+              <span className="badge rust">PER-CLUSTER SOFTWARE LICENSE</span>
+              <h3>2. Pause-Storm &amp; Switch Queue Verifier</h3>
+              <p>
+                <strong>Buyer:</strong> Data-center network operators and private AI cloud
+                providers. <strong>Risk cut:</strong> Stops switch pause storms that freeze hundreds
+                of linked racks during traffic spikes. <strong>Moat:</strong> Packet counters show
+                drops after overflow; coupled queue math predicts the storm threshold early.
+              </p>
+            </article>
+            <article className="card">
+              <span className="badge">PRE-FLIGHT COMPLIANCE AUDIT</span>
+              <h3>3. Edge 3D &amp; Robot Pre-Flight Auditor</h3>
+              <p>
+                <strong>Buyer:</strong> Warehouse robotics, drone, and autonomous-vehicle teams.{" "}
+                <strong>Risk cut:</strong> Prevents edge memory crashes and missed 100 millisecond
+                control deadlines before field trials. <strong>Moat:</strong> Device logs only
+                record crashes after hardware fails; pre-flight checks verify pruning and memory
+                caps together.
+              </p>
+            </article>
+            <article className="card">
+              <span className="badge ok">MANAGED SAFETY &amp; VERIFICATION SERVICE</span>
+              <h3>4. Tamper-Proof AI Safety &amp; Receipt Ledger</h3>
+              <p>
+                <strong>Buyer:</strong> Healthcare, finance, and regulated enterprise compliance
+                teams. <strong>Risk cut:</strong> Catches hidden safety detector drift and proves
+                exact release settings to auditors. <strong>Moat:</strong> Plain logs can be edited
+                and miss rotated inner signals; linked SHA-256 receipts plus refitted checks cannot
+                be faked.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      {/* Section 6: Honest Evidence Boundary */}
+      <section id="evidence-boundary" className="band band-sand">
+        <div className="wrap">
+          <p className="eyebrow">Section 06 · Honest Evidence Boundary</p>
           <h2 style={{ marginTop: 8 }}>Verified Today vs. Not Yet Run</h2>
           <p className="lead">
             Passing software tests and repeatable math labs never replace physical measurements on

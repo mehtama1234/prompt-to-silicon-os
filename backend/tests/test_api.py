@@ -1770,3 +1770,147 @@ def test_load_test_cli_dry_run() -> None:
     assert report["hardware_validated"] is False
     assert report["claims_allowed"] is False
 
+
+def test_community_sandbox_presets_and_run() -> None:
+    presets_resp = client.get("/api/v1/sandbox/presets")
+    assert presets_resp.status_code == 200
+    presets_body = presets_resp.json()
+    assert presets_body["total_presets"] == 3
+    assert presets_body["hardware_validated"] is False
+    assert presets_body["claims_allowed"] is False
+    preset_ids = [p["preset_id"] for p in presets_body["presets"]]
+    assert preset_ids == [
+        "cut_serving_bill",
+        "catch_safety_bypass",
+        "keep_robot_under_100ms",
+    ]
+
+    # Run all 3 presets deterministically and verify stamped SHA-256 receipts
+    bill_resp = client.post("/api/v1/sandbox/run/cut_serving_bill")
+    assert bill_resp.status_code == 200
+    bill = bill_resp.json()
+    assert bill["preset_id"] == "cut_serving_bill"
+    assert bill["verdict"] == "SAVES_OVER_70PCT"
+    assert bill["key_metrics"]["cost_savings_pct"] >= 70.0
+    assert bill["hardware_validated"] is False
+    assert bill["claims_allowed"] is False
+    assert len(bill["entry_hash"]) == 64
+    assert bill["receipt_url"] == f"/receipts/{bill['entry_hash']}"
+
+    safety_resp = client.post("/api/v1/sandbox/run/catch_safety_bypass")
+    assert safety_resp.status_code == 200
+    safety = safety_resp.json()
+    assert safety["verdict"] == "PROBE_BLINDED_BY_ROTATION"
+    assert abs(safety["key_metrics"]["probe_rotation_deg"] - 92.44) < 0.1
+
+    robot_resp = client.post("/api/v1/sandbox/run/keep_robot_under_100ms")
+    assert robot_resp.status_code == 200
+    robot = robot_resp.json()
+    assert robot["verdict"] == "MEETS_100MS_BUDGET"
+    assert robot["key_metrics"]["pruned_cycle_ms"] < 100.0
+    assert robot["key_metrics"]["always_on_cycle_ms"] > 100.0
+
+    # Unknown preset returns 404
+    bad_preset = client.post("/api/v1/sandbox/run/nonexistent_preset")
+    assert bad_preset.status_code == 404
+
+
+def test_receipt_lookup_by_hash_and_prefix() -> None:
+    run_resp = client.post("/api/v1/sandbox/run/cut_serving_bill")
+    assert run_resp.status_code == 200
+    entry_hash = run_resp.json()["entry_hash"]
+
+    # Look up receipt by exact entry_hash and by unique 12-char prefix
+    rcpt_resp = client.get(f"/api/v1/receipts/{entry_hash}")
+    assert rcpt_resp.status_code == 200
+    rcpt = rcpt_resp.json()
+    assert rcpt["entry_hash"] == entry_hash
+    assert rcpt["chain_intact"] is True
+    assert rcpt["hardware_validated"] is False
+    assert rcpt["claims_allowed"] is False
+    assert rcpt["summary"]
+    assert rcpt["storage_backend"]["engine"] in {"sqlite_memory", "sqlite_wal"}
+    assert isinstance(rcpt["storage_backend"]["postgres_url_configured"], bool)
+
+    prefix_resp = client.get(f"/api/v1/receipts/{entry_hash[:12]}")
+    assert prefix_resp.status_code == 200
+    assert prefix_resp.json()["entry_hash"] == entry_hash
+
+    # Unknown receipt hash returns 404
+    missing_resp = client.get("/api/v1/receipts/00000000deadbeef")
+    assert missing_resp.status_code == 404
+
+
+def test_rbac_role_enforcement_in_token_mode() -> None:
+    protected_settings = Settings(
+        data_dir=REPO_ROOT / "data",
+        db_path=":memory:",
+        auth_mode="token",
+        write_token="rbac-test-secret",
+    )
+    protected_app = create_app(protected_settings)
+    rbac_client = TestClient(protected_app)
+
+    cal_payload = {
+        "predicted_ttft_ms": 200.0,
+        "predicted_tpot_ms": 20.0,
+        "observed_ttft_ms": 210.0,
+        "observed_tpot_ms": 21.0,
+        "observed_gpu_util_pct": 75.0,
+        "observed_rdma_gbps": 310.0,
+        "source_kind": "synthetic_replay",
+        "cluster_label": "rbac-test-cluster",
+    }
+    review_payload = {
+        "target_receipt_id": "rcpt_rbac_check",
+        "decision": "accept",
+        "reviewer_role": "lead_approver",
+        "note": "Checked calculations.",
+    }
+
+    # Viewer is rejected with 403 on write and review routes
+    r_viewer_cal = rbac_client.post(
+        "/api/v1/telemetry/calibrate",
+        json=cal_payload,
+        headers={"X-PTS-API-Key": "rbac-test-secret", "X-PTS-Role": "viewer"},
+    )
+    assert r_viewer_cal.status_code == 403
+
+    r_viewer_rev = rbac_client.post(
+        "/api/v1/reviews",
+        json=review_payload,
+        headers={"X-PTS-API-Key": "rbac-test-secret", "X-PTS-Role": "viewer"},
+    )
+    assert r_viewer_rev.status_code == 403
+
+    # Engineer is allowed on calibrate (200) but blocked on human meaning review (403)
+    r_eng_cal = rbac_client.post(
+        "/api/v1/telemetry/calibrate",
+        json=cal_payload,
+        headers={"X-PTS-API-Key": "rbac-test-secret", "X-PTS-Role": "engineer"},
+    )
+    assert r_eng_cal.status_code == 200
+
+    r_eng_rev = rbac_client.post(
+        "/api/v1/reviews",
+        json=review_payload,
+        headers={"X-PTS-API-Key": "rbac-test-secret", "X-PTS-Role": "engineer"},
+    )
+    assert r_eng_rev.status_code == 403
+
+    # Approver and admin are allowed on human meaning review (200)
+    r_approver = rbac_client.post(
+        "/api/v1/reviews",
+        json=review_payload,
+        headers={"X-PTS-API-Key": "rbac-test-secret", "X-PTS-Role": "approver"},
+    )
+    assert r_approver.status_code == 200
+
+    r_admin = rbac_client.post(
+        "/api/v1/reviews",
+        json={**review_payload, "decision": "revise"},
+        headers={"X-PTS-API-Key": "rbac-test-secret", "X-PTS-Role": "admin"},
+    )
+    assert r_admin.status_code == 200
+
+

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import copy
 import json
+import os
 import sqlite3
 import threading
 import uuid
@@ -19,6 +20,7 @@ from app.engines.audit import (
     compute_entry_hash,
     make_receipt,
     sign_entry_hash,
+    verify_chain,
 )
 from app.engines.serving import (
     simulate_ai_fabric,
@@ -302,6 +304,52 @@ class LedgerStore:
     def head_hash(self) -> str:
         latest = self.head()
         return latest["entry_hash"] if latest is not None else GENESIS_PREV_HASH
+
+    def storage_backend_info(self) -> dict[str, Any]:
+        """Return storage engine metadata including whether external Postgres is configured."""
+        return {
+            "engine": self.storage_mode,
+            "postgres_url_configured": bool(os.getenv("PTS_DATABASE_URL")),
+            "db_path": self.db_path,
+        }
+
+    def get_receipt_by_hash(self, entry_hash: str) -> dict[str, Any] | None:
+        """Look up a receipt by exact entry_hash or unique prefix (>= 8 chars) with chain integrity."""
+        needle = (entry_hash or "").strip()
+        if not needle:
+            return None
+
+        with self._lock:
+            row = self._conn.execute(
+                "SELECT idx, prev_hash, entry_hash, signature, receipt_json, created_at_utc, workspace_id "
+                "FROM audit_entries WHERE entry_hash = ?",
+                (needle,),
+            ).fetchone()
+
+            if row is None and len(needle) >= 8:
+                rows = self._conn.execute(
+                    "SELECT idx, prev_hash, entry_hash, signature, receipt_json, created_at_utc, workspace_id "
+                    "FROM audit_entries WHERE entry_hash LIKE ? LIMIT 2",
+                    (f"{needle}%",),
+                ).fetchall()
+                if len(rows) == 1:
+                    row = rows[0]
+
+            if row is None:
+                return None
+
+            all_entries = self.entries()
+            verification = verify_chain(all_entries, signing_secret=self.signing_secret)
+            return {
+                "index": int(row["idx"]),
+                "prev_hash": str(row["prev_hash"]),
+                "entry_hash": str(row["entry_hash"]),
+                "signature": str(row["signature"]),
+                "workspace_id": str(row["workspace_id"]),
+                "created_at_utc": str(row["created_at_utc"]),
+                "receipt": json.loads(row["receipt_json"]),
+                "chain_intact": bool(verification["valid"]),
+            }
 
     def __len__(self) -> int:
         with self._lock:
