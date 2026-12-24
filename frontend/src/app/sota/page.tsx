@@ -189,7 +189,7 @@ function SotaContent() {
 
           {loading && <p className="mono">Loading 144 research subtopics from backend…</p>}
           {error && (
-            <div className="notice" style={{ borderColor: "#a23026", color: "#a23026" }}>
+            <div className="notice" style={{ borderColor: "var(--err)", color: "var(--err)" }}>
               <strong>Error:</strong> {error}
             </div>
           )}
@@ -211,7 +211,7 @@ function SotaContent() {
                     alignItems: "baseline",
                     gap: 10,
                     paddingBottom: 12,
-                    borderBottom: "1px solid #dccfba",
+                    borderBottom: "1px solid var(--line)",
                   }}
                 >
                   <div>
@@ -223,7 +223,7 @@ function SotaContent() {
                   <span className="badge rust">Limit: {topic.fundamental_limit}</span>
                 </div>
 
-                <p style={{ margin: "12px 0 18px", color: "#211a16", fontSize: 15 }}>
+                <p style={{ margin: "12px 0 18px", color: "var(--ink)", fontSize: 15 }}>
                   <strong>Core Why Question:</strong> {topic.core_why_question}
                 </p>
 
@@ -237,7 +237,7 @@ function SotaContent() {
                       <h3 style={{ fontSize: 19 }}>{sub.name}</h3>
                       <div>
                         <span className="eyebrow">Research Problem</span>
-                        <p style={{ marginTop: 3, color: "#211a16" }}>{sub.research_problem}</p>
+                        <p style={{ marginTop: 3, color: "var(--ink)" }}>{sub.research_problem}</p>
                       </div>
                       <div>
                         <span className="eyebrow">Solution Approaches</span>
@@ -245,7 +245,7 @@ function SotaContent() {
                           style={{
                             margin: "4px 0 0",
                             paddingLeft: 18,
-                            color: "#5e5045",
+                            color: "var(--mute)",
                             fontSize: 14,
                           }}
                         >
@@ -254,11 +254,11 @@ function SotaContent() {
                           ))}
                         </ul>
                       </div>
-                      <div style={{ borderTop: "1px solid #dccfba", paddingTop: 8, marginTop: "auto" }}>
-                        <span className="eyebrow" style={{ color: "#9b4019" }}>
+                      <div style={{ borderTop: "1px solid var(--line)", paddingTop: 8, marginTop: "auto" }}>
+                        <span className="eyebrow" style={{ color: "var(--rust)" }}>
                           Open Gap
                         </span>
-                        <p style={{ marginTop: 3, fontSize: 14, color: "#211a16" }}>
+                        <p style={{ marginTop: 3, fontSize: 14, color: "var(--ink)" }}>
                           {sub.open_gap}
                         </p>
                       </div>

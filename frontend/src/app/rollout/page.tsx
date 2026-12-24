@@ -119,7 +119,7 @@ function CanaryPipelineSvg({ rollout }: { rollout: RolloutRecord | null }) {
   const boxY = 36;
 
   return (
-    <svg
+    <div className="chart-frame" tabIndex={0} role="region" aria-label="Chart (scrolls sideways on a small screen)" style={{ ["--fw" as string]: "1297px" }}><svg
       viewBox={`0 0 ${W} ${H}`}
       width={W}
       height={H}
@@ -134,8 +134,8 @@ function CanaryPipelineSvg({ rollout }: { rollout: RolloutRecord | null }) {
         width={W - 2}
         height={H - 2}
         rx="6"
-        fill="#fbf8f2"
-        stroke="#dccfba"
+        fill="var(--card)"
+        stroke="var(--line)"
         strokeWidth="1.5"
       />
 
@@ -143,7 +143,7 @@ function CanaryPipelineSvg({ rollout }: { rollout: RolloutRecord | null }) {
       <text
         x="20"
         y="22"
-        fill="#5e5045"
+        fill="var(--mute)"
         fontFamily="JetBrains Mono, monospace"
         fontSize="11"
         letterSpacing="0.8"
@@ -154,7 +154,7 @@ function CanaryPipelineSvg({ rollout }: { rollout: RolloutRecord | null }) {
         x={W - 20}
         y="22"
         textAnchor="end"
-        fill={isRolledBack ? "#a23026" : isCompleted ? "#266541" : "#9b4019"}
+        fill={isRolledBack ? "var(--err)" : isCompleted ? "var(--ink)" : "var(--rust)"}
         fontFamily="JetBrains Mono, monospace"
         fontSize="11"
         fontWeight="500"
@@ -183,20 +183,20 @@ function CanaryPipelineSvg({ rollout }: { rollout: RolloutRecord | null }) {
 
         const stroke =
           stateKind === "completed"
-            ? "#266541"
+            ? "var(--ink)"
             : stateKind === "active"
-            ? "#9b4019"
+            ? "var(--rust)"
             : stateKind === "failed"
-            ? "#a23026"
-            : "#dccfba";
+            ? "var(--err)"
+            : "var(--line)";
         const fill =
           stateKind === "completed"
-            ? "#edf5ef"
+            ? "var(--sand)"
             : stateKind === "active"
-            ? "#faeee8"
+            ? "var(--rust-wash)"
             : stateKind === "failed"
-            ? "#fbeceb"
-            : "#f4ede1";
+            ? "var(--err-wash)"
+            : "var(--card)";
         const badgeText =
           stateKind === "completed"
             ? "PASSED"
@@ -210,7 +210,7 @@ function CanaryPipelineSvg({ rollout }: { rollout: RolloutRecord | null }) {
         const arrowX2 = x + boxW + gap - 6;
         const arrowY = boxY + boxH / 2;
         const arrowColor =
-          stateKind === "completed" ? "#266541" : stateKind === "failed" ? "#a23026" : "#8f7d69";
+          stateKind === "completed" ? "var(--ink)" : stateKind === "failed" ? "var(--err)" : "var(--mute)";
 
         return (
           <g key={st.key}>
@@ -229,7 +229,7 @@ function CanaryPipelineSvg({ rollout }: { rollout: RolloutRecord | null }) {
             <text
               x={x + 12}
               y={boxY + 20}
-              fill={stroke === "#dccfba" ? "#5e5045" : stroke}
+              fill={stroke === "var(--line)" ? "var(--mute)" : stroke}
               fontFamily="JetBrains Mono, monospace"
               fontSize="10"
               fontWeight="500"
@@ -241,8 +241,8 @@ function CanaryPipelineSvg({ rollout }: { rollout: RolloutRecord | null }) {
             <text
               x={x + 12}
               y={boxY + 49}
-              fill="#211a16"
-              fontFamily="Fraunces, Georgia, serif"
+              fill="var(--ink)"
+              fontFamily="Source Serif 4, Georgia, serif"
               fontSize="19"
             >
               {st.label}
@@ -252,7 +252,7 @@ function CanaryPipelineSvg({ rollout }: { rollout: RolloutRecord | null }) {
             <text
               x={x + 12}
               y={boxY + 70}
-              fill="#5e5045"
+              fill="var(--mute)"
               fontFamily="Inter Tight, sans-serif"
               fontSize="11.5"
             >
@@ -263,7 +263,7 @@ function CanaryPipelineSvg({ rollout }: { rollout: RolloutRecord | null }) {
             <text
               x={x + 12}
               y={boxY + 88}
-              fill="#5e5045"
+              fill="var(--mute)"
               fontFamily="JetBrains Mono, monospace"
               fontSize="9.5"
             >
@@ -290,7 +290,7 @@ function CanaryPipelineSvg({ rollout }: { rollout: RolloutRecord | null }) {
 
             {/* Small indicator dot on bottom edge for active */}
             {stateKind === "active" && (
-              <circle cx={cx} cy={boxY + boxH} r="4.5" fill="#9b4019" />
+              <circle cx={cx} cy={boxY + boxH} r="4.5" fill="var(--rust)" />
             )}
           </g>
         );
@@ -305,15 +305,15 @@ function CanaryPipelineSvg({ rollout }: { rollout: RolloutRecord | null }) {
             width={W - 40}
             height="44"
             rx="5"
-            fill="#a23026"
-            stroke="#781f18"
+            fill="var(--err)"
+            stroke="var(--err)"
             strokeWidth="1.5"
           />
           <text
             x={W / 2}
             y="179"
             textAnchor="middle"
-            fill="#fbf8f2"
+            fill="var(--card)"
             fontFamily="JetBrains Mono, monospace"
             fontSize="13"
             fontWeight="500"
@@ -323,7 +323,7 @@ function CanaryPipelineSvg({ rollout }: { rollout: RolloutRecord | null }) {
           </text>
         </g>
       )}
-    </svg>
+    </svg></div>
   );
 }
 
@@ -651,10 +651,10 @@ export default function Sheet08RolloutPage() {
 
             <div className="figfoot">
               <p className="cap">
-                Green (#266541): passed gate · Rust (#9b4019): active rollout gate · Red (#a23026):
+                Green (var(--ink)): passed gate · Rust (var(--rust)): active rollout gate · Red (var(--err)):
                 limit breached &amp; automatic rollback to baseline.
               </p>
-              <span className="mono" style={{ fontSize: 12, color: "#5e5045" }}>
+              <span className="mono" style={{ fontSize: 14, color: "var(--mute)" }}>
                 0% → 5% → 25% → 100%
               </span>
             </div>
@@ -671,9 +671,9 @@ export default function Sheet08RolloutPage() {
               role="alert"
               style={{
                 marginBottom: 20,
-                borderColor: "#a23026",
-                background: "#fbeceb",
-                color: "#a23026",
+                borderColor: "var(--err)",
+                background: "var(--err-wash)",
+                color: "var(--err)",
               }}
             >
               <strong>API Error:</strong> {errorMsg}
@@ -700,7 +700,7 @@ export default function Sheet08RolloutPage() {
                   <button
                     type="button"
                     className="toggle"
-                    style={{ minHeight: 34, padding: "0 10px", fontSize: 12 }}
+                    style={{ minHeight: 44, padding: "0 10px", fontSize: 14 }}
                     onClick={() => void loadRollouts(selectedId ?? undefined)}
                     disabled={loadingList}
                   >
@@ -726,8 +726,8 @@ export default function Sheet08RolloutPage() {
                             textAlign: "left",
                             padding: "12px 14px",
                             borderRadius: 6,
-                            border: active ? "2px solid #9b4019" : "1px solid #dccfba",
-                            background: active ? "#faeee8" : "#fbf8f2",
+                            border: active ? "2px solid var(--rust)" : "1px solid var(--line)",
+                            background: active ? "var(--rust-wash)" : "var(--card)",
                             cursor: "pointer",
                             display: "flex",
                             flexDirection: "column",
@@ -748,7 +748,7 @@ export default function Sheet08RolloutPage() {
                               style={{
                                 fontWeight: 500,
                                 fontSize: 14,
-                                color: "#211a16",
+                                color: "var(--ink)",
                               }}
                             >
                               {r.name}
@@ -757,7 +757,7 @@ export default function Sheet08RolloutPage() {
                           </div>
                           <span
                             className="mono"
-                            style={{ fontSize: 11, color: "#5e5045", wordBreak: "break-word" }}
+                            style={{ fontSize: 14, color: "var(--mute)", wordBreak: "break-word" }}
                           >
                             {r.id} · {r.candidate_label}
                           </span>
@@ -779,7 +779,7 @@ export default function Sheet08RolloutPage() {
 
                 <div style={{ display: "flex", flexDirection: "column", gap: 10, marginTop: 4 }}>
                   <label style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-                    <span className="mono" style={{ fontSize: 12, color: "#5e5045" }}>
+                    <span className="mono" style={{ fontSize: 14, color: "var(--mute)" }}>
                       Plan Name
                     </span>
                     <input
@@ -790,7 +790,7 @@ export default function Sheet08RolloutPage() {
                   </label>
 
                   <label style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-                    <span className="mono" style={{ fontSize: 12, color: "#5e5045" }}>
+                    <span className="mono" style={{ fontSize: 14, color: "var(--mute)" }}>
                       Candidate Setup
                     </span>
                     <input
@@ -803,7 +803,7 @@ export default function Sheet08RolloutPage() {
                   </label>
 
                   <label style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-                    <span className="mono" style={{ fontSize: 12, color: "#5e5045" }}>
+                    <span className="mono" style={{ fontSize: 14, color: "var(--mute)" }}>
                       Baseline Setup
                     </span>
                     <input
@@ -817,7 +817,7 @@ export default function Sheet08RolloutPage() {
 
                   <div className="grid g2" style={{ gap: 10 }}>
                     <label style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-                      <span className="mono" style={{ fontSize: 11, color: "#5e5045" }}>
+                      <span className="mono" style={{ fontSize: 14, color: "var(--mute)" }}>
                         Max Wait Before First Word (ms)
                       </span>
                       <input
@@ -836,7 +836,7 @@ export default function Sheet08RolloutPage() {
                       />
                     </label>
                     <label style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-                      <span className="mono" style={{ fontSize: 11, color: "#5e5045" }}>
+                      <span className="mono" style={{ fontSize: 14, color: "var(--mute)" }}>
                         Max Wait Between Words (ms)
                       </span>
                       <input
@@ -855,7 +855,7 @@ export default function Sheet08RolloutPage() {
                       />
                     </label>
                     <label style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-                      <span className="mono" style={{ fontSize: 11, color: "#5e5045" }}>
+                      <span className="mono" style={{ fontSize: 14, color: "var(--mute)" }}>
                         Max Error Rate (%)
                       </span>
                       <input
@@ -874,7 +874,7 @@ export default function Sheet08RolloutPage() {
                       />
                     </label>
                     <label style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-                      <span className="mono" style={{ fontSize: 11, color: "#5e5045" }}>
+                      <span className="mono" style={{ fontSize: 14, color: "var(--mute)" }}>
                         Max Server Memory Copy Drop (%)
                       </span>
                       <input
@@ -937,7 +937,7 @@ export default function Sheet08RolloutPage() {
                       <div style={{ minWidth: 0 }}>
                         <p className="eyebrow">Active Rollout · {selectedRollout.id}</p>
                         <h3 style={{ marginTop: 4 }}>{selectedRollout.name}</h3>
-                        <p className="mono" style={{ fontSize: 12, marginTop: 6 }}>
+                        <p className="mono" style={{ fontSize: 14, marginTop: 6 }}>
                           Candidate: <strong>{selectedRollout.candidate_label}</strong>
                           <br />
                           Baseline: {selectedRollout.baseline_label}
@@ -966,11 +966,11 @@ export default function Sheet08RolloutPage() {
                           style={{
                             padding: "10px 12px",
                             borderRadius: 6,
-                            background: "#f4ede1",
-                            border: "1px solid #dccfba",
+                            background: "var(--card)",
+                            border: "1px solid var(--line)",
                           }}
                         >
-                          <div className="mono" style={{ fontSize: 11, color: "#5e5045" }}>
+                          <div className="mono" style={{ fontSize: 14, color: "var(--mute)" }}>
                             MAX FIRST-WORD WAIT
                           </div>
                           <div className="mono num" style={{ fontSize: 18, fontWeight: 500 }}>
@@ -981,11 +981,11 @@ export default function Sheet08RolloutPage() {
                           style={{
                             padding: "10px 12px",
                             borderRadius: 6,
-                            background: "#f4ede1",
-                            border: "1px solid #dccfba",
+                            background: "var(--card)",
+                            border: "1px solid var(--line)",
                           }}
                         >
-                          <div className="mono" style={{ fontSize: 11, color: "#5e5045" }}>
+                          <div className="mono" style={{ fontSize: 14, color: "var(--mute)" }}>
                             MAX BETWEEN-WORDS WAIT
                           </div>
                           <div className="mono num" style={{ fontSize: 18, fontWeight: 500 }}>
@@ -996,11 +996,11 @@ export default function Sheet08RolloutPage() {
                           style={{
                             padding: "10px 12px",
                             borderRadius: 6,
-                            background: "#f4ede1",
-                            border: "1px solid #dccfba",
+                            background: "var(--card)",
+                            border: "1px solid var(--line)",
                           }}
                         >
-                          <div className="mono" style={{ fontSize: 11, color: "#5e5045" }}>
+                          <div className="mono" style={{ fontSize: 14, color: "var(--mute)" }}>
                             MAX ERROR RATE
                           </div>
                           <div className="mono num" style={{ fontSize: 18, fontWeight: 500 }}>
@@ -1011,11 +1011,11 @@ export default function Sheet08RolloutPage() {
                           style={{
                             padding: "10px 12px",
                             borderRadius: 6,
-                            background: "#f4ede1",
-                            border: "1px solid #dccfba",
+                            background: "var(--card)",
+                            border: "1px solid var(--line)",
                           }}
                         >
-                          <div className="mono" style={{ fontSize: 11, color: "#5e5045" }}>
+                          <div className="mono" style={{ fontSize: 14, color: "var(--mute)" }}>
                             MAX MEMORY-COPY DROP
                           </div>
                           <div className="mono num" style={{ fontSize: 18, fontWeight: 500 }}>
@@ -1042,7 +1042,7 @@ export default function Sheet08RolloutPage() {
                         <h3 style={{ marginTop: 4 }}>1-Click Gate Simulation</h3>
                       </div>
                       <label style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                        <span className="mono" style={{ fontSize: 12, color: "#5e5045" }}>
+                        <span className="mono" style={{ fontSize: 14, color: "var(--mute)" }}>
                           Measurement Source
                         </span>
                         <select
@@ -1050,7 +1050,7 @@ export default function Sheet08RolloutPage() {
                           onChange={(e) =>
                             setSourceKind(e.target.value as TelemetrySourceKind)
                           }
-                          style={{ width: "auto", minWidth: 165, minHeight: 36 }}
+                          style={{ width: "auto", minWidth: 165, minHeight: 44 }}
                         >
                           <option value="synthetic_replay">Simulated replay</option>
                           <option value="vllm_trace">Serving log (vLLM)</option>
@@ -1074,8 +1074,8 @@ export default function Sheet08RolloutPage() {
                         disabled={busyAction !== null || isTerminal}
                         onClick={() => void handleEvaluateHealthy()}
                         style={{
-                          background: "#266541",
-                          borderColor: "#266541",
+                          background: "var(--ink)",
+                          borderColor: "var(--ink)",
                           whiteSpace: "normal",
                           textAlign: "center",
                         }}
@@ -1092,8 +1092,8 @@ export default function Sheet08RolloutPage() {
                         disabled={busyAction !== null || isTerminal}
                         onClick={() => void handleEvaluateBreach()}
                         style={{
-                          background: "#a23026",
-                          borderColor: "#a23026",
+                          background: "var(--err)",
+                          borderColor: "var(--err)",
                           whiteSpace: "normal",
                           textAlign: "center",
                         }}
@@ -1124,7 +1124,7 @@ export default function Sheet08RolloutPage() {
                           style={{
                             marginTop: 10,
                             paddingTop: 12,
-                            borderTop: "1px solid #dccfba",
+                            borderTop: "1px solid var(--line)",
                             display: "flex",
                             flexWrap: "wrap",
                             gap: 10,
@@ -1136,14 +1136,14 @@ export default function Sheet08RolloutPage() {
                             aria-label="Manual rollback reason"
                             value={rollbackReason}
                             onChange={(e) => setRollbackReason(e.target.value)}
-                            style={{ flex: "1 1 240px", minHeight: 38 }}
+                            style={{ flex: "1 1 240px", minHeight: 44 }}
                           />
                           <button
                             type="button"
                             className="toggle"
                             disabled={busyAction !== null}
                             onClick={() => void handleManualRollback()}
-                            style={{ borderColor: "#a23026", color: "#a23026" }}
+                            style={{ borderColor: "var(--err)", color: "var(--err)" }}
                           >
                             {busyAction === "manual_rollback"
                               ? "Rolling Back…"
@@ -1160,14 +1160,14 @@ export default function Sheet08RolloutPage() {
                           className="notice"
                           style={{
                             marginTop: 8,
-                            borderColor: "#266541",
-                            background: "#edf5ef",
+                            borderColor: "var(--ink)",
+                            background: "var(--sand)",
                           }}
                         >
-                          <p className="eyebrow" style={{ color: "#266541" }}>
+                          <p className="eyebrow" style={{ color: "var(--ink)" }}>
                             Watchdog Decision · {lastEvaluation.action}
                           </p>
-                          <p style={{ margin: "6px 0 0", color: "#211a16", fontSize: 14 }}>
+                          <p style={{ margin: "6px 0 0", color: "var(--ink)", fontSize: 14 }}>
                             All four wait and error limits passed. Promoted to{" "}
                             <strong className="mono">{lastEvaluation.next_stage}</strong> (status:{" "}
                             <span className="mono">{lastEvaluation.status}</span>).
@@ -1182,13 +1182,13 @@ export default function Sheet08RolloutPage() {
                         data-testid="rollback-diagnosis"
                         style={{
                           marginTop: 8,
-                          borderColor: "#a23026",
+                          borderColor: "var(--err)",
                           borderLeftWidth: 4,
-                          borderLeftColor: "#a23026",
-                          background: "#fbeceb",
+                          borderLeftColor: "var(--err)",
+                          background: "var(--err-wash)",
                         }}
                       >
-                        <p className="eyebrow" style={{ color: "#a23026" }}>
+                        <p className="eyebrow" style={{ color: "var(--err)" }}>
                           Watchdog Rollback Diagnosis · {rollbackDiagnosis.action}
                         </p>
 
@@ -1196,7 +1196,7 @@ export default function Sheet08RolloutPage() {
                           <div style={{ marginTop: 8 }}>
                             <div
                               className="mono"
-                              style={{ fontSize: 12, fontWeight: 500, color: "#211a16" }}
+                              style={{ fontSize: 14, fontWeight: 500, color: "var(--ink)" }}
                             >
                               Breached Invariants:
                             </div>
@@ -1204,12 +1204,12 @@ export default function Sheet08RolloutPage() {
                               style={{
                                 margin: "6px 0 0",
                                 paddingLeft: 20,
-                                color: "#211a16",
+                                color: "var(--ink)",
                                 fontSize: 14,
                               }}
                             >
                               {rollbackDiagnosis.breached_invariants.map((inv, i) => (
-                                <li key={`${inv}-${i}`} className="mono" style={{ fontSize: 13 }}>
+                                <li key={`${inv}-${i}`} className="mono" style={{ fontSize: 14 }}>
                                   {inv}
                                 </li>
                               ))}
@@ -1218,14 +1218,14 @@ export default function Sheet08RolloutPage() {
                         )}
 
                         {rollbackDiagnosis.follow_up_evidence_task && (
-                          <p style={{ margin: "10px 0 0", color: "#211a16", fontSize: 14 }}>
+                          <p style={{ margin: "10px 0 0", color: "var(--ink)", fontSize: 14 }}>
                             <strong>Follow-Up Evidence Task:</strong>{" "}
                             {rollbackDiagnosis.follow_up_evidence_task}
                           </p>
                         )}
 
                         {rollbackDiagnosis.reason && (
-                          <p style={{ margin: "8px 0 0", color: "#211a16", fontSize: 14 }}>
+                          <p style={{ margin: "8px 0 0", color: "var(--ink)", fontSize: 14 }}>
                             <strong>Reason:</strong> {rollbackDiagnosis.reason}
                           </p>
                         )}
@@ -1292,15 +1292,15 @@ export default function Sheet08RolloutPage() {
                           margin: 0,
                           padding: 14,
                           borderRadius: 6,
-                          background: "#f4ede1",
-                          border: "1px solid #dccfba",
-                          fontSize: 12,
+                          background: "var(--card)",
+                          border: "1px solid var(--line)",
+                          fontSize: 14,
                           lineHeight: 1.5,
                           whiteSpace: "pre-wrap",
                           wordBreak: "break-word",
                           maxHeight: 360,
                           overflowY: "auto",
-                          color: "#211a16",
+                          color: "var(--ink)",
                         }}
                       >
                         {passportData.passport_markdown}
@@ -1322,7 +1322,7 @@ export default function Sheet08RolloutPage() {
                         <p className="eyebrow">Append-Only Transition Log</p>
                         <h3 style={{ marginTop: 4 }}>Stage History Audit Table</h3>
                       </div>
-                      <span className="mono" style={{ fontSize: 12, color: "#5e5045" }}>
+                      <span className="mono" style={{ fontSize: 14, color: "var(--mute)" }}>
                         {selectedRollout.history.length} event
                         {selectedRollout.history.length === 1 ? "" : "s"}
                       </span>
@@ -1341,14 +1341,14 @@ export default function Sheet08RolloutPage() {
                         <tbody>
                           {selectedRollout.history.length === 0 ? (
                             <tr>
-                              <td colSpan={4} style={{ color: "#5e5045" }}>
+                              <td colSpan={4} style={{ color: "var(--mute)" }}>
                                 Initialized at {selectedRollout.stage}. No gate evaluations yet.
                               </td>
                             </tr>
                           ) : (
                             selectedRollout.history.map((ev, idx) => (
                               <tr key={`${ev.timestamp_utc}-${idx}`}>
-                                <td className="mono" style={{ fontSize: 12, whiteSpace: "nowrap" }}>
+                                <td className="mono" style={{ fontSize: 14, whiteSpace: "nowrap" }}>
                                   {formatTimestamp(ev.timestamp_utc)}
                                 </td>
                                 <td>
@@ -1364,12 +1364,12 @@ export default function Sheet08RolloutPage() {
                                     {ev.action}
                                   </span>
                                 </td>
-                                <td className="mono" style={{ fontSize: 12, whiteSpace: "nowrap" }}>
+                                <td className="mono" style={{ fontSize: 14, whiteSpace: "nowrap" }}>
                                   {ev.from_stage} → {ev.to_stage}
                                 </td>
-                                <td style={{ fontSize: 13 }}>
+                                <td style={{ fontSize: 14 }}>
                                   {ev.breached_invariants && ev.breached_invariants.length > 0 && (
-                                    <div style={{ color: "#a23026", marginBottom: 4 }}>
+                                    <div style={{ color: "var(--err)", marginBottom: 4 }}>
                                       <strong>Breached:</strong>{" "}
                                       {ev.breached_invariants.join("; ")}
                                     </div>
@@ -1382,7 +1382,7 @@ export default function Sheet08RolloutPage() {
                                   {ev.reason && <div>{ev.reason}</div>}
                                   {!ev.breached_invariants?.length &&
                                     !ev.follow_up_evidence_task &&
-                                    !ev.reason && <span style={{ color: "#5e5045" }}>—</span>}
+                                    !ev.reason && <span style={{ color: "var(--mute)" }}>—</span>}
                                 </td>
                               </tr>
                             ))

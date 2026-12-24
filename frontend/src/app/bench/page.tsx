@@ -3,6 +3,7 @@
 import { Suspense, useCallback, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Accent, TitleBlock } from "@/components/Chrome";
+import { HouseFigure } from "@/components/figures/HouseFigure";
 import {
   runFabricBench,
   runLlmBench,
@@ -175,6 +176,7 @@ function BenchContent() {
 
       <section className="band">
         <div className="wrap">
+          <HouseFigure name="bench" />
           {/* Plane Tabs */}
           <div className="seg" role="tablist" aria-label="Engineering planes" style={{ marginBottom: 24 }}>
             <button
@@ -240,7 +242,7 @@ function BenchContent() {
                 {tab === "streaming_3d" && "Live 3D Scene Compression Controls"}
                 {tab === "wam_mot" && "Driving Planner & Expert Controls"}
               </h2>
-              <p style={{ margin: "0 0 14px", fontSize: 14, color: "#5e5045" }}>
+              <p style={{ margin: "0 0 14px", fontSize: 14, color: "var(--mute)" }}>
                 <strong>What this tab measures: </strong>
                 {tab === "llm" &&
                   "How traffic load, prompt length, and chip layout change wait before the first word, wait between output words, and cost per million words."}
@@ -862,7 +864,7 @@ function BenchContent() {
             {/* Right Results + SVG + Receipt Column */}
             <div style={{ display: "flex", flexDirection: "column", gap: 20, minWidth: 0 }}>
               {error && (
-                <div className="notice" style={{ borderColor: "#a23026", color: "#a23026" }}>
+                <div className="notice" style={{ borderColor: "var(--err)", color: "var(--err)" }}>
                   <strong>Backend error:</strong> {error}
                 </div>
               )}
@@ -897,41 +899,41 @@ function BenchContent() {
                     <div className="grid g3" style={{ marginBottom: 18 }}>
                       <div className="card" style={{ padding: 14 }}>
                         <span className="eyebrow">Wait Before First Word</span>
-                        <strong className="num" style={{ fontSize: 26, fontFamily: "Fraunces, serif" }}>
+                        <strong className="num" style={{ fontSize: 26, fontFamily: "var(--font-display)" }}>
                           {num(res, "ttft_p99_ms").toFixed(1)} ms
                         </strong>
-                        <span className="mono" style={{ fontSize: 12, color: "#5e5045" }}>
+                        <span className="mono" style={{ fontSize: 14, color: "var(--mute)" }}>
                           Target ≤ 400 ms
                         </span>
                       </div>
                       <div className="card" style={{ padding: 14 }}>
                         <span className="eyebrow">Wait Between Output Words</span>
-                        <strong className="num" style={{ fontSize: 26, fontFamily: "Fraunces, serif" }}>
+                        <strong className="num" style={{ fontSize: 26, fontFamily: "var(--font-display)" }}>
                           {num(res, "tpot_p99_ms").toFixed(1)} ms
                         </strong>
-                        <span className="mono" style={{ fontSize: 12, color: "#5e5045" }}>
+                        <span className="mono" style={{ fontSize: 14, color: "var(--mute)" }}>
                           Target ≤ 35 ms
                         </span>
                       </div>
                       <div className="card" style={{ padding: 14 }}>
                         <span className="eyebrow">Requests Meeting Wait Limit</span>
-                        <strong className="num" style={{ fontSize: 26, fontFamily: "Fraunces, serif" }}>
+                        <strong className="num" style={{ fontSize: 26, fontFamily: "var(--font-display)" }}>
                           {num(res, "slo_goodput_pct").toFixed(1)}%
                         </strong>
-                        <span className="mono" style={{ fontSize: 12, color: "#5e5045" }}>
+                        <span className="mono" style={{ fontSize: 14, color: "var(--mute)" }}>
                           ${num(res, "cost_per_million_good_tokens_usd").toFixed(2)} / 1M on-time words
                         </span>
                       </div>
                     </div>
 
                     {/* Inline SVG Wait Limit Bars */}
-                    <svg
+                    <div className="chart-frame" tabIndex={0} role="region" aria-label="Chart (scrolls sideways on a small screen)"><svg
                       viewBox="0 0 560 124"
                       width="560"
                       height="124"
                       role="img"
                       aria-label="Wait before first word and wait between output words compared to target limits"
-                      style={{ width: "100%", height: "auto", background: "#f4ede1", borderRadius: 6, border: "1px solid #dccfba" }}
+                      style={{ width: "100%", height: "auto", background: "var(--card)", borderRadius: 6, border: "1px solid var(--line)" }}
                     >
                       {(() => {
                         const ttft = num(res, "ttft_p99_ms");
@@ -942,46 +944,46 @@ function BenchContent() {
                         const tpotOk = tpot <= 35;
                         return (
                           <>
-                            <text x="16" y="26" fontFamily="JetBrains Mono, monospace" fontSize="11" fill="#211a16">
+                            <text x="16" y="26" fontFamily="JetBrains Mono, monospace" fontSize="11" fill="var(--ink)">
                               Wait before first word: {ttft.toFixed(1)} ms (limit 400 ms)
                             </text>
-                            <rect x="16" y="34" width="528" height="18" rx="3" fill="#ece4d5" stroke="#dccfba" />
+                            <rect x="16" y="34" width="528" height="18" rx="3" fill="var(--sand)" stroke="var(--line)" />
                             <rect
                               x="16"
                               y="34"
                               width={Math.max(4, ttftPct * 528)}
                               height="18"
                               rx="3"
-                              fill={ttftOk ? "#266541" : "#a23026"}
+                              fill={ttftOk ? "var(--ink)" : "var(--err)"}
                             />
-                            <line x1={16 + 0.5 * 528} y1="30" x2={16 + 0.5 * 528} y2="56" stroke="#211a16" strokeWidth="1.5" strokeDasharray="3 2" />
+                            <line x1={16 + 0.5 * 528} y1="30" x2={16 + 0.5 * 528} y2="56" stroke="var(--ink)" strokeWidth="1.5" strokeDasharray="3 2" />
 
-                            <text x="16" y="80" fontFamily="JetBrains Mono, monospace" fontSize="11" fill="#211a16">
+                            <text x="16" y="80" fontFamily="JetBrains Mono, monospace" fontSize="11" fill="var(--ink)">
                               Wait between output words: {tpot.toFixed(1)} ms (limit 35 ms)
                             </text>
-                            <rect x="16" y="88" width="528" height="18" rx="3" fill="#ece4d5" stroke="#dccfba" />
+                            <rect x="16" y="88" width="528" height="18" rx="3" fill="var(--sand)" stroke="var(--line)" />
                             <rect
                               x="16"
                               y="88"
                               width={Math.max(4, tpotPct * 528)}
                               height="18"
                               rx="3"
-                              fill={tpotOk ? "#266541" : "#a23026"}
+                              fill={tpotOk ? "var(--ink)" : "var(--err)"}
                             />
-                            <line x1={16 + 0.5 * 528} y1="84" x2={16 + 0.5 * 528} y2="110" stroke="#211a16" strokeWidth="1.5" strokeDasharray="3 2" />
+                            <line x1={16 + 0.5 * 528} y1="84" x2={16 + 0.5 * 528} y2="110" stroke="var(--ink)" strokeWidth="1.5" strokeDasharray="3 2" />
                           </>
                         );
                       })()}
-                    </svg>
+                    </svg></div>
 
                     <div className="grid g2" style={{ marginTop: 14 }}>
-                      <div className="mono" style={{ fontSize: 12, color: "#5e5045" }}>
-                        Math ops per byte read: <strong style={{ color: "#211a16" }}>{num(res, "decode_arithmetic_intensity")}</strong>{" "}
+                      <div className="mono" style={{ fontSize: 14, color: "var(--mute)" }}>
+                        Math ops per byte read: <strong style={{ color: "var(--ink)" }}>{num(res, "decode_arithmetic_intensity")}</strong>{" "}
                         (Chip balance point: {num(res, "ridge_point_flops_per_byte")}) · Regime:{" "}
-                        <strong style={{ color: "#9b4019" }}>{str(res, "decode_regime")}</strong>
+                        <strong style={{ color: "var(--ink)" }}>{str(res, "decode_regime")}</strong>
                       </div>
-                      <div className="mono" style={{ fontSize: 12, color: "#5e5045" }}>
-                        Paged memory waste: <strong style={{ color: "#266541" }}>{num(res, "paged_kv_waste_pct")}%</strong>{" "}
+                      <div className="mono" style={{ fontSize: 14, color: "var(--mute)" }}>
+                        Paged memory waste: <strong style={{ color: "var(--ink)" }}>{num(res, "paged_kv_waste_pct")}%</strong>{" "}
                         vs contiguous {num(res, "contiguous_kv_waste_pct")}%
                       </div>
                     </div>
@@ -994,41 +996,41 @@ function BenchContent() {
                     <div className="grid g3" style={{ marginBottom: 18 }}>
                       <div className="card" style={{ padding: 14 }}>
                         <span className="eyebrow">Blended Cost</span>
-                        <strong className="num" style={{ fontSize: 26, fontFamily: "Fraunces, serif" }}>
+                        <strong className="num" style={{ fontSize: 26, fontFamily: "var(--font-display)" }}>
                           ${num(res, "blended_cost_per_m_usd").toFixed(2)}
                         </strong>
-                        <span className="mono" style={{ fontSize: 12, color: "#266541" }}>
+                        <span className="mono" style={{ fontSize: 14, color: "var(--ink)" }}>
                           -{num(res, "cost_savings_vs_frontier_pct").toFixed(1)}% vs large model only
                         </span>
                       </div>
                       <div className="card" style={{ padding: 14 }}>
                         <span className="eyebrow">Draft-Word Speedup</span>
-                        <strong className="num" style={{ fontSize: 26, fontFamily: "Fraunces, serif" }}>
+                        <strong className="num" style={{ fontSize: 26, fontFamily: "var(--font-display)" }}>
                           {num(res, "eagle_effective_speedup_x").toFixed(2)}×
                         </strong>
-                        <span className="mono" style={{ fontSize: 12, color: "#5e5045" }}>
+                        <span className="mono" style={{ fontSize: 14, color: "var(--mute)" }}>
                           {num(res, "eagle_expected_accepted_tokens").toFixed(2)} words/step
                         </span>
                       </div>
                       <div className="card" style={{ padding: 14 }}>
                         <span className="eyebrow">Blended Quality</span>
-                        <strong className="num" style={{ fontSize: 26, fontFamily: "Fraunces, serif" }}>
+                        <strong className="num" style={{ fontSize: 26, fontFamily: "var(--font-display)" }}>
                           {num(res, "blended_quality_score").toFixed(1)}
                         </strong>
-                        <span className="mono" style={{ fontSize: 12, color: "#5e5045" }}>
+                        <span className="mono" style={{ fontSize: 14, color: "var(--mute)" }}>
                           {str(res, "deployment_recommendation")}
                         </span>
                       </div>
                     </div>
 
                     {/* Inline SVG Chip Memory Fit Bar */}
-                    <svg
+                    <div className="chart-frame" tabIndex={0} role="region" aria-label="Chart (scrolls sideways on a small screen)"><svg
                       viewBox="0 0 560 96"
                       width="560"
                       height="96"
                       role="img"
                       aria-label="Small model weights and saved prompt memory compared to device capacity"
-                      style={{ width: "100%", height: "auto", background: "#f4ede1", borderRadius: 6, border: "1px solid #dccfba" }}
+                      style={{ width: "100%", height: "auto", background: "var(--card)", borderRadius: 6, border: "1px solid var(--line)" }}
                     >
                       {(() => {
                         const wGb = num(res, "weights_vram_gb");
@@ -1042,20 +1044,20 @@ function BenchContent() {
                         const capX = 16 + (cap / scaleMax) * 528;
                         return (
                           <>
-                            <text x="16" y="24" fontFamily="JetBrains Mono, monospace" fontSize="11" fill="#211a16">
+                            <text x="16" y="24" fontFamily="JetBrains Mono, monospace" fontSize="11" fill="var(--ink)">
                               Chip Memory Used: {total.toFixed(2)} GB ({wGb.toFixed(2)} GB weights + {kvGb.toFixed(2)} GB prompt state) vs {cap.toFixed(1)} GB limit — {fits ? "FITS" : "OUT OF MEMORY"}
                             </text>
-                            <rect x="16" y="34" width="528" height="24" rx="3" fill="#ece4d5" stroke="#dccfba" />
-                            <rect x="16" y="34" width={Math.max(4, wBar)} height="24" fill={fits ? "#3a2e26" : "#a23026"} />
-                            <rect x={16 + wBar} y="34" width={Math.max(2, kvBar)} height="24" fill={fits ? "#9b4019" : "#d96b63"} />
-                            <line x1={capX} y1="28" x2={capX} y2="66" stroke="#211a16" strokeWidth="2" strokeDasharray="3 2" />
-                            <text x="16" y="82" fontFamily="JetBrains Mono, monospace" fontSize="10.5" fill="#5e5045">
+                            <rect x="16" y="34" width="528" height="24" rx="3" fill="var(--sand)" stroke="var(--line)" />
+                            <rect x="16" y="34" width={Math.max(4, wBar)} height="24" fill={fits ? "var(--espresso)" : "var(--err)"} />
+                            <rect x={16 + wBar} y="34" width={Math.max(2, kvBar)} height="24" fill={fits ? "var(--ink)" : "var(--err)"} />
+                            <line x1={capX} y1="28" x2={capX} y2="66" stroke="var(--ink)" strokeWidth="2" strokeDasharray="3 2" />
+                            <text x="16" y="82" fontFamily="JetBrains Mono, monospace" fontSize="10.5" fill="var(--mute)">
                               Format: {str(res, "quant_format")} · Dedicated server breakeven: {num(res, "dedicated_breakeven_qps").toFixed(1)} req/s
                             </text>
                           </>
                         );
                       })()}
-                    </svg>
+                    </svg></div>
                   </>
                 )}
 
@@ -1065,41 +1067,41 @@ function BenchContent() {
                     <div className="grid g3" style={{ marginBottom: 18 }}>
                       <div className="card" style={{ padding: 14 }}>
                         <span className="eyebrow">Faster Option</span>
-                        <strong style={{ fontSize: 22, fontFamily: "Fraunces, serif", color: str(res, "crossover_verdict") === "transfer_wins" ? "#266541" : "#9b4019" }}>
+                        <strong style={{ fontSize: 22, fontFamily: "var(--font-display)", color: str(res, "crossover_verdict") === "transfer_wins" ? "var(--ink)" : "var(--mute)" }}>
                           {str(res, "crossover_verdict") === "transfer_wins" ? "Network Copy Wins" : "Local Recompute Wins"}
                         </strong>
-                        <span className="mono" style={{ fontSize: 12, color: "#5e5045" }}>
+                        <span className="mono" style={{ fontSize: 14, color: "var(--mute)" }}>
                           {num(res, "transfer_speedup_x").toFixed(2)}× ratio · {num(res, "effective_rdma_gb_s").toFixed(1)} GB/s
                         </span>
                       </div>
                       <div className="card" style={{ padding: 14 }}>
                         <span className="eyebrow">Early Queue Wait Cut</span>
-                        <strong className="num" style={{ fontSize: 26, fontFamily: "Fraunces, serif" }}>
+                        <strong className="num" style={{ fontSize: 26, fontFamily: "var(--font-display)" }}>
                           {num(res, "queue_delay_reduction_x").toFixed(1)}×
                         </strong>
-                        <span className="mono" style={{ fontSize: 12, color: "#5e5045" }}>
+                        <span className="mono" style={{ fontSize: 14, color: "var(--mute)" }}>
                           {num(res, "l4s_aqm_target_delay_ms").toFixed(2)} ms vs {num(res, "bufferbloat_queue_delay_ms").toFixed(2)} ms
                         </span>
                       </div>
                       <div className="card" style={{ padding: 14 }}>
                         <span className="eyebrow">Fairness &amp; Signed Routes</span>
-                        <strong className="num" style={{ fontSize: 26, fontFamily: "Fraunces, serif" }}>
+                        <strong className="num" style={{ fontSize: 26, fontFamily: "var(--font-display)" }}>
                           {num(res, "jain_fairness_index").toFixed(3)}
                         </strong>
-                        <span className="mono" style={{ fontSize: 12, color: "#5e5045" }}>
+                        <span className="mono" style={{ fontSize: 14, color: "var(--mute)" }}>
                           Fake route drop: {num(res, "rpki_hijack_drop_rate_pct").toFixed(0)}%
                         </span>
                       </div>
                     </div>
 
                     {/* Inline SVG Server Memory Copy vs Local Recompute Bar */}
-                    <svg
+                    <div className="chart-frame" tabIndex={0} role="region" aria-label="Chart (scrolls sideways on a small screen)"><svg
                       viewBox="0 0 560 116"
                       width="560"
                       height="116"
                       role="img"
                       aria-label="Direct server memory copy time versus local chip recompute time"
-                      style={{ width: "100%", height: "auto", background: "#f4ede1", borderRadius: 6, border: "1px solid #dccfba" }}
+                      style={{ width: "100%", height: "auto", background: "var(--card)", borderRadius: 6, border: "1px solid var(--line)" }}
                     >
                       {(() => {
                         const xfer = num(res, "kv_transfer_ms");
@@ -1107,35 +1109,35 @@ function BenchContent() {
                         const maxMs = Math.max(1, xfer, recomp);
                         return (
                           <>
-                            <text x="16" y="24" fontFamily="JetBrains Mono, monospace" fontSize="11" fill="#211a16">
+                            <text x="16" y="24" fontFamily="JetBrains Mono, monospace" fontSize="11" fill="var(--ink)">
                               Direct Server-to-Server Memory Copy: {xfer.toFixed(2)} ms
                             </text>
-                            <rect x="16" y="32" width="528" height="18" rx="3" fill="#ece4d5" stroke="#dccfba" />
+                            <rect x="16" y="32" width="528" height="18" rx="3" fill="var(--sand)" stroke="var(--line)" />
                             <rect
                               x="16"
                               y="32"
                               width={Math.max(4, (xfer / maxMs) * 528)}
                               height="18"
                               rx="3"
-                              fill={xfer < recomp ? "#266541" : "#9b4019"}
+                              fill={xfer < recomp ? "var(--ink)" : "var(--mute)"}
                             />
 
-                            <text x="16" y="76" fontFamily="JetBrains Mono, monospace" fontSize="11" fill="#211a16">
+                            <text x="16" y="76" fontFamily="JetBrains Mono, monospace" fontSize="11" fill="var(--ink)">
                               Local Chip Prompt Recompute: {recomp.toFixed(2)} ms
                             </text>
-                            <rect x="16" y="84" width="528" height="18" rx="3" fill="#ece4d5" stroke="#dccfba" />
+                            <rect x="16" y="84" width="528" height="18" rx="3" fill="var(--sand)" stroke="var(--line)" />
                             <rect
                               x="16"
                               y="84"
                               width={Math.max(4, (recomp / maxMs) * 528)}
                               height="18"
                               rx="3"
-                              fill="#3a2e26"
+                              fill="var(--espresso)"
                             />
                           </>
                         );
                       })()}
-                    </svg>
+                    </svg></div>
                   </>
                 )}
 
@@ -1149,39 +1151,39 @@ function BenchContent() {
                           className="num"
                           style={{
                             fontSize: 26,
-                            fontFamily: "Fraunces, serif",
-                            color: bool(res, "fits_gpu_vram", true) ? "#266541" : "#a23026",
+                            fontFamily: "var(--font-display)",
+                            color: bool(res, "fits_gpu_vram", true) ? "var(--ink)" : "var(--err)",
                           }}
                         >
                           {num(res, "peak_vram_gb").toFixed(2)} GiB
                         </strong>
-                        <span className="mono" style={{ fontSize: 12, color: "#5e5045" }}>
+                        <span className="mono" style={{ fontSize: 14, color: "var(--mute)" }}>
                           -{num(res, "kv_reduction_pct").toFixed(1)}% history ·{" "}
                           {bool(res, "fits_gpu_vram", true) ? "FITS CHIP" : "OUT OF MEMORY"}
                         </span>
                       </div>
                       <div className="card" style={{ padding: 14 }}>
                         <span className="eyebrow">Live Frame Rate</span>
-                        <strong className="num" style={{ fontSize: 26, fontFamily: "Fraunces, serif" }}>
+                        <strong className="num" style={{ fontSize: 26, fontFamily: "var(--font-display)" }}>
                           {num(res, "avg_fps").toFixed(1)} FPS
                         </strong>
-                        <span className="mono" style={{ fontSize: 12, color: "#5e5045" }}>
+                        <span className="mono" style={{ fontSize: 14, color: "var(--mute)" }}>
                           Worst-case: {num(res, "tail_fps").toFixed(1)} FPS · Live 3D updates
                         </span>
                       </div>
                       <div className="card" style={{ padding: 14 }}>
                         <span className="eyebrow">Image Clarity &amp; Pose Drift</span>
-                        <strong className="num" style={{ fontSize: 26, fontFamily: "Fraunces, serif" }}>
+                        <strong className="num" style={{ fontSize: 26, fontFamily: "var(--font-display)" }}>
                           {num(res, "estimated_psnr_db").toFixed(2)} dB
                         </strong>
-                        <span className="mono" style={{ fontSize: 12, color: "#5e5045" }}>
+                        <span className="mono" style={{ fontSize: 14, color: "var(--mute)" }}>
                           Drift index: {num(res, "pose_drift_residual_index").toFixed(3)}
                         </span>
                       </div>
                     </div>
 
                     {/* Inline SVG Chip Memory Comparison Bar */}
-                    <svg
+                    <div className="chart-frame" tabIndex={0} role="region" aria-label="Chart (scrolls sideways on a small screen)"><svg
                       viewBox="0 0 560 128"
                       width="560"
                       height="128"
@@ -1191,9 +1193,9 @@ function BenchContent() {
                       style={{
                         width: "100%",
                         height: "auto",
-                        background: "#f4ede1",
+                        background: "var(--card)",
                         borderRadius: 6,
-                        border: "1px solid #dccfba",
+                        border: "1px solid var(--line)",
                       }}
                     >
                       {(() => {
@@ -1210,30 +1212,30 @@ function BenchContent() {
                         const capX = 16 + (capGb / scaleMax) * 528;
                         return (
                           <>
-                            <text x="16" y="24" fontFamily="JetBrains Mono, monospace" fontSize="11" fill="#211a16">
+                            <text x="16" y="24" fontFamily="JetBrains Mono, monospace" fontSize="11" fill="var(--ink)">
                               Uncompressed Baseline Peak: {fullTotalGb.toFixed(2)} GiB ({fullKvGb.toFixed(2)} GiB history)
                             </text>
-                            <rect x="16" y="32" width="528" height="18" rx="3" fill="#ece4d5" stroke="#dccfba" />
+                            <rect x="16" y="32" width="528" height="18" rx="3" fill="var(--sand)" stroke="var(--line)" />
                             <rect
                               x="16"
                               y="32"
                               width={Math.max(4, fullW)}
                               height="18"
                               rx="3"
-                              fill={fullTotalGb <= capGb ? "#7b6c5f" : "#a23026"}
+                              fill={fullTotalGb <= capGb ? "var(--mute)" : "var(--err)"}
                             />
 
-                            <text x="16" y="74" fontFamily="JetBrains Mono, monospace" fontSize="11" fill="#211a16">
+                            <text x="16" y="74" fontFamily="JetBrains Mono, monospace" fontSize="11" fill="var(--ink)">
                               Active Mode ({str(res, "kv_compression_mode")}): {peakGb.toFixed(2)} GiB ({compKvGb.toFixed(2)} GiB history) vs {capGb.toFixed(0)} GiB limit
                             </text>
-                            <rect x="16" y="82" width="528" height="18" rx="3" fill="#ece4d5" stroke="#dccfba" />
+                            <rect x="16" y="82" width="528" height="18" rx="3" fill="var(--sand)" stroke="var(--line)" />
                             <rect
                               x="16"
                               y="82"
                               width={Math.max(4, peakW)}
                               height="18"
                               rx="3"
-                              fill={fits ? "#266541" : "#a23026"}
+                              fill={fits ? "var(--ink)" : "var(--err)"}
                             />
 
                             <line
@@ -1241,23 +1243,23 @@ function BenchContent() {
                               y1="26"
                               x2={capX}
                               y2="106"
-                              stroke="#211a16"
+                              stroke="var(--ink)"
                               strokeWidth="2"
                               strokeDasharray="3 2"
                             />
-                            <text x="16" y="119" fontFamily="JetBrains Mono, monospace" fontSize="10.5" fill="#5e5045">
+                            <text x="16" y="119" fontFamily="JetBrains Mono, monospace" fontSize="10.5" fill="var(--mute)">
                               Dashed line = {capGb.toFixed(0)} GiB chip limit · Base weights + 3D scene: {baseGb.toFixed(2)} GiB
                             </text>
                           </>
                         );
                       })()}
-                    </svg>
+                    </svg></div>
 
                     <div className="notice" style={{ marginTop: 14 }}>
-                      <p className="eyebrow" style={{ color: "#211a16" }}>
+                      <p className="eyebrow" style={{ color: "var(--ink)" }}>
                         Published Reference Anchors · {str(res, "source_citation", "Cheng et al., ReCoSplat (arXiv:2603.09968, 2026)")}
                       </p>
-                      <p className="mono" style={{ margin: "6px 0 0", fontSize: 12, color: "#5e5045" }}>
+                      <p className="mono" style={{ margin: "6px 0 0", fontSize: 14, color: "var(--mute)" }}>
                         Unposed 3D scene clarity: ReCoSplat reaches 22.10 dB (32 views) to 20.22 dB (256 views) vs uncompressed baseline 21.71 to 19.82 dB, running at 45.1 FPS average (41.1 FPS worst-case) and staying under 12 GiB chip memory at 600 views.
                       </p>
                     </div>
@@ -1274,40 +1276,40 @@ function BenchContent() {
                           className="num"
                           style={{
                             fontSize: 26,
-                            fontFamily: "Fraunces, serif",
-                            color: bool(res, "meets_control_hz", true) ? "#266541" : "#a23026",
+                            fontFamily: "var(--font-display)",
+                            color: bool(res, "meets_control_hz", true) ? "var(--ink)" : "var(--err)",
                           }}
                         >
                           {num(res, "total_planning_latency_ms").toFixed(1)} ms
                         </strong>
-                        <span className="mono" style={{ fontSize: 12, color: "#5e5045" }}>
+                        <span className="mono" style={{ fontSize: 14, color: "var(--mute)" }}>
                           Visual module delay: +{num(res, "expert_inference_tax_ms").toFixed(1)} ms ·{" "}
                           {bool(res, "meets_control_hz", true) ? "MEETS RATE" : "MISSES RATE"}
                         </span>
                       </div>
                       <div className="card" style={{ padding: 14 }}>
                         <span className="eyebrow">Control Rate &amp; Chip Memory</span>
-                        <strong className="num" style={{ fontSize: 26, fontFamily: "Fraunces, serif" }}>
+                        <strong className="num" style={{ fontSize: 26, fontFamily: "var(--font-display)" }}>
                           {num(res, "achieved_hz").toFixed(1)} Hz
                         </strong>
-                        <span className="mono" style={{ fontSize: 12, color: "#5e5045" }}>
+                        <span className="mono" style={{ fontSize: 14, color: "var(--mute)" }}>
                           Memory: {num(res, "inference_vram_gb").toFixed(1)} GB · Train +
                           {num(res, "training_compute_overhead_pct").toFixed(1)}%
                         </span>
                       </div>
                       <div className="card" style={{ padding: 14 }}>
                         <span className="eyebrow">Driving Benchmark Score</span>
-                        <strong className="num" style={{ fontSize: 26, fontFamily: "Fraunces, serif" }}>
+                        <strong className="num" style={{ fontSize: 26, fontFamily: "var(--font-display)" }}>
                           {num(res, "estimated_navhard_epdms").toFixed(2)}
                         </strong>
-                        <span className="mono" style={{ fontSize: 12, color: "#5e5045" }}>
+                        <span className="mono" style={{ fontSize: 14, color: "var(--mute)" }}>
                           Anchors: 38.1 → 41.0 (0h) → 43.9 (1000h)
                         </span>
                       </div>
                     </div>
 
                     {/* Inline SVG Planning Wait vs Control Period Bar */}
-                    <svg
+                    <div className="chart-frame" tabIndex={0} role="region" aria-label="Chart (scrolls sideways on a small screen)"><svg
                       viewBox="0 0 560 124"
                       width="560"
                       height="124"
@@ -1317,9 +1319,9 @@ function BenchContent() {
                       style={{
                         width: "100%",
                         height: "auto",
-                        background: "#f4ede1",
+                        background: "var(--card)",
                         borderRadius: 6,
-                        border: "1px solid #dccfba",
+                        border: "1px solid var(--line)",
                       }}
                     >
                       {(() => {
@@ -1334,17 +1336,17 @@ function BenchContent() {
                         const budgetX = 16 + (budgetMs / scaleMax) * 528;
                         return (
                           <>
-                            <text x="16" y="24" fontFamily="JetBrains Mono, monospace" fontSize="11" fill="#211a16">
+                            <text x="16" y="24" fontFamily="JetBrains Mono, monospace" fontSize="11" fill="var(--ink)">
                               Planning Step: {backboneMs.toFixed(1)} ms core + {taxMs.toFixed(1)} ms visual module = {totalMs.toFixed(1)} ms ({meets ? "MEETS" : "EXCEEDS"} {budgetMs.toFixed(1)} ms budget)
                             </text>
-                            <rect x="16" y="34" width="528" height="24" rx="3" fill="#ece4d5" stroke="#dccfba" />
+                            <rect x="16" y="34" width="528" height="24" rx="3" fill="var(--sand)" stroke="var(--line)" />
                             <rect
                               x="16"
                               y="34"
                               width={Math.max(4, backboneW)}
                               height="24"
                               rx="3"
-                              fill={meets ? "#266541" : "#3a2e26"}
+                              fill={meets ? "var(--ink)" : "var(--espresso)"}
                             />
                             {taxMs > 0 && (
                               <rect
@@ -1353,7 +1355,7 @@ function BenchContent() {
                                 width={Math.max(4, taxW)}
                                 height="24"
                                 rx="2"
-                                fill="#a23026"
+                                fill="var(--err)"
                               />
                             )}
                             <line
@@ -1361,26 +1363,26 @@ function BenchContent() {
                               y1="28"
                               x2={budgetX}
                               y2="66"
-                              stroke="#211a16"
+                              stroke="var(--ink)"
                               strokeWidth="2"
                               strokeDasharray="3 2"
                             />
-                            <text x="16" y="84" fontFamily="JetBrains Mono, monospace" fontSize="10.5" fill="#5e5045">
+                            <text x="16" y="84" fontFamily="JetBrains Mono, monospace" fontSize="10.5" fill="var(--mute)">
                               Dashed line = {budgetMs.toFixed(1)} ms control period ({num(res, "target_hz").toFixed(0)} Hz) · Mode: {str(res, "expert_mode")}
                             </text>
-                            <text x="16" y="104" fontFamily="JetBrains Mono, monospace" fontSize="10.5" fill="#211a16">
+                            <text x="16" y="104" fontFamily="JetBrains Mono, monospace" fontSize="10.5" fill="var(--ink)">
                               Teacher: {str(res, "teacher_type")} · Chip: {str(res, "gpu_tier")} · Unlabeled Video: {num(res, "unlabeled_video_hours")} hrs · Noise: {num(res, "corruption_severity").toFixed(2)}
                             </text>
                           </>
                         );
                       })()}
-                    </svg>
+                    </svg></div>
 
                     <div className="notice" style={{ marginTop: 14 }}>
-                      <p className="eyebrow" style={{ color: "#211a16" }}>
+                      <p className="eyebrow" style={{ color: "var(--ink)" }}>
                         Published Reference Anchors · {str(res, "source_citation", "DriveMoT (arXiv:2612.12541, 2026)")}
                       </p>
-                      <p className="mono" style={{ margin: "6px 0 0", fontSize: 12, color: "#5e5045" }}>
+                      <p className="mono" style={{ margin: "6px 0 0", fontSize: 14, color: "var(--mute)" }}>
                         Driving score: DriveMoT reaches 41.0 (+7.6% over the strongest compared driving planner) and rises +7.1% to 43.9 with 1,000 extra hours of unlabeled driving video — with 0 ms added run-time delay because the training-only visual module is removed before deployment.
                       </p>
                     </div>
@@ -1389,10 +1391,10 @@ function BenchContent() {
 
                 {disproof && (
                   <div className="notice falsifier" style={{ marginTop: 18 }}>
-                    <p className="eyebrow" style={{ color: "#9b4019" }}>
+                    <p className="eyebrow" style={{ color: "var(--ink)" }}>
                       Disproof Condition (What Would Prove This Wrong)
                     </p>
-                    <p style={{ margin: "6px 0 0", fontSize: 14, color: "#211a16" }}>{disproof}</p>
+                    <p style={{ margin: "6px 0 0", fontSize: 14, color: "var(--ink)" }}>{disproof}</p>
                   </div>
                 )}
               </div>
@@ -1413,7 +1415,7 @@ function BenchContent() {
                   sha256: {sha}
                 </div>
                 {resp?.ledger_head && (
-                  <div style={{ color: "#5e5045", wordBreak: "break-all" }}>
+                  <div style={{ color: "var(--mute)", wordBreak: "break-all" }}>
                     ledger_head:{" "}
                     {typeof resp.ledger_head === "string"
                       ? `${resp.ledger_head.slice(0, 24)}…`

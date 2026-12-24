@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { Accent, TitleBlock } from "@/components/Chrome";
 import { PromptToSiliconDiagram } from "@/components/PromptToSiliconDiagram";
+import { HouseFigure } from "@/components/figures/HouseFigure";
 import { runSandboxPreset, type SandboxRunResponse } from "@/lib/api";
 
 const SANDBOX_BUTTONS = [
@@ -205,7 +206,7 @@ export default function Sheet01OverviewPage() {
                   style={{
                     textAlign: "left",
                     cursor: sandboxLoadingId !== null ? "wait" : "pointer",
-                    border: isSelected ? "2px solid #a33327" : undefined,
+                    border: isSelected ? "2px solid var(--err)" : undefined,
                     display: "flex",
                     flexDirection: "column",
                     justifyContent: "space-between",
@@ -217,14 +218,14 @@ export default function Sheet01OverviewPage() {
                     <h3 className="always" style={{ marginTop: 6 }}>
                       {btn.title}
                     </h3>
-                    <p style={{ marginTop: 8, fontSize: 14, color: "#5e5045" }}>{btn.subtitle}</p>
+                    <p style={{ marginTop: 8, fontSize: 14, color: "var(--mute)" }}>{btn.subtitle}</p>
                   </div>
                   <span
                     className="mono"
                     style={{
-                      fontSize: 12,
+                      fontSize: 14,
                       fontWeight: 600,
-                      color: "#a33327",
+                      color: "var(--ink)",
                     }}
                   >
                     {isLoading ? "Running live calculation..." : "Run 1-Click Check →"}
@@ -237,10 +238,10 @@ export default function Sheet01OverviewPage() {
           {sandboxError && (
             <div
               className="card"
-              style={{ marginTop: 18, borderLeft: "4px solid #a33327" }}
+              style={{ marginTop: 18, borderLeft: "4px solid var(--err)" }}
               data-testid="sandbox-error"
             >
-              <p className="eyebrow" style={{ color: "#a33327" }}>
+              <p className="eyebrow" style={{ color: "var(--err)" }}>
                 Sandbox Request Error
               </p>
               <p style={{ marginTop: 6, fontSize: 14 }}>{sandboxError}</p>
@@ -250,7 +251,7 @@ export default function Sheet01OverviewPage() {
           {sandboxResult && (
             <div
               className="card"
-              style={{ marginTop: 20, borderLeft: "4px solid #2d6a4f", background: "#fbf8f2" }}
+              style={{ marginTop: 20, borderLeft: "4px solid var(--ink)", background: "var(--card)" }}
               data-testid="sandbox-result-panel"
             >
               <div
@@ -266,7 +267,7 @@ export default function Sheet01OverviewPage() {
                   <p className="eyebrow">{sandboxResult.title}</p>
                   <p
                     className="mono"
-                    style={{ marginTop: 4, fontSize: 13, fontWeight: 600, color: "#2d6a4f" }}
+                    style={{ marginTop: 4, fontSize: 14, fontWeight: 600, color: "var(--ink)" }}
                     data-testid="sandbox-verdict"
                   >
                     VERDICT: {sandboxResult.verdict}
@@ -282,7 +283,7 @@ export default function Sheet01OverviewPage() {
                 </Link>
               </div>
 
-              <p style={{ marginTop: 12, fontSize: 16, lineHeight: 1.5, color: "#211a16" }}>
+              <p style={{ marginTop: 12, fontSize: 16, lineHeight: 1.5, color: "var(--ink)" }}>
                 {sandboxResult.plain_summary}
               </p>
 
@@ -292,12 +293,12 @@ export default function Sheet01OverviewPage() {
                     key={k}
                     style={{
                       padding: "10px 12px",
-                      border: "1px solid #dccfba",
+                      border: "1px solid var(--line)",
                       borderRadius: 4,
-                      background: "#f4ede1",
+                      background: "var(--card)",
                     }}
                   >
-                    <div className="mono" style={{ fontSize: 11, color: "#5e5045" }}>
+                    <div className="mono" style={{ fontSize: 14, color: "var(--mute)" }}>
                       {k.replace(/_/g, " ")}
                     </div>
                     <div className="mono num" style={{ fontSize: 16, fontWeight: 600, marginTop: 4 }}>
@@ -309,7 +310,7 @@ export default function Sheet01OverviewPage() {
 
               <p
                 className="mono"
-                style={{ marginTop: 14, fontSize: 12, color: "#5e5045", wordBreak: "break-all" }}
+                style={{ marginTop: 14, fontSize: 14, color: "var(--mute)", wordBreak: "break-all" }}
                 data-testid="sandbox-entry-hash"
               >
                 SHA-256 Receipt: {sandboxResult.entry_hash} · hardware_validated: false ·
@@ -324,6 +325,7 @@ export default function Sheet01OverviewPage() {
       <section className="band">
         <div className="wrap">
           <PromptToSiliconDiagram />
+          <HouseFigure name="home" />
         </div>
       </section>
 
@@ -390,6 +392,7 @@ export default function Sheet01OverviewPage() {
                   <strong>Plate 01 · Six Physical Layers:</strong> Chip memory, routing switch,
                   server network rack, 3D cameras, robot vision controller, and safety console.
                 </p>
+                <span className="hk-pill hk-label" data-hk-label>Illustrative</span>
               </figcaption>
             </figure>
             <figure className="sheet" style={{ margin: 0 }}>
@@ -403,6 +406,7 @@ export default function Sheet01OverviewPage() {
                   <strong>Plate 02 · Production Security Boundary:</strong> Non-root proxy gateway
                   separating browser traffic from the token-locked private server and hash ledger.
                 </p>
+                <span className="hk-pill hk-label" data-hk-label>Illustrative</span>
               </figcaption>
             </figure>
             <figure className="sheet" style={{ margin: 0 }}>
@@ -416,6 +420,7 @@ export default function Sheet01OverviewPage() {
                   <strong>Plate 03 · Pre-Flight &amp; Rollback Loop:</strong> Five verification
                   checks gate 0% → 5% → 25% → 100% rollout with automatic revert on breach.
                 </p>
+                <span className="hk-pill hk-label" data-hk-label>Illustrative</span>
               </figcaption>
             </figure>
           </div>
@@ -456,7 +461,7 @@ export default function Sheet01OverviewPage() {
                 <span className="ghosttag">{g.tag}</span>
                 <h3>{g.title}</h3>
                 <p style={{ fontSize: 14 }}>{g.body}</p>
-                <p className="mono" style={{ fontSize: 12, color: "#5e5045" }}>
+                <p className="mono" style={{ fontSize: 14, color: "var(--mute)" }}>
                   Requirement: {g.gate}
                 </p>
               </article>

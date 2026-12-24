@@ -381,7 +381,7 @@ export default function Sheet07OptimizerPage() {
               <div
                 className="card"
                 data-testid="pareto-summary"
-                style={{ marginTop: 18, background: "#f4ede1", padding: 16 }}
+                style={{ marginTop: 18, background: "var(--card)", padding: 16 }}
               >
                 <p className="eyebrow">Trade-Off Curve Summary</p>
                 <div
@@ -393,55 +393,55 @@ export default function Sheet07OptimizerPage() {
                   }}
                 >
                   <div>
-                    <div className="mono" style={{ fontSize: 11, color: "#5e5045" }}>
+                    <div className="mono" style={{ fontSize: 14, color: "var(--mute)" }}>
                       SETUPS TESTED
                     </div>
-                    <div className="num" style={{ fontFamily: "Fraunces, serif", fontSize: 22 }}>
+                    <div className="num" style={{ fontFamily: "var(--font-display)", fontSize: 22 }}>
                       {frontier ? frontier.total_candidates : "—"}
                     </div>
                   </div>
                   <div>
-                    <div className="mono" style={{ fontSize: 11, color: "#5e5045" }}>
+                    <div className="mono" style={{ fontSize: 14, color: "var(--mute)" }}>
                       BEST TRADE-OFFS
                     </div>
                     <div
                       className="num"
-                      style={{ fontFamily: "Fraunces, serif", fontSize: 22, color: "#9b4019" }}
+                      style={{ fontFamily: "var(--font-display)", fontSize: 22, color: "var(--rust)" }}
                     >
                       {frontier ? frontier.pareto_count : "—"}
                     </div>
                   </div>
                   <div>
-                    <div className="mono" style={{ fontSize: 11, color: "#5e5045" }}>
+                    <div className="mono" style={{ fontSize: 14, color: "var(--mute)" }}>
                       MEETS WAIT LIMIT
                     </div>
                     <div
                       className="num"
-                      style={{ fontFamily: "Fraunces, serif", fontSize: 22, color: "#266541" }}
+                      style={{ fontFamily: "var(--font-display)", fontSize: 22, color: "var(--ink)" }}
                     >
                       {frontier ? frontier.passing_count : "—"}
                     </div>
                   </div>
                 </div>
 
-                <div style={{ borderTop: "1px solid #dccfba", paddingTop: 10 }}>
-                  <div className="mono" style={{ fontSize: 11, color: "#5e5045" }}>
+                <div style={{ borderTop: "1px solid var(--line)", paddingTop: 10 }}>
+                  <div className="mono" style={{ fontSize: 14, color: "var(--mute)" }}>
                     RECOMMENDED (CHEAPEST MEETING WAIT LIMIT)
                   </div>
                   <div
                     className="mono"
-                    style={{ fontSize: 13, fontWeight: 500, color: "#266541", marginTop: 4 }}
+                    style={{ fontSize: 14, fontWeight: 500, color: "var(--ink)", marginTop: 4 }}
                   >
                     {recommended ? recommended.label : "No setup meets the current wait limit"}
                   </div>
                 </div>
 
                 {frontier?.smallest_physical_experiment && (
-                  <div style={{ borderTop: "1px solid #dccfba", paddingTop: 10 }}>
-                    <div className="mono" style={{ fontSize: 11, color: "#9b4019" }}>
+                  <div style={{ borderTop: "1px solid var(--line)", paddingTop: 10 }}>
+                    <div className="mono" style={{ fontSize: 14, color: "var(--rust)" }}>
                       SMALLEST PHYSICAL EXPERIMENT
                     </div>
-                    <p style={{ fontSize: 13, color: "#211a16", marginTop: 4 }}>
+                    <p style={{ fontSize: 14, color: "var(--ink)", marginTop: 4 }}>
                       {frontier.smallest_physical_experiment}
                     </p>
                   </div>
@@ -452,7 +452,7 @@ export default function Sheet07OptimizerPage() {
             {/* Right SVG Trade-Off Scatter Plot + Selected Inspector + Table */}
             <div style={{ display: "flex", flexDirection: "column", gap: 20, minWidth: 0 }}>
               {paretoError && (
-                <div className="notice" style={{ borderColor: "#a23026", color: "#a23026" }}>
+                <div className="notice" style={{ borderColor: "var(--err)", color: "var(--err)" }}>
                   <strong>Sweep Error:</strong> {paretoError}
                 </div>
               )}
@@ -481,7 +481,7 @@ export default function Sheet07OptimizerPage() {
                 </div>
 
                 {/* Inline Vector SVG Cost-vs-Speed Scatter Plot */}
-                <svg
+                <div className="chart-frame" tabIndex={0} role="region" aria-label="Chart (scrolls sideways on a small screen)" style={{ ["--fw" as string]: "896px" }}><svg
                   viewBox={`0 0 ${plot.W} ${plot.H}`}
                   width={plot.W}
                   height={plot.H}
@@ -491,9 +491,9 @@ export default function Sheet07OptimizerPage() {
                   style={{
                     width: "100%",
                     height: "auto",
-                    background: "#f4ede1",
+                    background: "var(--card)",
                     borderRadius: 6,
-                    border: "1px solid #dccfba",
+                    border: "1px solid var(--line)",
                   }}
                 >
                   {/* Gridlines */}
@@ -506,7 +506,7 @@ export default function Sheet07OptimizerPage() {
                           y1={y}
                           x2={plot.W - plot.padR}
                           y2={y}
-                          stroke="#dccfba"
+                          stroke="var(--line)"
                           strokeWidth="1"
                         />
                         <text
@@ -515,7 +515,7 @@ export default function Sheet07OptimizerPage() {
                           textAnchor="end"
                           fontFamily="JetBrains Mono, monospace"
                           fontSize="10"
-                          fill="#5e5045"
+                          fill="var(--mute)"
                         >
                           {Math.round(yt)}
                         </text>
@@ -532,7 +532,7 @@ export default function Sheet07OptimizerPage() {
                           y1={plot.padT}
                           x2={x}
                           y2={plot.H - plot.padB}
-                          stroke="#dccfba"
+                          stroke="var(--line)"
                           strokeWidth="1"
                         />
                         <text
@@ -541,7 +541,7 @@ export default function Sheet07OptimizerPage() {
                           textAnchor="middle"
                           fontFamily="JetBrains Mono, monospace"
                           fontSize="10"
-                          fill="#5e5045"
+                          fill="var(--mute)"
                         >
                           ${xt.toFixed(2)}
                         </text>
@@ -555,7 +555,7 @@ export default function Sheet07OptimizerPage() {
                     y1={plot.padT}
                     x2={plot.padL}
                     y2={plot.H - plot.padB}
-                    stroke="#211a16"
+                    stroke="var(--ink)"
                     strokeWidth="1.5"
                   />
                   <line
@@ -563,7 +563,7 @@ export default function Sheet07OptimizerPage() {
                     y1={plot.H - plot.padB}
                     x2={plot.W - plot.padR}
                     y2={plot.H - plot.padB}
-                    stroke="#211a16"
+                    stroke="var(--ink)"
                     strokeWidth="1.5"
                   />
 
@@ -574,7 +574,7 @@ export default function Sheet07OptimizerPage() {
                     textAnchor="middle"
                     fontFamily="JetBrains Mono, monospace"
                     fontSize="11"
-                    fill="#211a16"
+                    fill="var(--ink)"
                   >
                     BLENDED COST ($ / 1M WORDS) →
                   </text>
@@ -585,7 +585,7 @@ export default function Sheet07OptimizerPage() {
                     transform={`rotate(-90 16 ${plot.padT + plot.plotH / 2})`}
                     fontFamily="JetBrains Mono, monospace"
                     fontSize="11"
-                    fill="#211a16"
+                    fill="var(--ink)"
                   >
                     WAIT BEFORE FIRST WORD (MS)
                   </text>
@@ -600,7 +600,7 @@ export default function Sheet07OptimizerPage() {
                           y1={sloY}
                           x2={plot.W - plot.padR}
                           y2={sloY}
-                          stroke="#266541"
+                          stroke="var(--ink)"
                           strokeWidth="1.5"
                           strokeDasharray="6 4"
                         />
@@ -611,7 +611,7 @@ export default function Sheet07OptimizerPage() {
                           fontFamily="JetBrains Mono, monospace"
                           fontSize="10"
                           fontWeight="500"
-                          fill="#266541"
+                          fill="var(--ink)"
                         >
                           TARGET WAIT LIMIT: {plot.sloLine} ms
                         </text>
@@ -623,7 +623,7 @@ export default function Sheet07OptimizerPage() {
                   {plot.paretoPoints.length > 1 && (
                     <polyline
                       fill="none"
-                      stroke="#9b4019"
+                      stroke="var(--rust)"
                       strokeWidth="2.2"
                       points={plot.polylinePts}
                     />
@@ -653,7 +653,7 @@ export default function Sheet07OptimizerPage() {
                               cy={cy}
                               r={13}
                               fill="none"
-                              stroke="#211a16"
+                              stroke="var(--ink)"
                               strokeWidth="1.5"
                               strokeDasharray="3 2"
                             />
@@ -664,7 +664,7 @@ export default function Sheet07OptimizerPage() {
                               cy={cy}
                               r={10}
                               fill="none"
-                              stroke="#266541"
+                              stroke="var(--ink)"
                               strokeWidth="2.5"
                             />
                           )}
@@ -672,14 +672,14 @@ export default function Sheet07OptimizerPage() {
                             cx={cx}
                             cy={cy}
                             r={c.is_pareto_optimal ? 6.5 : 4.8}
-                            fill={c.is_pareto_optimal ? "#9b4019" : "#a69888"}
-                            stroke="#fbf8f2"
+                            fill={c.is_pareto_optimal ? "var(--rust)" : "var(--line-strong)"}
+                            stroke="var(--card)"
                             strokeWidth="1.2"
                           />
                         </g>
                       );
                     })}
-                </svg>
+                </svg></div>
 
                 {/* Highlighted Candidate Inspector */}
                 {selectedCandidate && (
@@ -697,7 +697,7 @@ export default function Sheet07OptimizerPage() {
                         gap: 8,
                       }}
                     >
-                      <span className="eyebrow" style={{ color: "#9b4019" }}>
+                      <span className="eyebrow" style={{ color: "var(--rust)" }}>
                         Selected Setup · Click any dot or row to inspect
                       </span>
                       <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
@@ -714,11 +714,11 @@ export default function Sheet07OptimizerPage() {
                     </div>
                     <p
                       className="mono"
-                      style={{ margin: "8px 0 6px", fontSize: 14, fontWeight: 500, color: "#211a16" }}
+                      style={{ margin: "8px 0 6px", fontSize: 14, fontWeight: 500, color: "var(--ink)" }}
                     >
                       {selectedCandidate.label}
                     </p>
-                    <p className="mono" style={{ margin: 0, fontSize: 12, color: "#5e5045" }}>
+                    <p className="mono" style={{ margin: 0, fontSize: 14, color: "var(--mute)" }}>
                       Layout:{" "}
                       <strong>
                         {selectedCandidate.mode === "disaggregated_xpyd"
@@ -760,12 +760,12 @@ export default function Sheet07OptimizerPage() {
                             onClick={() => setSelectedLabel(c.label)}
                             style={{
                               cursor: "pointer",
-                              background: isSel ? "#ece4d5" : undefined,
+                              background: isSel ? "var(--sand)" : undefined,
                             }}
                           >
-                            <td className="mono" style={{ fontSize: 12 }}>
+                            <td className="mono" style={{ fontSize: 14 }}>
                               <strong>{c.label}</strong>
-                              <div style={{ fontSize: 11, color: "#5e5045" }}>
+                              <div style={{ fontSize: 14, color: "var(--mute)" }}>
                                 {c.dominant_bottleneck_layer}
                               </div>
                             </td>
@@ -783,7 +783,7 @@ export default function Sheet07OptimizerPage() {
                               ) : c.is_pareto_optimal ? (
                                 <span className="badge rust">BEST TRADE-OFF</span>
                               ) : (
-                                <span className="mono" style={{ fontSize: 11, color: "#5e5045" }}>
+                                <span className="mono" style={{ fontSize: 14, color: "var(--mute)" }}>
                                   slower or pricier
                                 </span>
                               )}
@@ -1027,7 +1027,7 @@ export default function Sheet07OptimizerPage() {
           </div>
 
           {compareError && (
-            <div className="notice" style={{ marginBottom: 20, borderColor: "#a23026", color: "#a23026" }}>
+            <div className="notice" style={{ marginBottom: 20, borderColor: "var(--err)", color: "var(--err)" }}>
               <strong>Comparison Error:</strong> {compareError}
             </div>
           )}
@@ -1070,13 +1070,13 @@ export default function Sheet07OptimizerPage() {
                   className="num"
                   style={{
                     fontSize: 24,
-                    fontFamily: "Fraunces, serif",
-                    color: cmp && cmp.ttft_delta_ms <= 0 ? "#266541" : "#a23026",
+                    fontFamily: "var(--font-display)",
+                    color: cmp && cmp.ttft_delta_ms <= 0 ? "var(--ink)" : "var(--err)",
                   }}
                 >
                   {cmp ? formatSigned(cmp.ttft_delta_ms, 1, " ms") : "—"}
                 </strong>
-                <span className="mono" style={{ fontSize: 12, color: "#5e5045" }}>
+                <span className="mono" style={{ fontSize: 14, color: "var(--mute)" }}>
                   {cmp ? `${formatSigned(cmp.ttft_change_pct, 1, "%")} vs A` : "—"}
                 </span>
               </div>
@@ -1087,13 +1087,13 @@ export default function Sheet07OptimizerPage() {
                   className="num"
                   style={{
                     fontSize: 24,
-                    fontFamily: "Fraunces, serif",
-                    color: cmp && cmp.tpot_delta_ms <= 0 ? "#266541" : "#a23026",
+                    fontFamily: "var(--font-display)",
+                    color: cmp && cmp.tpot_delta_ms <= 0 ? "var(--ink)" : "var(--err)",
                   }}
                 >
                   {cmp ? formatSigned(cmp.tpot_delta_ms, 2, " ms") : "—"}
                 </strong>
-                <span className="mono" style={{ fontSize: 12, color: "#5e5045" }}>
+                <span className="mono" style={{ fontSize: 14, color: "var(--mute)" }}>
                   {cmp ? `${formatSigned(cmp.tpot_change_pct, 1, "%")} vs A` : "—"}
                 </span>
               </div>
@@ -1104,13 +1104,13 @@ export default function Sheet07OptimizerPage() {
                   className="num"
                   style={{
                     fontSize: 24,
-                    fontFamily: "Fraunces, serif",
-                    color: cmp && cmp.cost_delta_usd_per_m <= 0 ? "#266541" : "#a23026",
+                    fontFamily: "var(--font-display)",
+                    color: cmp && cmp.cost_delta_usd_per_m <= 0 ? "var(--ink)" : "var(--err)",
                   }}
                 >
                   {cmp ? `${cmp.cost_delta_usd_per_m > 0 ? "+" : "-"}$${Math.abs(cmp.cost_delta_usd_per_m).toFixed(3)}` : "—"}
                 </strong>
-                <span className="mono" style={{ fontSize: 12, color: "#5e5045" }}>
+                <span className="mono" style={{ fontSize: 14, color: "var(--mute)" }}>
                   {cmp ? `${formatSigned(cmp.cost_change_pct, 1, "%")} vs A` : "—"}
                 </span>
               </div>
@@ -1121,13 +1121,13 @@ export default function Sheet07OptimizerPage() {
                   className="num"
                   style={{
                     fontSize: 24,
-                    fontFamily: "Fraunces, serif",
-                    color: cmp && cmp.estimated_annual_cost_delta_usd <= 0 ? "#266541" : "#a23026",
+                    fontFamily: "var(--font-display)",
+                    color: cmp && cmp.estimated_annual_cost_delta_usd <= 0 ? "var(--ink)" : "var(--err)",
                   }}
                 >
                   {cmp ? formatAnnualUsd(cmp.estimated_annual_cost_delta_usd) : "—"}
                 </strong>
-                <span className="mono" style={{ fontSize: 11, color: "#9b4019" }}>
+                <span className="mono" style={{ fontSize: 14, color: "var(--rust)" }}>
                   Zero-GPU extrapolation
                 </span>
               </div>
@@ -1135,10 +1135,10 @@ export default function Sheet07OptimizerPage() {
 
             {cmp?.smallest_physical_experiment && (
               <div className="notice falsifier" style={{ marginBottom: 18 }}>
-                <p className="eyebrow" style={{ color: "#9b4019" }}>
+                <p className="eyebrow" style={{ color: "var(--rust)" }}>
                   Smallest Physical Experiment (Before Committing Hardware)
                 </p>
-                <p style={{ margin: "6px 0 0", fontSize: 14, color: "#211a16" }}>
+                <p style={{ margin: "6px 0 0", fontSize: 14, color: "var(--ink)" }}>
                   {cmp.smallest_physical_experiment}
                 </p>
               </div>
@@ -1167,7 +1167,7 @@ export default function Sheet07OptimizerPage() {
                 sha256: {cmpRcptSha}
               </div>
               {compareResp?.ledger_head && (
-                <div style={{ color: "#5e5045", wordBreak: "break-all" }}>
+                <div style={{ color: "var(--mute)", wordBreak: "break-all" }}>
                   ledger_head:{" "}
                   {typeof compareResp.ledger_head === "string"
                     ? `${compareResp.ledger_head.slice(0, 24)}…`
