@@ -192,7 +192,7 @@ export function Chrome({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <div className="s2s" data-testid="pts-root">
+    <div className="guide" data-testid="pts-root">
       <a className="skip" href="#main">
         Skip to content
       </a>
