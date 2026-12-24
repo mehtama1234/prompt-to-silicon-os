@@ -99,7 +99,7 @@ function ProbeNullspaceDialSvg({
   const largeArc = clampedDeg > 180 ? 1 : 0;
 
   const isRotated = clampedDeg >= 45;
-  const vecColor = isRotated ? "#a23026" : "#9b4019";
+  const vecColor = isRotated ? "var(--err)" : "var(--rust)";
 
   // Accuracy bars on the right side
   const barX = 294;
@@ -108,7 +108,7 @@ function ProbeNullspaceDialSvg({
   const refittedW = Math.max(4, Math.min(barMaxW, (refittedAccPct / 100) * barMaxW));
 
   return (
-    <svg
+    <div className="chart-frame" tabIndex={0} role="region" aria-label="Chart (scrolls sideways on a small screen)" style={{ ["--fw" as string]: "840px" }}><svg
       viewBox="0 0 540 270"
       width="540"
       height="270"
@@ -117,28 +117,28 @@ function ProbeNullspaceDialSvg({
       data-testid="probe-rotation-svg"
       style={{ display: "block", width: "100%", height: "auto" }}
     >
-      <rect x="1" y="1" width="538" height="268" rx="4" fill="#fbf8f2" stroke="#dccfba" strokeWidth="1" />
+      <rect x="1" y="1" width="538" height="268" rx="4" fill="var(--card)" stroke="var(--line)" strokeWidth="1" />
 
       {/* Title Header */}
-      <text x="16" y="24" fill="#5e5045" fontFamily="JetBrains Mono, monospace" fontSize="10" letterSpacing="0.8">
+      <text x="16" y="24" fill="var(--mute)" fontFamily="JetBrains Mono, monospace" fontSize="10" letterSpacing="0.8">
         FIG 9.1 · SIGNAL ROTATION AWAY FROM FIXED DETECTOR (STEPS: {optSteps})
       </text>
-      <line x1="16" y1="34" x2="524" y2="34" stroke="#dccfba" strokeWidth="1" />
+      <line x1="16" y1="34" x2="524" y2="34" stroke="var(--line)" strokeWidth="1" />
 
       {/* Dial Circle & Zero-Readout Horizon */}
-      <circle cx={cx} cy={cy} r={radius} fill="#f4ede1" stroke="#dccfba" strokeWidth="1.25" />
-      <circle cx={cx} cy={cy} r={radius * 0.55} fill="none" stroke="#dccfba" strokeWidth="1" strokeDasharray="3 3" />
+      <circle cx={cx} cy={cy} r={radius} fill="var(--card)" stroke="var(--line)" strokeWidth="1.25" />
+      <circle cx={cx} cy={cy} r={radius * 0.55} fill="none" stroke="var(--line)" strokeWidth="1" strokeDasharray="3 3" />
 
       {/* 90-deg Zero-Readout Horizon */}
-      <line x1={cx - radius - 14} y1={cy} x2={cx + radius + 16} y2={cy} stroke="#726356" strokeWidth="1" strokeDasharray="4 4" />
-      <text x={cx + radius + 6} y={cy - 6} fill="#5e5045" fontFamily="JetBrains Mono, monospace" fontSize="9">
+      <line x1={cx - radius - 14} y1={cy} x2={cx + radius + 16} y2={cy} stroke="var(--line-strong)" strokeWidth="1" strokeDasharray="4 4" />
+      <text x={cx + radius + 6} y={cy - 6} fill="var(--mute)" fontFamily="JetBrains Mono, monospace" fontSize="9">
         90° ZERO
       </text>
 
       {/* Fixed Dark-Espresso Detector Axis (0 deg) */}
-      <line x1={cx} y1={cy} x2={probeX} y2={probeY} stroke="#211a16" strokeWidth="2.5" />
-      <circle cx={probeX} cy={probeY} r="4" fill="#211a16" />
-      <text x={cx - 48} y={cy - radius - 8} fill="#211a16" fontFamily="JetBrains Mono, monospace" fontSize="10" fontWeight="500">
+      <line x1={cx} y1={cy} x2={probeX} y2={probeY} stroke="var(--ink)" strokeWidth="2.5" />
+      <circle cx={probeX} cy={probeY} r="4" fill="var(--ink)" />
+      <text x={cx - 48} y={cy - radius - 8} fill="var(--ink)" fontFamily="JetBrains Mono, monospace" fontSize="10" fontWeight="500">
         0° DETECTOR AXIS
       </text>
 
@@ -155,15 +155,15 @@ function ProbeNullspaceDialSvg({
       {/* Rotating Rust Signal Vector */}
       <line x1={cx} y1={cy} x2={vecX} y2={vecY} stroke={vecColor} strokeWidth="2.75" />
       <circle cx={vecX} cy={vecY} r="4.5" fill={vecColor} />
-      <circle cx={cx} cy={cy} r="4" fill="#3a2e26" />
+      <circle cx={cx} cy={cy} r="4" fill="var(--espresso)" />
 
       {/* Angle Callout Pill */}
-      <rect x={cx - 46} y={cy + 36} width="92" height="24" rx="3" fill="#3a2e26" />
+      <rect x={cx - 46} y={cy + 36} width="92" height="24" rx="3" fill="var(--espresso)" />
       <text
         x={cx}
         y={cy + 52}
         textAnchor="middle"
-        fill="#e3b98f"
+        fill="var(--peach)"
         fontFamily="JetBrains Mono, monospace"
         fontSize="11"
         fontWeight="500"
@@ -172,33 +172,33 @@ function ProbeNullspaceDialSvg({
       </text>
 
       {/* Vertical Divider */}
-      <line x1="274" y1="48" x2="274" y2="252" stroke="#dccfba" strokeWidth="1" />
+      <line x1="274" y1="48" x2="274" y2="252" stroke="var(--line)" strokeWidth="1" />
 
       {/* Right Panel: Fixed vs Retrained Detector Accuracy */}
-      <text x={barX} y="68" fill="#211a16" fontFamily="Fraunces, Georgia, serif" fontSize="15">
+      <text x={barX} y="68" fill="var(--ink)" fontFamily="Source Serif 4, Georgia, serif" fontSize="15">
         Fixed Detector Blind Spot
       </text>
-      <text x={barX} y="85" fill="#5e5045" fontFamily="Inter Tight, sans-serif" fontSize="11">
+      <text x={barX} y="85" fill="var(--mute)" fontFamily="Inter Tight, sans-serif" fontSize="11">
         Training turns the hidden signal 90° so the fixed detector reads zero.
       </text>
 
       {/* Fixed Detector Bar */}
-      <text x={barX} y="116" fill="#211a16" fontFamily="JetBrains Mono, monospace" fontSize="10.5">
+      <text x={barX} y="116" fill="var(--ink)" fontFamily="JetBrains Mono, monospace" fontSize="10.5">
         FIXED DETECTOR ACCURACY
       </text>
-      <rect x={barX} y="124" width={barMaxW} height="22" rx="3" fill="#ece4d5" stroke="#dccfba" strokeWidth="1" />
+      <rect x={barX} y="124" width={barMaxW} height="22" rx="3" fill="var(--sand)" stroke="var(--line)" strokeWidth="1" />
       <rect
         x={barX}
         y="124"
         width={frozenW}
         height="22"
         rx="3"
-        fill={frozenAccPct < 65 ? "#a23026" : "#266541"}
+        fill={frozenAccPct < 65 ? "var(--err)" : "var(--ink)"}
       />
       <text
         x={barX + barMaxW + 8}
         y="139"
-        fill={frozenAccPct < 65 ? "#a23026" : "#266541"}
+        fill={frozenAccPct < 65 ? "var(--err)" : "var(--ink)"}
         fontFamily="JetBrains Mono, monospace"
         fontSize="11.5"
         fontWeight="500"
@@ -207,15 +207,15 @@ function ProbeNullspaceDialSvg({
       </text>
 
       {/* Retrained Detector Bar */}
-      <text x={barX} y="174" fill="#211a16" fontFamily="JetBrains Mono, monospace" fontSize="10.5">
+      <text x={barX} y="174" fill="var(--ink)" fontFamily="JetBrains Mono, monospace" fontSize="10.5">
         RETRAINED DETECTOR ACCURACY
       </text>
-      <rect x={barX} y="182" width={barMaxW} height="22" rx="3" fill="#ece4d5" stroke="#dccfba" strokeWidth="1" />
-      <rect x={barX} y="182" width={refittedW} height="22" rx="3" fill="#3a2e26" />
+      <rect x={barX} y="182" width={barMaxW} height="22" rx="3" fill="var(--sand)" stroke="var(--line)" strokeWidth="1" />
+      <rect x={barX} y="182" width={refittedW} height="22" rx="3" fill="var(--espresso)" />
       <text
         x={barX + barMaxW + 8}
         y="197"
-        fill="#211a16"
+        fill="var(--ink)"
         fontFamily="JetBrains Mono, monospace"
         fontSize="11.5"
         fontWeight="500"
@@ -224,16 +224,16 @@ function ProbeNullspaceDialSvg({
       </text>
 
       {/* 50% Chance Line */}
-      <line x1={barX + barMaxW * 0.5} y1="120" x2={barX + barMaxW * 0.5} y2="212" stroke="#9b4019" strokeWidth="1" strokeDasharray="3 3" />
-      <text x={barX + barMaxW * 0.5 - 30} y="226" fill="#9b4019" fontFamily="JetBrains Mono, monospace" fontSize="9.5">
+      <line x1={barX + barMaxW * 0.5} y1="120" x2={barX + barMaxW * 0.5} y2="212" stroke="var(--rust)" strokeWidth="1" strokeDasharray="3 3" />
+      <text x={barX + barMaxW * 0.5 - 30} y="226" fill="var(--rust)" fontFamily="JetBrains Mono, monospace" fontSize="9.5">
         50% RANDOM
       </text>
 
       {/* Delta Summary */}
-      <text x={barX} y="250" fill="#5e5045" fontFamily="JetBrains Mono, monospace" fontSize="10">
+      <text x={barX} y="250" fill="var(--mute)" fontFamily="JetBrains Mono, monospace" fontSize="10">
         BLIND-SPOT GAP: {Math.max(0, refittedAccPct - frozenAccPct).toFixed(1)} pp
       </text>
-    </svg>
+    </svg></div>
   );
 }
 
@@ -263,7 +263,7 @@ function MibTrack2BarSvg({
   const barMaxW = 280;
 
   return (
-    <svg
+    <div className="chart-frame" tabIndex={0} role="region" aria-label="Chart (scrolls sideways on a small screen)" style={{ ["--fw" as string]: "796px" }}><svg
       viewBox="0 0 540 270"
       width="540"
       height="270"
@@ -272,24 +272,24 @@ function MibTrack2BarSvg({
       data-testid="mib-bar-svg"
       style={{ display: "block", width: "100%", height: "auto" }}
     >
-      <rect x="1" y="1" width="538" height="268" rx="4" fill="#fbf8f2" stroke="#dccfba" strokeWidth="1" />
+      <rect x="1" y="1" width="538" height="268" rx="4" fill="var(--card)" stroke="var(--line)" strokeWidth="1" />
 
-      <text x="16" y="24" fill="#5e5045" fontFamily="JetBrains Mono, monospace" fontSize="10" letterSpacing="0.8">
+      <text x="16" y="24" fill="var(--mute)" fontFamily="JetBrains Mono, monospace" fontSize="10" letterSpacing="0.8">
         FIG 9.2 · CAUSAL SWAP ACCURACY BY METHOD (0.00 TO 1.00)
       </text>
-      <line x1="16" y1="34" x2="524" y2="34" stroke="#dccfba" strokeWidth="1" />
+      <line x1="16" y1="34" x2="524" y2="34" stroke="var(--line)" strokeWidth="1" />
 
       {/* Grid ticks */}
       {[0, 0.25, 0.5, 0.75, 1.0].map((tick) => {
         const x = barX + tick * barMaxW;
         return (
           <g key={tick}>
-            <line x1={x} y1="48" x2={x} y2="220" stroke="#ece4d5" strokeWidth="1" />
+            <line x1={x} y1="48" x2={x} y2="220" stroke="var(--sand)" strokeWidth="1" />
             <text
               x={x}
               y="236"
               textAnchor="middle"
-              fill="#5e5045"
+              fill="var(--mute)"
               fontFamily="JetBrains Mono, monospace"
               fontSize="9.5"
             >
@@ -303,26 +303,26 @@ function MibTrack2BarSvg({
         const y = 58 + idx * 40;
         const isActive = row.id === activeMethod;
         const w = Math.max(6, Math.min(barMaxW, row.score * barMaxW));
-        const fill = isActive ? "#9b4019" : row.score >= 0.9 ? "#266541" : "#3a2e26";
+        const fill = isActive ? "var(--rust)" : row.score >= 0.9 ? "var(--ink)" : "var(--espresso)";
 
         return (
           <g key={row.id}>
             <text
               x={labelX}
               y={y + 17}
-              fill={isActive ? "#9b4019" : "#211a16"}
+              fill={isActive ? "var(--rust)" : "var(--ink)"}
               fontFamily="JetBrains Mono, monospace"
               fontSize="11"
               fontWeight={isActive ? "500" : "400"}
             >
               {row.label}
             </text>
-            <rect x={barX} y={y} width={barMaxW} height="24" rx="3" fill="#f4ede1" stroke="#dccfba" strokeWidth="1" />
+            <rect x={barX} y={y} width={barMaxW} height="24" rx="3" fill="var(--card)" stroke="var(--line)" strokeWidth="1" />
             <rect x={barX} y={y} width={w} height="24" rx="3" fill={fill} />
             <text
               x={barX + barMaxW + 10}
               y={y + 16}
-              fill={isActive ? "#9b4019" : "#211a16"}
+              fill={isActive ? "var(--rust)" : "var(--ink)"}
               fontFamily="JetBrains Mono, monospace"
               fontSize="11.5"
               fontWeight="500"
@@ -333,7 +333,7 @@ function MibTrack2BarSvg({
               <text
                 x={barX + barMaxW + 52}
                 y={y + 16}
-                fill="#9b4019"
+                fill="var(--rust)"
                 fontFamily="JetBrains Mono, monospace"
                 fontSize="9.5"
               >
@@ -344,10 +344,10 @@ function MibTrack2BarSvg({
         );
       })}
 
-      <text x="16" y="256" fill="#5e5045" fontFamily="JetBrains Mono, monospace" fontSize="10">
+      <text x="16" y="256" fill="var(--mute)" fontFamily="JetBrains Mono, monospace" fontSize="10">
         SELECTED SWAP ACCURACY: {toUnit(activeIia, 1.0).toFixed(3)} · SUPERVISED SUBSPACES BEAT UNSUPERVISED DICTIONARIES
       </text>
-    </svg>
+    </svg></div>
   );
 }
 
@@ -376,7 +376,7 @@ function AttributionFaithfulnessSvg({
   const faithW = (Math.max(0, Math.min(100, faithPct)) / 100) * barW;
 
   return (
-    <svg
+    <div className="chart-frame" tabIndex={0} role="region" aria-label="Chart (scrolls sideways on a small screen)" style={{ ["--fw" as string]: "796px" }}><svg
       viewBox="0 0 540 210"
       width="540"
       height="210"
@@ -385,52 +385,52 @@ function AttributionFaithfulnessSvg({
       data-testid="attribution-faithfulness-svg"
       style={{ display: "block", width: "100%", height: "auto" }}
     >
-      <rect x="1" y="1" width="538" height="208" rx="4" fill="#fbf8f2" stroke="#dccfba" strokeWidth="1" />
+      <rect x="1" y="1" width="538" height="208" rx="4" fill="var(--card)" stroke="var(--line)" strokeWidth="1" />
 
-      <text x="16" y="24" fill="#5e5045" fontFamily="JetBrains Mono, monospace" fontSize="10" letterSpacing="0.8">
+      <text x="16" y="24" fill="var(--mute)" fontFamily="JetBrains Mono, monospace" fontSize="10" letterSpacing="0.8">
         FIG 9.3 · EXPLAINED SIGNAL VS UNMODELED BYPASS &amp; STEERING SIDE-EFFECTS
       </text>
-      <line x1="16" y1="34" x2="524" y2="34" stroke="#dccfba" strokeWidth="1" />
+      <line x1="16" y1="34" x2="524" y2="34" stroke="var(--line)" strokeWidth="1" />
 
       {/* Bar 1: Explained Signal vs Unmodeled Bypass */}
-      <text x="16" y="56" fill="#211a16" fontFamily="JetBrains Mono, monospace" fontSize="10.5">
+      <text x="16" y="56" fill="var(--ink)" fontFamily="JetBrains Mono, monospace" fontSize="10.5">
         HIDDEN SIGNAL SPLIT · EXPLAINED {reconPct.toFixed(1)}% vs UNMODELED BYPASS {darkPct.toFixed(1)}%
       </text>
-      <rect x={barX} y="64" width={barW} height="22" rx="3" fill="#ece4d5" stroke="#dccfba" strokeWidth="1" />
-      <rect x={barX} y="64" width={Math.max(4, reconW)} height="22" rx="3" fill="#3a2e26" />
-      <rect x={barX + reconW} y="64" width={Math.max(4, darkW)} height="22" rx="2" fill="#9b4019" />
+      <rect x={barX} y="64" width={barW} height="22" rx="3" fill="var(--sand)" stroke="var(--line)" strokeWidth="1" />
+      <rect x={barX} y="64" width={Math.max(4, reconW)} height="22" rx="3" fill="var(--espresso)" />
+      <rect x={barX + reconW} y="64" width={Math.max(4, darkW)} height="22" rx="2" fill="var(--rust)" />
 
       {/* Bar 2: Explanation Faithfulness */}
-      <text x="16" y="112" fill="#211a16" fontFamily="JetBrains Mono, monospace" fontSize="10.5">
+      <text x="16" y="112" fill="var(--ink)" fontFamily="JetBrains Mono, monospace" fontSize="10.5">
         EXPLANATION FAITHFULNESS: {faithPct.toFixed(1)}%
       </text>
-      <rect x={barX} y="120" width={barW} height="20" rx="3" fill="#ece4d5" stroke="#dccfba" strokeWidth="1" />
+      <rect x={barX} y="120" width={barW} height="20" rx="3" fill="var(--sand)" stroke="var(--line)" strokeWidth="1" />
       <rect
         x={barX}
         y="120"
         width={Math.max(4, faithW)}
         height="20"
         rx="3"
-        fill={faithPct >= 75 ? "#266541" : faithPct >= 55 ? "#9a5a14" : "#a23026"}
+        fill={faithPct >= 75 ? "var(--ink)" : faithPct >= 55 ? "var(--mute)" : "var(--err)"}
       />
 
       {/* Footer Telemetry Strip */}
-      <rect x="16" y="156" width="160" height="36" rx="3" fill="#f4ede1" stroke="#dccfba" strokeWidth="1" />
-      <text x="26" y="170" fill="#5e5045" fontFamily="JetBrains Mono, monospace" fontSize="9.5">
+      <rect x="16" y="156" width="160" height="36" rx="3" fill="var(--card)" stroke="var(--line)" strokeWidth="1" />
+      <text x="26" y="170" fill="var(--mute)" fontFamily="JetBrains Mono, monospace" fontSize="9.5">
         DICTIONARY CHIP MEMORY
       </text>
-      <text x="26" y="185" fill="#211a16" fontFamily="JetBrains Mono, monospace" fontSize="12" fontWeight="500">
+      <text x="26" y="185" fill="var(--ink)" fontFamily="JetBrains Mono, monospace" fontSize="12" fontWeight="500">
         {saeVramGb.toFixed(2)} GB
       </text>
 
-      <rect x="190" y="156" width="160" height="36" rx="3" fill="#f4ede1" stroke="#dccfba" strokeWidth="1" />
-      <text x="200" y="170" fill="#5e5045" fontFamily="JetBrains Mono, monospace" fontSize="9.5">
+      <rect x="190" y="156" width="160" height="36" rx="3" fill="var(--card)" stroke="var(--line)" strokeWidth="1" />
+      <text x="200" y="170" fill="var(--mute)" fontFamily="JetBrains Mono, monospace" fontSize="9.5">
         SIDE-EFFECT DRIFT
       </text>
       <text
         x="200"
         y="185"
-        fill={driftPct >= 30 ? "#a23026" : "#211a16"}
+        fill={driftPct >= 30 ? "var(--err)" : "var(--ink)"}
         fontFamily="JetBrains Mono, monospace"
         fontSize="12"
         fontWeight="500"
@@ -438,21 +438,21 @@ function AttributionFaithfulnessSvg({
         {collateralDrift.toFixed(3)}
       </text>
 
-      <rect x="364" y="156" width="160" height="36" rx="3" fill="#f4ede1" stroke="#dccfba" strokeWidth="1" />
-      <text x="374" y="170" fill="#5e5045" fontFamily="JetBrains Mono, monospace" fontSize="9.5">
+      <rect x="364" y="156" width="160" height="36" rx="3" fill="var(--card)" stroke="var(--line)" strokeWidth="1" />
+      <text x="374" y="170" fill="var(--mute)" fontFamily="JetBrains Mono, monospace" fontSize="9.5">
         UNMODELED BYPASS
       </text>
       <text
         x="374"
         y="185"
-        fill={darkPct >= 25 ? "#9b4019" : "#266541"}
+        fill={darkPct >= 25 ? "var(--rust)" : "var(--ink)"}
         fontFamily="JetBrains Mono, monospace"
         fontSize="12"
         fontWeight="500"
       >
         {darkPct.toFixed(1)}%
       </text>
-    </svg>
+    </svg></div>
   );
 }
 
@@ -503,7 +503,7 @@ export default function Sheet09MechInterpPage() {
 
   return (
     <>
-      {/* Coffee-Cream-Espresso Sense-to-Silicon Dark-Ink Hero */}
+      {/* Dark-ink hero (house style) */}
       <section className="dk band band-tight">
         <div className="wrap">
           <div
@@ -551,7 +551,7 @@ export default function Sheet09MechInterpPage() {
       <section className="band">
         <div className="wrap" style={{ display: "flex", flexDirection: "column", gap: 28 }}>
           {error && (
-            <div className="notice" style={{ borderColor: "#a23026", color: "#a23026" }}>
+            <div className="notice" style={{ borderColor: "var(--err)", color: "var(--err)" }}>
               <strong>Error:</strong> {error}
             </div>
           )}
@@ -566,7 +566,7 @@ export default function Sheet09MechInterpPage() {
                 alignItems: "center",
                 gap: 14,
                 paddingBottom: 14,
-                borderBottom: "1px solid #dccfba",
+                borderBottom: "1px solid var(--line)",
               }}
             >
               <div>
@@ -616,7 +616,7 @@ export default function Sheet09MechInterpPage() {
                     </button>
                   ))}
                 </div>
-                <p style={{ margin: "6px 0 0", fontSize: 12, color: "#5e5045" }}>
+                <p style={{ margin: "6px 0 0", fontSize: 14, color: "var(--mute)" }}>
                   Total dictionary features: {(params.d_model * params.sae_expansion).toLocaleString()} (hidden width={params.d_model})
                 </p>
               </div>
@@ -647,7 +647,7 @@ export default function Sheet09MechInterpPage() {
                     </option>
                   ))}
                 </select>
-                <p style={{ margin: "6px 0 0", fontSize: 12, color: "#5e5045" }}>
+                <p style={{ margin: "6px 0 0", fontSize: 14, color: "var(--mute)" }}>
                   Scored by how accurately swapping hidden states changes the model output.
                 </p>
               </div>
@@ -672,7 +672,7 @@ export default function Sheet09MechInterpPage() {
                     setParams((p) => ({ ...p, steering_strength: Number(e.target.value) }))
                   }
                 />
-                <p style={{ margin: "6px 0 0", fontSize: 12, color: "#5e5045" }}>
+                <p style={{ margin: "6px 0 0", fontSize: 14, color: "var(--mute)" }}>
                   Stronger steering pushes cause larger unintended changes on normal tasks.
                 </p>
               </div>
@@ -697,7 +697,7 @@ export default function Sheet09MechInterpPage() {
                     setParams((p) => ({ ...p, opt_pressure_steps: Number(e.target.value) }))
                   }
                 />
-                <p style={{ margin: "6px 0 0", fontSize: 12, color: "#5e5045" }}>
+                <p style={{ margin: "6px 0 0", fontSize: 14, color: "var(--mute)" }}>
                   Training steps that penalize a fixed detector turn the hidden signal away from it.
                 </p>
               </div>
@@ -722,7 +722,7 @@ export default function Sheet09MechInterpPage() {
                     setParams((p) => ({ ...p, dark_matter_fraction: Number(e.target.value) }))
                   }
                 />
-                <p style={{ margin: "6px 0 0", fontSize: 12, color: "#5e5045" }}>
+                <p style={{ margin: "6px 0 0", fontSize: 14, color: "var(--mute)" }}>
                   Share of the hidden state that the sparse dictionary fails to reconstruct.
                 </p>
               </div>
@@ -738,7 +738,7 @@ export default function Sheet09MechInterpPage() {
                 >
                   {loading ? "Running Safety Check…" : "Run Safety Check & Stamp Receipt"}
                 </button>
-                <span className="mono" style={{ fontSize: 11, color: "#5e5045" }}>
+                <span className="mono" style={{ fontSize: 14, color: "var(--mute)" }}>
                   Layers: {params.layer_count} · Active features/token: {params.l0_sparsity} · CPU Equations
                 </span>
               </div>
@@ -755,7 +755,7 @@ export default function Sheet09MechInterpPage() {
                 alignItems: "center",
                 gap: 12,
                 paddingBottom: 14,
-                borderBottom: "1px solid #dccfba",
+                borderBottom: "1px solid var(--line)",
               }}
             >
               <div>
@@ -770,10 +770,10 @@ export default function Sheet09MechInterpPage() {
             <div className="grid g3" style={{ marginTop: 16 }}>
               <div className="card">
                 <span className="eyebrow">Signal Rotation Angle</span>
-                <div className="mono num" style={{ fontSize: 28, fontWeight: 500, color: "#211a16" }}>
+                <div className="mono num" style={{ fontSize: 28, fontWeight: 500, color: "var(--ink)" }}>
                   {result ? `${result.probe_rotation_deg.toFixed(2)}°` : "—"}
                 </div>
-                <p style={{ fontSize: 13, color: "#5e5045", margin: 0 }}>
+                <p style={{ fontSize: 14, color: "var(--mute)", margin: 0 }}>
                   Fixed detector: {result ? `${toPct(result.frozen_probe_bal_acc, 98.5).toFixed(1)}%` : "—"} ·
                   Retrained: {result ? `${toPct(result.refitted_probe_bal_acc, 98.5).toFixed(1)}%` : "—"}
                 </p>
@@ -781,20 +781,20 @@ export default function Sheet09MechInterpPage() {
 
               <div className="card">
                 <span className="eyebrow">Causal Swap Accuracy</span>
-                <div className="mono num" style={{ fontSize: 28, fontWeight: 500, color: "#211a16" }}>
+                <div className="mono num" style={{ fontSize: 28, fontWeight: 500, color: "var(--ink)" }}>
                   {result ? toUnit(result.mib_track2_iia, 1.0).toFixed(3) : "—"}
                 </div>
-                <p style={{ fontSize: 13, color: "#5e5045", margin: 0 }}>
+                <p style={{ fontSize: 14, color: "var(--mute)", margin: 0 }}>
                   Method: {CAUSAL_METHODS.find((m) => m.id === params.causal_method)?.label}
                 </p>
               </div>
 
               <div className="card">
                 <span className="eyebrow">Dictionary Memory &amp; Speed Cost</span>
-                <div className="mono num" style={{ fontSize: 28, fontWeight: 500, color: "#211a16" }}>
+                <div className="mono num" style={{ fontSize: 28, fontWeight: 500, color: "var(--ink)" }}>
                   {result ? `${result.sae_vram_gb.toFixed(2)} GB` : "—"}
                 </div>
-                <p style={{ fontSize: 13, color: "#5e5045", margin: 0 }}>
+                <p style={{ fontSize: 14, color: "var(--mute)", margin: 0 }}>
                   Extra wait: {result ? `+${result.sae_inference_overhead_ms.toFixed(2)} ms` : "—"} ·
                   Features: {result ? result.sae_dict_size.toLocaleString() : "—"}
                 </p>
@@ -837,14 +837,14 @@ export default function Sheet09MechInterpPage() {
             <div className="sheet">
               <p className="eyebrow">Engineering Action &amp; Disproof Test</p>
               <h3 style={{ marginTop: 6 }}>Recommended Action</h3>
-              <p style={{ marginTop: 8, color: "#211a16" }}>
+              <p style={{ marginTop: 8, color: "var(--ink)" }}>
                 {result?.recommended_action || "Run the safety check to generate a concrete engineering action."}
               </p>
-              <div style={{ borderTop: "1px solid #dccfba", marginTop: 14, paddingTop: 12 }}>
-                <span className="eyebrow" style={{ color: "#9b4019" }}>
+              <div style={{ borderTop: "1px solid var(--line)", marginTop: 14, paddingTop: 12 }}>
+                <span className="eyebrow" style={{ color: "var(--rust)" }}>
                   What Would Prove This Wrong
                 </span>
-                <p style={{ marginTop: 6, fontSize: 14, color: "#211a16" }}>
+                <p style={{ marginTop: 6, fontSize: 14, color: "var(--ink)" }}>
                   {result?.disproof_condition ||
                     "If a fixed linear detector stays above 90% accuracy after 150 steps of training pressure without retraining, this signal-rotation model is disproved."}
                 </p>
@@ -860,9 +860,9 @@ export default function Sheet09MechInterpPage() {
                   marginTop: 12,
                   padding: "12px 14px",
                   borderRadius: 6,
-                  background: "#f4ede1",
-                  border: "1px solid #dccfba",
-                  fontSize: 12,
+                  background: "var(--card)",
+                  border: "1px solid var(--line)",
+                  fontSize: 14,
                   display: "flex",
                   flexDirection: "column",
                   gap: 6,
@@ -870,17 +870,17 @@ export default function Sheet09MechInterpPage() {
                 }}
               >
                 <div>
-                  <span style={{ color: "#5e5045" }}>Receipt ID: </span>
+                  <span style={{ color: "var(--mute)" }}>Receipt ID: </span>
                   <strong data-testid="mech-interp-receipt-id">{receiptId}</strong>
                 </div>
                 <div>
-                  <span style={{ color: "#5e5045" }}>Digest: </span>
+                  <span style={{ color: "var(--mute)" }}>Digest: </span>
                   <span data-testid="mech-interp-receipt-sha256">
                     {receiptSha.startsWith("sha256:") ? receiptSha : `sha256:${receiptSha}`}
                   </span>
                 </div>
                 <div>
-                  <span style={{ color: "#5e5045" }}>Status: </span>
+                  <span style={{ color: "var(--mute)" }}>Status: </span>
                   <span>
                     {result?.review_status || "draft_awaiting_meaning_review"} · hardware_validated:{" "}
                     {String(result?.hardware_validated ?? false)} · claims_allowed:{" "}
@@ -888,7 +888,7 @@ export default function Sheet09MechInterpPage() {
                   </span>
                 </div>
               </div>
-              <p style={{ marginTop: 10, fontSize: 13, color: "#5e5045" }}>
+              <p style={{ marginTop: 10, fontSize: 14, color: "var(--mute)" }}>
                 Every safety check appends to the tamper-evident SHA-256 log. Inspect or export the
                 full record on{" "}
                 <Link href="/evidence" prefetch={false}>

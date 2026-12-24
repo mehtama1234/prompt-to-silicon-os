@@ -106,7 +106,7 @@ export function PromptToSiliconDiagram() {
           justifyContent: "space-between",
           marginBottom: 16,
           paddingBottom: 12,
-          borderBottom: "1px solid #dccfba",
+          borderBottom: "1px solid var(--line)",
         }}
       >
         <div>
@@ -132,20 +132,20 @@ export function PromptToSiliconDiagram() {
         {/* Crisp Vector Isometric Stack SVG */}
         <div
           style={{
-            background: "#f4ede1",
-            border: "1px solid #dccfba",
+            background: "var(--card)",
+            border: "1px solid var(--line)",
             borderRadius: 6,
             padding: "12px 8px",
             overflow: "hidden",
           }}
         >
           <svg
-            viewBox="0 0 640 440"
-            width="640"
+            viewBox="0 0 336 440"
+            width="336"
             height="440"
             role="img"
             aria-label="Interactive five-layer Prompt-to-Silicon architectural stack"
-            style={{ width: "100%", height: "auto", display: "block" }}
+            style={{ width: "100%", maxWidth: 380, height: "auto", display: "block", margin: "0 auto" }}
           >
             <defs>
               <pattern
@@ -156,7 +156,7 @@ export function PromptToSiliconDiagram() {
               >
                 <path
                   d="M-2 10L10 -2M6 10L10 6M-2 2L2 -2"
-                  stroke="#9b4019"
+                  stroke="var(--rust)"
                   strokeOpacity="0.22"
                   strokeWidth="1"
                 />
@@ -166,10 +166,10 @@ export function PromptToSiliconDiagram() {
             {/* Vertical Prompt Signal Spine */}
             <line
               x1="168"
-              y1="26"
+              y1="28"
               x2="168"
               y2={exploded ? 416 : 330}
-              stroke="#5e5045"
+              stroke="var(--mute)"
               strokeWidth="1.5"
               strokeDasharray="4 4"
             />
@@ -177,9 +177,9 @@ export function PromptToSiliconDiagram() {
               x="168"
               y="18"
               textAnchor="middle"
-              fill="#5e5045"
+              fill="var(--mute)"
               fontFamily="JetBrains Mono, monospace"
-              fontSize="11"
+              fontSize="16"
             >
               PROMPT IN ↓
             </text>
@@ -188,9 +188,9 @@ export function PromptToSiliconDiagram() {
               const isSel = layer.id === active.id;
               const baseY = 58 + idx * 54;
               const offsetY = exploded ? idx * 20 : 0;
-              const fillTop = isSel ? "#faeee8" : "#fbf8f2";
-              const fillSide = isSel ? "#e3b98f" : "#ece4d5";
-              const stroke = isSel ? "#9b4019" : "#211a16";
+              const fillTop = isSel ? "var(--rust-wash)" : "var(--card)";
+              const fillSide = isSel ? "var(--peach)" : "var(--sand)";
+              const stroke = isSel ? "var(--rust)" : "var(--ink)";
               const strokeW = isSel ? 2 : 1.4;
 
               return (
@@ -216,7 +216,7 @@ export function PromptToSiliconDiagram() {
                   <rect
                     x="20"
                     y={baseY - 22}
-                    width="600"
+                    width="296"
                     height="56"
                     fill="rgba(0,0,0,0.001)"
                   />
@@ -242,7 +242,7 @@ export function PromptToSiliconDiagram() {
                   />
                   <polygon
                     points={`168,${baseY + 22} 312,${baseY} 312,${baseY + 12} 168,${baseY + 34}`}
-                    fill={isSel ? "#d49f6e" : "#dccfba"}
+                    fill={isSel ? "var(--peach)" : "var(--line)"}
                     stroke={stroke}
                     strokeWidth={strokeW}
                   />
@@ -252,53 +252,43 @@ export function PromptToSiliconDiagram() {
                     x="168"
                     y={baseY + 4}
                     textAnchor="middle"
-                    fill={isSel ? "#9b4019" : "#211a16"}
+                    fill={isSel ? "var(--rust)" : "var(--ink)"}
                     fontFamily="JetBrains Mono, monospace"
-                    fontSize="12"
+                    fontSize="17"
                     fontWeight="500"
                   >
                     {layer.code}
                   </text>
 
-                  {/* Leader line to right-side architectural callout label */}
-                  <line
-                    x1="312"
-                    y1={baseY + 4}
-                    x2="348"
-                    y2={baseY + 4}
-                    stroke={stroke}
-                    strokeWidth={isSel ? 1.8 : 1}
-                  />
-                  <circle cx="312" cy={baseY + 4} r="3" fill={stroke} />
-
-                  <text
-                    x="356"
-                    y={baseY + 1}
-                    fill={isSel ? "#9b4019" : "#211a16"}
-                    fontFamily="Fraunces, Georgia, serif"
-                    fontSize="16"
-                  >
-                    {layer.code} · {layer.name}
-                  </text>
-                  <text
-                    x="356"
-                    y={baseY + 17}
-                    fill="#5e5045"
-                    fontFamily="JetBrains Mono, monospace"
-                    fontSize="10.5"
-                  >
-                    {layer.shortDesc}
-                  </text>
                 </g>
               );
             })}
           </svg>
+          <ol className="layer-list" aria-label="Layers in the drawing">
+            {LAYERS.map((layer) => {
+              const isSel = layer.id === active.id;
+              return (
+                <li key={layer.id}>
+                  <button
+                    type="button"
+                    aria-pressed={isSel}
+                    onClick={() => setSelectedId(layer.id)}
+                  >
+                    <span className="layer-list__n">
+                      {layer.code} · {layer.name}
+                    </span>
+                    <span className="layer-list__d">{layer.shortDesc}</span>
+                  </button>
+                </li>
+              );
+            })}
+          </ol>
         </div>
 
         {/* Selected Layer Architectural Callout Panel */}
         <aside
           className="card"
-          style={{ borderColor: "#9b4019", borderWidth: 1.5 }}
+          style={{ borderColor: "var(--rust)", borderWidth: 1.5 }}
           data-testid="diagram-callout"
         >
           <div style={{ display: "flex", justifyContent: "space-between", gap: 8, flexWrap: "wrap" }}>
@@ -309,18 +299,18 @@ export function PromptToSiliconDiagram() {
           </div>
 
           <h3 style={{ marginTop: 4 }}>{active.name}</h3>
-          <p className="mono" style={{ fontSize: 12, color: "#5e5045" }}>
+          <p className="mono" style={{ fontSize: 14, color: "var(--mute)" }}>
             {active.shortDesc}
           </p>
 
-          <div style={{ borderTop: "1px solid #dccfba", paddingTop: 10 }}>
+          <div style={{ borderTop: "1px solid var(--line)", paddingTop: 10 }}>
             <p className="eyebrow">Core Why Question</p>
-            <p style={{ marginTop: 4, color: "#211a16" }}>{active.whyQuestion}</p>
+            <p style={{ marginTop: 4, color: "var(--ink)" }}>{active.whyQuestion}</p>
           </div>
 
-          <div style={{ borderTop: "1px solid #dccfba", paddingTop: 10 }}>
+          <div style={{ borderTop: "1px solid var(--line)", paddingTop: 10 }}>
             <p className="eyebrow">Key Engineering Lever</p>
-            <p style={{ marginTop: 4, color: "#211a16" }}>{active.keyLever}</p>
+            <p style={{ marginTop: 4, color: "var(--ink)" }}>{active.keyLever}</p>
           </div>
 
           <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginTop: 8 }}>
@@ -328,7 +318,7 @@ export function PromptToSiliconDiagram() {
               href={`/bench?plane=${active.benchTab}`}
               className="cta"
               prefetch={false}
-              style={{ fontSize: 14, minHeight: 40 }}
+              style={{ fontSize: 14, minHeight: 44 }}
             >
               Open in 5-Plane Bench
             </Link>
@@ -336,7 +326,7 @@ export function PromptToSiliconDiagram() {
               href={`/sota?plane=${active.sotaPlane}`}
               className="cta ghost"
               prefetch={false}
-              style={{ fontSize: 14, minHeight: 40 }}
+              style={{ fontSize: 14, minHeight: 44 }}
             >
               Inspect Research Topics
             </Link>
@@ -349,7 +339,7 @@ export function PromptToSiliconDiagram() {
           Click any slab (L1–L5) to inspect its physical bottleneck and jump straight to the matching
           Zero-GPU calculator or research catalog slice.
         </p>
-        <span className="mono" style={{ fontSize: 12, color: "#5e5045" }}>
+        <span className="mono" style={{ fontSize: 14, color: "var(--mute)" }}>
           VIEW: {exploded ? "EXPLODED (SEPARATED)" : "ASSEMBLED (COMPACT)"}
         </span>
       </div>

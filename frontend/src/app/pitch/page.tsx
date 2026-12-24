@@ -26,7 +26,7 @@ interface PitchSlide {
 
 function Pitch01Visual() {
   return (
-    <svg
+    <div className="chart-frame" tabIndex={0} role="region" aria-label="Chart (scrolls sideways on a small screen)" style={{ ["--fw" as string]: "784px" }}><svg
       viewBox="0 0 560 210"
       style={{ width: "100%", height: "auto", display: "block" }}
       role="img"
@@ -41,7 +41,7 @@ function Pitch01Visual() {
       <text x="28" y="64" fill="#ff9e85" fontSize="11" fontFamily="JetBrains Mono, monospace">
         1. OVERPAYING
       </text>
-      <text x="28" y="90" fill="#fbf8f2" fontSize="18" fontWeight="600" fontFamily="Fraunces, Georgia, serif">
+      <text x="28" y="90" fill="#fbf8f2" fontSize="18" fontWeight="600" fontFamily="Source Serif 4, Georgia, serif">
         70%+ Waste
       </text>
       <text x="28" y="114" fill="#ece4d5" fontSize="11" fontFamily="Inter Tight, sans-serif">
@@ -58,7 +58,7 @@ function Pitch01Visual() {
       <text x="209" y="64" fill="#e3b98f" fontSize="11" fontFamily="JetBrains Mono, monospace">
         2. BLIND RELEASES
       </text>
-      <text x="209" y="90" fill="#fbf8f2" fontSize="18" fontWeight="600" fontFamily="Fraunces, Georgia, serif">
+      <text x="209" y="90" fill="#fbf8f2" fontSize="18" fontWeight="600" fontFamily="Source Serif 4, Georgia, serif">
         6 Failure Layers
       </text>
       <text x="209" y="114" fill="#ece4d5" fontSize="11" fontFamily="Inter Tight, sans-serif">
@@ -71,11 +71,11 @@ function Pitch01Visual() {
         Fix: Pre-flight math gate
       </text>
 
-      <rect x="378" y="42" width="166" height="122" rx="5" fill="#3a2e26" stroke="#5fa87c" strokeWidth="1.5" />
-      <text x="390" y="64" fill="#5fa87c" fontSize="11" fontFamily="JetBrains Mono, monospace">
+      <rect x="378" y="42" width="166" height="122" rx="5" fill="#3a2e26" stroke="#cdbfad" strokeWidth="1.5" />
+      <text x="390" y="64" fill="#cdbfad" fontSize="11" fontFamily="JetBrains Mono, monospace">
         3. SAFETY DRIFT
       </text>
-      <text x="390" y="90" fill="#fbf8f2" fontSize="18" fontWeight="600" fontFamily="Fraunces, Georgia, serif">
+      <text x="390" y="90" fill="#fbf8f2" fontSize="18" fontWeight="600" fontFamily="Source Serif 4, Georgia, serif">
         92.4 deg Shift
       </text>
       <text x="390" y="114" fill="#ece4d5" fontSize="11" fontFamily="Inter Tight, sans-serif">
@@ -84,14 +84,14 @@ function Pitch01Visual() {
       <text x="390" y="130" fill="#ece4d5" fontSize="11" fontFamily="Inter Tight, sans-serif">
         under training pressure.
       </text>
-      <text x="390" y="152" fill="#5fa87c" fontSize="10" fontFamily="JetBrains Mono, monospace">
+      <text x="390" y="152" fill="#cdbfad" fontSize="10" fontFamily="JetBrains Mono, monospace">
         Fix: 45 deg rollout lock
       </text>
 
       <text x="16" y="192" fill="#ece4d5" fontSize="10" fontFamily="JetBrains Mono, monospace">
         Status: Software verified today · Live cluster calibration NOT_RUN (hardware_validated: false)
       </text>
-    </svg>
+    </svg></div>
   );
 }
 
@@ -102,10 +102,10 @@ function Pitch02Visual() {
     { layer: "L3 · Server Switch", limit: "Full queues trigger link pause storms", color: "#c98b5b" },
     { layer: "L4 · 3D Scene RAM", limit: "Saving every frame crashes edge memory", color: "#7a5230" },
     { layer: "L5 · Robot Control", limit: "Video helpers break 100 ms cycle limit", color: "#5e5045" },
-    { layer: "L6 · Safety Check", limit: "92.4 deg rotation silences fixed detectors", color: "#266541" },
+    { layer: "L6 · Safety Check", limit: "92.4 deg rotation silences fixed detectors", color: "#cdbfad" },
   ];
   return (
-    <svg
+    <div className="chart-frame" tabIndex={0} role="region" aria-label="Chart (scrolls sideways on a small screen)" style={{ ["--fw" as string]: "713px" }}><svg
       viewBox="0 0 560 228"
       style={{ width: "100%", height: "auto", display: "block" }}
       role="img"
@@ -130,13 +130,13 @@ function Pitch02Visual() {
           </g>
         );
       })}
-    </svg>
+    </svg></div>
   );
 }
 
 function Pitch03Visual() {
   return (
-    <svg
+    <div className="chart-frame" tabIndex={0} role="region" aria-label="Chart (scrolls sideways on a small screen)" style={{ ["--fw" as string]: "713px" }}><svg
       viewBox="0 0 560 220"
       style={{ width: "100%", height: "auto", display: "block" }}
       role="img"
@@ -167,8 +167,8 @@ function Pitch03Visual() {
       </text>
 
       {/* Right: Prompt-to-Silicon OS */}
-      <rect x="290" y="40" width="254" height="164" rx="5" fill="#fbf8f2" stroke="#266541" strokeWidth="1.5" />
-      <text x="304" y="62" fill="#266541" fontSize="12" fontWeight="600" fontFamily="JetBrains Mono, monospace">
+      <rect x="290" y="40" width="254" height="164" rx="5" fill="#fbf8f2" stroke="#cdbfad" strokeWidth="1.5" />
+      <text x="304" y="62" fill="#cdbfad" fontSize="12" fontWeight="600" fontFamily="JetBrains Mono, monospace">
         PROMPT-TO-SILICON OS (PRE-FLIGHT)
       </text>
       <text x="304" y="88" fill="#211a16" fontSize="12" fontFamily="Inter Tight, sans-serif">
@@ -180,11 +180,11 @@ function Pitch03Visual() {
       <text x="304" y="140" fill="#211a16" fontSize="12" fontFamily="Inter Tight, sans-serif">
         3. Stage traffic with automatic revert
       </text>
-      <rect x="304" y="158" width="226" height="32" rx="4" fill="#edf5ef" stroke="#266541" />
-      <text x="417" y="178" textAnchor="middle" fill="#266541" fontSize="11" fontFamily="JetBrains Mono, monospace">
+      <rect x="304" y="158" width="226" height="32" rx="4" fill="#ece4d5" stroke="#cdbfad" />
+      <text x="417" y="178" textAnchor="middle" fill="#cdbfad" fontSize="11" fontFamily="JetBrains Mono, monospace">
         Outcome: Bad builds stopped early
       </text>
-    </svg>
+    </svg></div>
   );
 }
 
@@ -192,11 +192,11 @@ function Pitch04Visual() {
   const steps = [
     { num: "01", title: "Calculate", sub1: "6 physical layers", sub2: "36 Python labs", bg: "#3a2e26", stroke: "#3a2e26", text: "#fbf8f2", subColor: "#e3b98f" },
     { num: "02", title: "Gate", sub1: "5 release checks", sub2: "Locks bad builds", bg: "#fbf8f2", stroke: "#9b4019", text: "#211a16", subColor: "#9b4019" },
-    { num: "03", title: "Roll Out", sub1: "0 -> 5 -> 25 -> 100%", sub2: "Staged traffic", bg: "#fbf8f2", stroke: "#266541", text: "#211a16", subColor: "#266541" },
-    { num: "04", title: "Auto-Revert", sub1: "Instant fallback", sub2: "Signed receipt", bg: "#edf5ef", stroke: "#266541", text: "#211a16", subColor: "#266541" },
+    { num: "03", title: "Roll Out", sub1: "0 -> 5 -> 25 -> 100%", sub2: "Staged traffic", bg: "#fbf8f2", stroke: "#cdbfad", text: "#211a16", subColor: "#cdbfad" },
+    { num: "04", title: "Auto-Revert", sub1: "Instant fallback", sub2: "Signed receipt", bg: "#ece4d5", stroke: "#cdbfad", text: "#211a16", subColor: "#cdbfad" },
   ];
   return (
-    <svg
+    <div className="chart-frame" tabIndex={0} role="region" aria-label="Chart (scrolls sideways on a small screen)" style={{ ["--fw" as string]: "784px" }}><svg
       viewBox="0 0 560 194"
       style={{ width: "100%", height: "auto", display: "block" }}
       role="img"
@@ -214,7 +214,7 @@ function Pitch04Visual() {
             <text x={x + 12} y="66" fill={s.subColor} fontSize="10" fontFamily="JetBrains Mono, monospace">
               STEP {s.num}
             </text>
-            <text x={x + 12} y="90" fill={s.text} fontSize="15" fontWeight="600" fontFamily="Fraunces, Georgia, serif">
+            <text x={x + 12} y="90" fill={s.text} fontSize="15" fontWeight="600" fontFamily="Source Serif 4, Georgia, serif">
               {s.title}
             </text>
             <text x={x + 12} y="114" fill={s.subColor} fontSize="11" fontFamily="Inter Tight, sans-serif">
@@ -232,19 +232,19 @@ function Pitch04Visual() {
       <text x="16" y="176" fill="#5e5045" fontSize="11" fontFamily="JetBrains Mono, monospace">
         Every calculation, gate verdict, and rollback writes an immutable SHA-256 hash entry.
       </text>
-    </svg>
+    </svg></div>
   );
 }
 
 function Pitch05Visual() {
   const cards = [
-    { val: "36 / 36", label: "Python Math Labs", sub: "144 research topics", color: "#5fa87c" },
+    { val: "36 / 36", label: "Python Math Labs", sub: "144 research topics", color: "#cdbfad" },
     { val: "30 / 30", label: "Backend API Tests", sub: "Auth + SQLite + tamper", color: "#e3b98f" },
     { val: "22 / 22", label: "Browser E2E Tests", sub: "Desktop + mobile pass", color: "#e3b98f" },
-    { val: "105.8 / s", label: "Load-Test Speed", sub: "30/30 HTTP 200 · 17.5 ms", color: "#5fa87c" },
+    { val: "105.8 / s", label: "Load-Test Speed", sub: "30/30 HTTP 200 · 17.5 ms", color: "#cdbfad" },
   ];
   return (
-    <svg
+    <div className="chart-frame" tabIndex={0} role="region" aria-label="Chart (scrolls sideways on a small screen)" style={{ ["--fw" as string]: "784px" }}><svg
       viewBox="0 0 560 206"
       style={{ width: "100%", height: "auto", display: "block" }}
       role="img"
@@ -262,7 +262,7 @@ function Pitch05Visual() {
         return (
           <g key={c.label}>
             <rect x={x} y={y} width="258" height="60" rx="5" fill="#3a2e26" stroke={c.color} strokeWidth="1.5" />
-            <text x={x + 14} y={y + 26} fill="#fbf8f2" fontSize="18" fontWeight="600" fontFamily="Fraunces, Georgia, serif">
+            <text x={x + 14} y={y + 26} fill="#fbf8f2" fontSize="18" fontWeight="600" fontFamily="Source Serif 4, Georgia, serif">
               {c.val}
             </text>
             <text x={x + 114} y={y + 24} fill={c.color} fontSize="12" fontWeight="600" fontFamily="Inter Tight, sans-serif">
@@ -274,16 +274,16 @@ function Pitch05Visual() {
           </g>
         );
       })}
-      <text x="16" y="194" fill="#5fa87c" fontSize="10" fontFamily="JetBrains Mono, monospace">
+      <text x="16" y="194" fill="#cdbfad" fontSize="10" fontFamily="JetBrains Mono, monospace">
         Offline tamper test verified: 1-byte edit flags first_broken_index = 1 and exits 1.
       </text>
-    </svg>
+    </svg></div>
   );
 }
 
 function Pitch06Visual() {
   return (
-    <svg
+    <div className="chart-frame" tabIndex={0} role="region" aria-label="Chart (scrolls sideways on a small screen)" style={{ ["--fw" as string]: "784px" }}><svg
       viewBox="0 0 560 212"
       style={{ width: "100%", height: "auto", display: "block" }}
       role="img"
@@ -298,7 +298,7 @@ function Pitch06Visual() {
       <text x="28" y="64" fill="#9b4019" fontSize="10" fontFamily="JetBrains Mono, monospace">
         PART A · PHYSICS
       </text>
-      <text x="28" y="86" fill="#211a16" fontSize="14" fontWeight="600" fontFamily="Fraunces, Georgia, serif">
+      <text x="28" y="86" fill="#211a16" fontSize="14" fontWeight="600" fontFamily="Source Serif 4, Georgia, serif">
         6-Layer Math
       </text>
       <text x="28" y="108" fill="#5e5045" fontSize="11" fontFamily="Inter Tight, sans-serif">
@@ -308,11 +308,11 @@ function Pitch06Visual() {
         3D RAM, robot timing.
       </text>
 
-      <rect x="197" y="42" width="166" height="106" rx="5" fill="#fbf8f2" stroke="#266541" strokeWidth="1.5" />
-      <text x="209" y="64" fill="#266541" fontSize="10" fontFamily="JetBrains Mono, monospace">
+      <rect x="197" y="42" width="166" height="106" rx="5" fill="#fbf8f2" stroke="#cdbfad" strokeWidth="1.5" />
+      <text x="209" y="64" fill="#cdbfad" fontSize="10" fontFamily="JetBrains Mono, monospace">
         PART B · INTEGRITY
       </text>
-      <text x="209" y="86" fill="#211a16" fontSize="14" fontWeight="600" fontFamily="Fraunces, Georgia, serif">
+      <text x="209" y="86" fill="#211a16" fontSize="14" fontWeight="600" fontFamily="Source Serif 4, Georgia, serif">
         Linked Hash Chain
       </text>
       <text x="209" y="108" fill="#5e5045" fontSize="11" fontFamily="Inter Tight, sans-serif">
@@ -326,7 +326,7 @@ function Pitch06Visual() {
       <text x="390" y="64" fill="#9b4019" fontSize="10" fontFamily="JetBrains Mono, monospace">
         PART C · SAFETY
       </text>
-      <text x="390" y="86" fill="#211a16" fontSize="14" fontWeight="600" fontFamily="Fraunces, Georgia, serif">
+      <text x="390" y="86" fill="#211a16" fontSize="14" fontWeight="600" fontFamily="Source Serif 4, Georgia, serif">
         Internal Drift Gate
       </text>
       <text x="390" y="108" fill="#5e5045" fontSize="11" fontFamily="Inter Tight, sans-serif">
@@ -340,18 +340,18 @@ function Pitch06Visual() {
       <text x="280" y="183" textAnchor="middle" fill="#fbf8f2" fontSize="11" fontFamily="JetBrains Mono, monospace">
         RESULT: ONE UNIFIED PRE-FLIGHT VERDICT WITH TAMPER-PROOF AUDIT RECEIPT
       </text>
-    </svg>
+    </svg></div>
   );
 }
 
 function Pitch07Visual() {
   const horizons = [
-    { years: "2027 - 2028", title: "Serving Cost Discipline", detail1: "Small-model routing +", detail2: "split server pools", color: "#266541" },
+    { years: "2027 - 2028", title: "Serving Cost Discipline", detail1: "Small-model routing +", detail2: "split server pools", color: "#cdbfad" },
     { years: "2028 - 2030", title: "3D & Robot Fleets", detail1: "Bounded 3D RAM +", detail2: "100 ms action limits", color: "#9b4019" },
     { years: "2029 - 2031", title: "Mandatory Safety Audits", detail1: "Signed release receipts +", detail2: "internal drift checks", color: "#3a2e26" },
   ];
   return (
-    <svg
+    <div className="chart-frame" tabIndex={0} role="region" aria-label="Chart (scrolls sideways on a small screen)" style={{ ["--fw" as string]: "784px" }}><svg
       viewBox="0 0 560 212"
       style={{ width: "100%", height: "auto", display: "block" }}
       role="img"
@@ -386,18 +386,18 @@ function Pitch07Visual() {
           </g>
         );
       })}
-    </svg>
+    </svg></div>
   );
 }
 
 function Pitch08Visual() {
   const buyers = [
-    { name: "Cloud AI Serving", pain: "High chip bills & pause storms", win: "70%+ routing savings", color: "#266541" },
+    { name: "Cloud AI Serving", pain: "High chip bills & pause storms", win: "70%+ routing savings", color: "#cdbfad" },
     { name: "Robotics & 3D Fleets", pain: "Memory crashes & missed frames", win: "Flat RAM & 100 ms fit", color: "#9b4019" },
     { name: "Safety & Audit Teams", pain: "Unverified model changes", win: "Signed SHA-256 receipts", color: "#3a2e26" },
   ];
   return (
-    <svg
+    <div className="chart-frame" tabIndex={0} role="region" aria-label="Chart (scrolls sideways on a small screen)" style={{ ["--fw" as string]: "784px" }}><svg
       viewBox="0 0 560 212"
       style={{ width: "100%", height: "auto", display: "block" }}
       role="img"
@@ -428,18 +428,18 @@ function Pitch08Visual() {
       <text x="16" y="202" fill="#5e5045" fontSize="10" fontFamily="JetBrains Mono, monospace">
         Zero current paid customer claims — target buyer profiles for upcoming 90-day pilot program.
       </text>
-    </svg>
+    </svg></div>
   );
 }
 
 function Pitch09Visual() {
   const tiers = [
     { name: "Free Community", price: "$0 / forever", f1: "36 open Python labs", f2: "144 research topics", f3: "Local browser tools", border: "#dccfba", accent: "#5e5045" },
-    { name: "Team Pro", price: "Monthly / team", f1: "Shared receipt vault", f2: "5-check release gate", f3: "Staged rollout rules", border: "#266541", accent: "#266541" },
+    { name: "Team Pro", price: "Monthly / team", f1: "Shared receipt vault", f2: "5-check release gate", f3: "Staged rollout rules", border: "#cdbfad", accent: "#cdbfad" },
     { name: "Enterprise Cloud", price: "Annual license", f1: "Private cluster deploy", f2: "Live chip calibration", f3: "Offline audit bundles", border: "#9b4019", accent: "#9b4019" },
   ];
   return (
-    <svg
+    <div className="chart-frame" tabIndex={0} role="region" aria-label="Chart (scrolls sideways on a small screen)" style={{ ["--fw" as string]: "784px" }}><svg
       viewBox="0 0 560 214"
       style={{ width: "100%", height: "auto", display: "block" }}
       role="img"
@@ -457,7 +457,7 @@ function Pitch09Visual() {
             <text x={x + 12} y="62" fill={t.accent} fontSize="10" fontFamily="JetBrains Mono, monospace">
               TIER 0{i + 1}
             </text>
-            <text x={x + 12} y="84" fill="#211a16" fontSize="14" fontWeight="600" fontFamily="Fraunces, Georgia, serif">
+            <text x={x + 12} y="84" fill="#211a16" fontSize="14" fontWeight="600" fontFamily="Source Serif 4, Georgia, serif">
               {t.name}
             </text>
             <text x={x + 12} y="106" fill={t.accent} fontSize="12" fontWeight="600" fontFamily="JetBrains Mono, monospace">
@@ -479,7 +479,7 @@ function Pitch09Visual() {
       <text x="16" y="202" fill="#9b4019" fontSize="10" fontFamily="JetBrains Mono, monospace">
         [Illustrative Pricing Tier] Proposed packaging only — zero current revenue or customer claims.
       </text>
-    </svg>
+    </svg></div>
   );
 }
 
@@ -491,7 +491,7 @@ function Pitch10Visual() {
     { step: "4. Team Upgrade", desc: "Release gates + cluster fit", x: 421 },
   ];
   return (
-    <svg
+    <div className="chart-frame" tabIndex={0} role="region" aria-label="Chart (scrolls sideways on a small screen)" style={{ ["--fw" as string]: "784px" }}><svg
       viewBox="0 0 560 194"
       style={{ width: "100%", height: "auto", display: "block" }}
       role="img"
@@ -503,8 +503,8 @@ function Pitch10Visual() {
       </text>
       {nodes.map((n, i) => (
         <g key={n.step}>
-          <rect x={n.x} y="50" width="123" height="92" rx="5" fill="#fbf8f2" stroke={i === 3 ? "#266541" : "#3a2e26"} strokeWidth="1.5" />
-          <text x={n.x + 10} y="78" fill={i === 3 ? "#266541" : "#9b4019"} fontSize="12" fontWeight="600" fontFamily="Inter Tight, sans-serif">
+          <rect x={n.x} y="50" width="123" height="92" rx="5" fill="#fbf8f2" stroke={i === 3 ? "#cdbfad" : "#3a2e26"} strokeWidth="1.5" />
+          <text x={n.x + 10} y="78" fill={i === 3 ? "#cdbfad" : "#9b4019"} fontSize="12" fontWeight="600" fontFamily="Inter Tight, sans-serif">
             {n.step}
           </text>
           <text x={n.x + 10} y="104" fill="#5e5045" fontSize="10" fontFamily="Inter Tight, sans-serif">
@@ -518,13 +518,13 @@ function Pitch10Visual() {
       <text x="16" y="172" fill="#5e5045" fontSize="11" fontFamily="JetBrains Mono, monospace">
         Every shared receipt proves the math offline and brings decision-makers into the workspace.
       </text>
-    </svg>
+    </svg></div>
   );
 }
 
 function Pitch11Visual() {
   return (
-    <svg
+    <div className="chart-frame" tabIndex={0} role="region" aria-label="Chart (scrolls sideways on a small screen)" style={{ ["--fw" as string]: "784px" }}><svg
       viewBox="0 0 560 220"
       style={{ width: "100%", height: "auto", display: "block" }}
       role="img"
@@ -536,8 +536,8 @@ function Pitch11Visual() {
       </text>
 
       {/* Left: Verified Today */}
-      <rect x="16" y="40" width="254" height="164" rx="5" fill="#fbf8f2" stroke="#266541" strokeWidth="1.5" />
-      <text x="30" y="62" fill="#266541" fontSize="11" fontWeight="600" fontFamily="JetBrains Mono, monospace">
+      <rect x="16" y="40" width="254" height="164" rx="5" fill="#fbf8f2" stroke="#cdbfad" strokeWidth="1.5" />
+      <text x="30" y="62" fill="#cdbfad" fontSize="11" fontWeight="600" fontFamily="JetBrains Mono, monospace">
         VERIFIED IN SOFTWARE TODAY
       </text>
       <text x="30" y="88" fill="#211a16" fontSize="12" fontFamily="Inter Tight, sans-serif">
@@ -552,7 +552,7 @@ function Pitch11Visual() {
       <text x="30" y="160" fill="#211a16" fontSize="12" fontFamily="Inter Tight, sans-serif">
         • 30/30 load-test 200s (105.8 req/s)
       </text>
-      <text x="30" y="188" fill="#266541" fontSize="10" fontFamily="JetBrains Mono, monospace">
+      <text x="30" y="188" fill="#cdbfad" fontSize="10" fontFamily="JetBrains Mono, monospace">
         Repeatable math + tamper chain PASS
       </text>
 
@@ -577,18 +577,18 @@ function Pitch11Visual() {
       <text x="314" y="184" fill="#9b4019" fontSize="10" fontFamily="JetBrains Mono, monospace">
         claims_allowed: false
       </text>
-    </svg>
+    </svg></div>
   );
 }
 
 function Pitch12Visual() {
   const tracks = [
-    { label: "TRACK 01", title: "Design Partner Pilot", line1: "Calibrate 6 layers on", line2: "one live server cluster", color: "#5fa87c" },
+    { label: "TRACK 01", title: "Design Partner Pilot", line1: "Calibrate 6 layers on", line2: "one live server cluster", color: "#cdbfad" },
     { label: "TRACK 02", title: "Technical Inspection", line1: "Run 36 labs, /decision,", line2: "and verify_receipts.py", color: "#e3b98f" },
     { label: "TRACK 03", title: "Investor Walkthrough", line1: "15-min live demo of", line2: "11-sheet OS + 90d plan", color: "#c98b5b" },
   ];
   return (
-    <svg
+    <div className="chart-frame" tabIndex={0} role="region" aria-label="Chart (scrolls sideways on a small screen)" style={{ ["--fw" as string]: "784px" }}><svg
       viewBox="0 0 560 206"
       style={{ width: "100%", height: "auto", display: "block" }}
       role="img"
@@ -606,7 +606,7 @@ function Pitch12Visual() {
             <text x={x + 12} y="64" fill={t.color} fontSize="10" fontFamily="JetBrains Mono, monospace">
               {t.label}
             </text>
-            <text x={x + 12} y="88" fill="#fbf8f2" fontSize="14" fontWeight="600" fontFamily="Fraunces, Georgia, serif">
+            <text x={x + 12} y="88" fill="#fbf8f2" fontSize="14" fontWeight="600" fontFamily="Source Serif 4, Georgia, serif">
               {t.title}
             </text>
             <text x={x + 12} y="114" fill="#ece4d5" fontSize="11" fontFamily="Inter Tight, sans-serif">
@@ -621,7 +621,7 @@ function Pitch12Visual() {
       <text x="16" y="186" fill="#ece4d5" fontSize="10" fontFamily="JetBrains Mono, monospace">
         Repo: mehtama1234/prompt-to-silicon-os · review_status: draft_awaiting_meaning_review
       </text>
-    </svg>
+    </svg></div>
   );
 }
 
@@ -1004,7 +1004,7 @@ function PitchSlideArticle({
           <figcaption
             className="mono"
             style={{
-              fontSize: 11,
+              fontSize: 14,
               marginTop: 10,
               color: slide.dark ? "#e3b98f" : "#5e5045",
             }}
@@ -1055,10 +1055,10 @@ function PitchSlideArticle({
           paddingTop: 14,
         }}
       >
-        <span className="mono" style={{ fontSize: 12 }}>
+        <span className="mono" style={{ fontSize: 14 }}>
           {slide.footerNote}
         </span>
-        <span className="mono" style={{ fontSize: 12 }}>
+        <span className="mono" style={{ fontSize: 14 }}>
           SLIDE {slide.num} / 12
         </span>
       </div>

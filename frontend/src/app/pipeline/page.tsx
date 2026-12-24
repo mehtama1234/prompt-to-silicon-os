@@ -84,11 +84,11 @@ function normalizeLayerKey(raw: string): string {
 
 const INPUT_STYLE: React.CSSProperties = {
   font: "400 15px 'Inter Tight', sans-serif",
-  color: "#211a16",
-  background: "#fbf8f2",
-  border: "1.5px solid #211a16",
+  color: "var(--ink)",
+  background: "var(--card)",
+  border: "1.5px solid var(--ink)",
   borderRadius: 6,
-  minHeight: 42,
+  minHeight: 44,
   padding: "6px 12px",
   width: "100%",
 };
@@ -417,7 +417,7 @@ export default function Sheet06PipelinePage() {
                 className={pipelineMode === "classic" ? "cta rust" : "cta"}
                 data-testid="classic-mode-tab"
                 onClick={() => setPipelineMode("classic")}
-                style={{ minHeight: 40, padding: "8px 14px", fontSize: 13 }}
+                style={{ minHeight: 44, padding: "8px 14px", fontSize: 14 }}
               >
                 3-Layer Text Serving Pipeline
               </button>
@@ -426,7 +426,7 @@ export default function Sheet06PipelinePage() {
                 className={pipelineMode === "embodied" ? "cta rust" : "cta"}
                 data-testid="embodied-mode-tab"
                 onClick={handleSelectEmbodiedMode}
-                style={{ minHeight: 40, padding: "8px 14px", fontSize: 13 }}
+                style={{ minHeight: 44, padding: "8px 14px", fontSize: 14 }}
               >
                 5-Layer Robot &amp; Driving Pipeline
               </button>
@@ -611,7 +611,7 @@ export default function Sheet06PipelinePage() {
                   <label
                     htmlFor="pipe-slo-ttft"
                     className="mono"
-                    style={{ fontSize: 12, color: "#5e5045", display: "block", marginBottom: 4 }}
+                    style={{ fontSize: 14, color: "var(--mute)", display: "block", marginBottom: 4 }}
                   >
                     Max Wait Before 1st Word (ms)
                   </label>
@@ -631,7 +631,7 @@ export default function Sheet06PipelinePage() {
                   <label
                     htmlFor="pipe-slo-tpot"
                     className="mono"
-                    style={{ fontSize: 12, color: "#5e5045", display: "block", marginBottom: 4 }}
+                    style={{ fontSize: 14, color: "var(--mute)", display: "block", marginBottom: 4 }}
                   >
                     Max Wait Between Words (ms)
                   </label>
@@ -664,7 +664,7 @@ export default function Sheet06PipelinePage() {
             {/* Right Results + 5-Stage Vector Waterfall + Receipt */}
             <div style={{ display: "flex", flexDirection: "column", gap: 20, minWidth: 0 }}>
               {pipeError && (
-                <div className="notice" style={{ borderColor: "#a23026", color: "#a23026" }}>
+                <div className="notice" style={{ borderColor: "var(--err)", color: "var(--err)" }}>
                   <strong>Pipeline Error:</strong> {pipeError}
                 </div>
               )}
@@ -696,35 +696,35 @@ export default function Sheet06PipelinePage() {
                 <div className="grid g3" style={{ marginBottom: 18 }}>
                   <div className="card" style={{ padding: 14 }}>
                     <span className="eyebrow">Wait Before First Word (p99)</span>
-                    <strong className="num" style={{ fontSize: 26, fontFamily: "Fraunces, serif" }}>
+                    <strong className="num" style={{ fontSize: 26, fontFamily: "var(--font-display)" }}>
                       {res ? `${res.e2e_ttft_p99_ms.toFixed(1)} ms` : "—"}
                     </strong>
-                    <span className="mono" style={{ fontSize: 12, color: "#5e5045" }}>
+                    <span className="mono" style={{ fontSize: 14, color: "var(--mute)" }}>
                       Target: &le; {params.slo_ttft_ms} ms
                     </span>
                   </div>
                   <div className="card" style={{ padding: 14 }}>
                     <span className="eyebrow">Wait Between Words (p99)</span>
-                    <strong className="num" style={{ fontSize: 26, fontFamily: "Fraunces, serif" }}>
+                    <strong className="num" style={{ fontSize: 26, fontFamily: "var(--font-display)" }}>
                       {res ? `${res.e2e_tpot_p99_ms.toFixed(2)} ms` : "—"}
                     </strong>
-                    <span className="mono" style={{ fontSize: 12, color: "#5e5045" }}>
+                    <span className="mono" style={{ fontSize: 14, color: "var(--mute)" }}>
                       Target: &le; {params.slo_tpot_ms} ms/word
                     </span>
                   </div>
                   <div className="card" style={{ padding: 14 }}>
                     <span className="eyebrow">Blended Cost / 1M Tokens</span>
-                    <strong className="num" style={{ fontSize: 26, fontFamily: "Fraunces, serif" }}>
+                    <strong className="num" style={{ fontSize: 26, fontFamily: "var(--font-display)" }}>
                       {res ? `$${res.e2e_blended_cost_per_m_usd.toFixed(3)}` : "—"}
                     </strong>
-                    <span className="mono" style={{ fontSize: 12, color: "#5e5045" }}>
+                    <span className="mono" style={{ fontSize: 14, color: "var(--mute)" }}>
                       {params.slm_share_pct}% small model · {params.quant_bits}-bit
                     </span>
                   </div>
                 </div>
 
                 {/* Inline 5-Stage Vector Latency Waterfall SVG */}
-                <svg
+                <div className="chart-frame" tabIndex={0} role="region" aria-label="Chart (scrolls sideways on a small screen)" style={{ ["--fw" as string]: "896px" }}><svg
                   viewBox="0 0 640 246"
                   width="640"
                   height="246"
@@ -734,9 +734,9 @@ export default function Sheet06PipelinePage() {
                   style={{
                     width: "100%",
                     height: "auto",
-                    background: "#f4ede1",
+                    background: "var(--card)",
                     borderRadius: 6,
-                    border: "1px solid #dccfba",
+                    border: "1px solid var(--line)",
                   }}
                 >
                   <text
@@ -744,7 +744,7 @@ export default function Sheet06PipelinePage() {
                     y="22"
                     fontFamily="JetBrains Mono, monospace"
                     fontSize="10"
-                    fill="#5e5045"
+                    fill="var(--mute)"
                     letterSpacing="0.8"
                   >
                     STAGE (L1 → L5)
@@ -754,7 +754,7 @@ export default function Sheet06PipelinePage() {
                     y="22"
                     fontFamily="JetBrains Mono, monospace"
                     fontSize="10"
-                    fill="#5e5045"
+                    fill="var(--mute)"
                     letterSpacing="0.8"
                   >
                     CUMULATIVE WAIT TIME (MS)
@@ -765,12 +765,12 @@ export default function Sheet06PipelinePage() {
                     textAnchor="end"
                     fontFamily="JetBrains Mono, monospace"
                     fontSize="10"
-                    fill="#5e5045"
+                    fill="var(--mute)"
                     letterSpacing="0.8"
                   >
                     DURATION
                   </text>
-                  <line x1="16" y1="30" x2="624" y2="30" stroke="#dccfba" strokeWidth="1" />
+                  <line x1="16" y1="30" x2="624" y2="30" stroke="var(--line)" strokeWidth="1" />
 
                   {(() => {
                     const trackX = 184;
@@ -796,7 +796,7 @@ export default function Sheet06PipelinePage() {
                             fontFamily="JetBrains Mono, monospace"
                             fontSize="11"
                             fontWeight={dominant ? "500" : "400"}
-                            fill={dominant ? "#9b4019" : "#211a16"}
+                            fill={dominant ? "var(--rust)" : "var(--ink)"}
                           >
                             {stage.label}
                           </text>
@@ -806,8 +806,8 @@ export default function Sheet06PipelinePage() {
                             width={trackW}
                             height="22"
                             rx="3"
-                            fill="#ece4d5"
-                            stroke="#dccfba"
+                            fill="var(--sand)"
+                            stroke="var(--line)"
                             strokeWidth="1"
                           />
                           <rect
@@ -816,7 +816,7 @@ export default function Sheet06PipelinePage() {
                             width={Math.min(barW, trackX + trackW - barX)}
                             height="22"
                             rx="3"
-                            fill={dominant ? "#9b4019" : "#3a2e26"}
+                            fill={dominant ? "var(--rust)" : "var(--espresso)"}
                           />
                           <text
                             x="624"
@@ -825,7 +825,7 @@ export default function Sheet06PipelinePage() {
                             fontFamily="JetBrains Mono, monospace"
                             fontSize="11"
                             fontWeight={dominant ? "500" : "400"}
-                            fill={dominant ? "#9b4019" : "#211a16"}
+                            fill={dominant ? "var(--rust)" : "var(--ink)"}
                           >
                             {stage.ms.toFixed(1)} ms ({pct}%)
                           </text>
@@ -834,13 +834,13 @@ export default function Sheet06PipelinePage() {
                     });
                   })()}
 
-                  <line x1="16" y1="230" x2="624" y2="230" stroke="#dccfba" strokeWidth="1" />
+                  <line x1="16" y1="230" x2="624" y2="230" stroke="var(--line)" strokeWidth="1" />
                   <text
                     x="16"
                     y="241"
                     fontFamily="JetBrains Mono, monospace"
                     fontSize="10"
-                    fill="#9b4019"
+                    fill="var(--rust)"
                   >
                     RUST BAR = SLOWEST STAGE (MAIN BOTTLENECK)
                   </text>
@@ -850,11 +850,11 @@ export default function Sheet06PipelinePage() {
                     textAnchor="end"
                     fontFamily="JetBrains Mono, monospace"
                     fontSize="10"
-                    fill="#5e5045"
+                    fill="var(--mute)"
                   >
                     TOTAL WAIT: {totalWaterfallMs.toFixed(1)} ms
                   </text>
-                </svg>
+                </svg></div>
 
                 {/* Bottleneck + Recommended Action */}
                 {res && (
@@ -864,24 +864,24 @@ export default function Sheet06PipelinePage() {
                       <span className="badge rust" style={{ alignSelf: "flex-start" }}>
                         {res.dominant_bottleneck_layer}
                       </span>
-                      <p style={{ fontSize: 14, color: "#211a16" }}>
+                      <p style={{ fontSize: 14, color: "var(--ink)" }}>
                         This single stage adds the most wait time under your current traffic and
                         network settings.
                       </p>
                     </div>
                     <div className="card" style={{ padding: 14 }}>
                       <span className="eyebrow">Recommended Action</span>
-                      <p style={{ fontSize: 14, color: "#211a16" }}>{res.recommended_action}</p>
+                      <p style={{ fontSize: 14, color: "var(--ink)" }}>{res.recommended_action}</p>
                     </div>
                   </div>
                 )}
 
                 {res?.disproof_condition && (
                   <div className="notice falsifier" style={{ marginTop: 16 }}>
-                    <p className="eyebrow" style={{ color: "#9b4019" }}>
+                    <p className="eyebrow" style={{ color: "var(--rust)" }}>
                       What Would Prove This Wrong
                     </p>
-                    <p style={{ margin: "6px 0 0", fontSize: 14, color: "#211a16" }}>
+                    <p style={{ margin: "6px 0 0", fontSize: 14, color: "var(--ink)" }}>
                       {res.disproof_condition}
                     </p>
                   </div>
@@ -912,7 +912,7 @@ export default function Sheet06PipelinePage() {
                   sha256: {rcptSha}
                 </div>
                 {pipeResp?.ledger_head && (
-                  <div style={{ color: "#5e5045", wordBreak: "break-all" }}>
+                  <div style={{ color: "var(--mute)", wordBreak: "break-all" }}>
                     ledger_head:{" "}
                     {typeof pipeResp.ledger_head === "string"
                       ? `${pipeResp.ledger_head.slice(0, 24)}…`
@@ -1079,7 +1079,7 @@ export default function Sheet06PipelinePage() {
                 <label
                   htmlFor="emb-workspace"
                   className="mono"
-                  style={{ fontSize: 12, color: "#5e5045", display: "block", marginBottom: 4 }}
+                  style={{ fontSize: 14, color: "var(--mute)", display: "block", marginBottom: 4 }}
                 >
                   Workspace ID
                 </label>
@@ -1114,7 +1114,7 @@ export default function Sheet06PipelinePage() {
             {/* Right Embodied Results + 5-Stage Waterfall SVG + VRAM Ceiling + Receipt */}
             <div style={{ display: "flex", flexDirection: "column", gap: 20, minWidth: 0 }}>
               {embodiedError && (
-                <div className="notice" style={{ borderColor: "#a23026", color: "#a23026" }}>
+                <div className="notice" style={{ borderColor: "var(--err)", color: "var(--err)" }}>
                   <strong>Control Pipeline Error:</strong> {embodiedError}
                 </div>
               )}
@@ -1148,10 +1148,10 @@ export default function Sheet06PipelinePage() {
                 <div className="grid g3" style={{ marginBottom: 18 }}>
                   <div className="card" style={{ padding: 14 }}>
                     <span className="eyebrow">Total Control Cycle</span>
-                    <strong className="num" style={{ fontSize: 26, fontFamily: "Fraunces, serif" }}>
+                    <strong className="num" style={{ fontSize: 26, fontFamily: "var(--font-display)" }}>
                       {embRes ? `${embRes.e2e_control_cycle_ms.toFixed(1)} ms` : "—"}
                     </strong>
-                    <span className="mono" style={{ fontSize: 12, color: "#5e5045" }}>
+                    <span className="mono" style={{ fontSize: 14, color: "var(--mute)" }}>
                       {embRes
                         ? `${embRes.achieved_control_hz.toFixed(1)} Hz / budget ≤ ${embRes.control_budget_ms} ms`
                         : "Target budget"}
@@ -1159,14 +1159,14 @@ export default function Sheet06PipelinePage() {
                   </div>
                   <div className="card" style={{ padding: 14 }}>
                     <span className="eyebrow">Peak Chip Memory</span>
-                    <strong className="num" style={{ fontSize: 26, fontFamily: "Fraunces, serif" }}>
+                    <strong className="num" style={{ fontSize: 26, fontFamily: "var(--font-display)" }}>
                       {embRes ? `${embRes.combined_peak_vram_gb.toFixed(1)} GB` : "—"}
                     </strong>
                     <span
                       className="mono"
                       style={{
-                        fontSize: 12,
-                        color: embRes && !embRes.fits_edge_vram ? "#a23026" : "#5e5045",
+                        fontSize: 14,
+                        color: embRes && !embRes.fits_edge_vram ? "var(--err)" : "var(--mute)",
                       }}
                     >
                       {embRes
@@ -1178,10 +1178,10 @@ export default function Sheet06PipelinePage() {
                   </div>
                   <div className="card" style={{ padding: 14 }}>
                     <span className="eyebrow">Planning &amp; 3D Quality</span>
-                    <strong className="num" style={{ fontSize: 26, fontFamily: "Fraunces, serif" }}>
+                    <strong className="num" style={{ fontSize: 26, fontFamily: "var(--font-display)" }}>
                       {embRes ? `${embRes.estimated_navhard_epdms.toFixed(1)} score` : "—"}
                     </strong>
-                    <span className="mono" style={{ fontSize: 12, color: "#5e5045" }}>
+                    <span className="mono" style={{ fontSize: 14, color: "var(--mute)" }}>
                       {embRes
                         ? `${embRes.estimated_psnr_db.toFixed(2)} dB image · ${embRes.kv_reduction_pct.toFixed(1)}% memory cut`
                         : "Driving + 3D quality"}
@@ -1190,7 +1190,7 @@ export default function Sheet06PipelinePage() {
                 </div>
 
                 {/* Inline 5-Stage Embodied Control-Cycle Waterfall SVG */}
-                <svg
+                <div className="chart-frame" tabIndex={0} role="region" aria-label="Chart (scrolls sideways on a small screen)" style={{ ["--fw" as string]: "896px" }}><svg
                   viewBox="0 0 640 246"
                   width="640"
                   height="246"
@@ -1200,9 +1200,9 @@ export default function Sheet06PipelinePage() {
                   style={{
                     width: "100%",
                     height: "auto",
-                    background: "#f4ede1",
+                    background: "var(--card)",
                     borderRadius: 6,
-                    border: "1px solid #dccfba",
+                    border: "1px solid var(--line)",
                   }}
                 >
                   <text
@@ -1210,7 +1210,7 @@ export default function Sheet06PipelinePage() {
                     y="22"
                     fontFamily="JetBrains Mono, monospace"
                     fontSize="10"
-                    fill="#5e5045"
+                    fill="var(--mute)"
                     letterSpacing="0.8"
                   >
                     CONTROL STAGE (L1 → L5)
@@ -1220,7 +1220,7 @@ export default function Sheet06PipelinePage() {
                     y="22"
                     fontFamily="JetBrains Mono, monospace"
                     fontSize="10"
-                    fill="#5e5045"
+                    fill="var(--mute)"
                     letterSpacing="0.8"
                   >
                     CONTROL-CYCLE WAIT TIME (MS)
@@ -1231,12 +1231,12 @@ export default function Sheet06PipelinePage() {
                     textAnchor="end"
                     fontFamily="JetBrains Mono, monospace"
                     fontSize="10"
-                    fill="#5e5045"
+                    fill="var(--mute)"
                     letterSpacing="0.8"
                   >
                     DURATION
                   </text>
-                  <line x1="16" y1="30" x2="624" y2="30" stroke="#dccfba" strokeWidth="1" />
+                  <line x1="16" y1="30" x2="624" y2="30" stroke="var(--line)" strokeWidth="1" />
 
                   {(() => {
                     const trackX = 184;
@@ -1262,7 +1262,7 @@ export default function Sheet06PipelinePage() {
                             fontFamily="JetBrains Mono, monospace"
                             fontSize="11"
                             fontWeight={dominant ? "500" : "400"}
-                            fill={dominant ? "#9b4019" : "#211a16"}
+                            fill={dominant ? "var(--rust)" : "var(--ink)"}
                           >
                             {stage.label}
                           </text>
@@ -1272,8 +1272,8 @@ export default function Sheet06PipelinePage() {
                             width={trackW}
                             height="22"
                             rx="3"
-                            fill="#ece4d5"
-                            stroke="#dccfba"
+                            fill="var(--sand)"
+                            stroke="var(--line)"
                             strokeWidth="1"
                           />
                           <rect
@@ -1282,7 +1282,7 @@ export default function Sheet06PipelinePage() {
                             width={Math.min(barW, trackX + trackW - barX)}
                             height="22"
                             rx="3"
-                            fill={dominant ? "#9b4019" : "#3a2e26"}
+                            fill={dominant ? "var(--rust)" : "var(--espresso)"}
                           />
                           <text
                             x="624"
@@ -1291,7 +1291,7 @@ export default function Sheet06PipelinePage() {
                             fontFamily="JetBrains Mono, monospace"
                             fontSize="11"
                             fontWeight={dominant ? "500" : "400"}
-                            fill={dominant ? "#9b4019" : "#211a16"}
+                            fill={dominant ? "var(--rust)" : "var(--ink)"}
                           >
                             {stage.ms.toFixed(1)} ms ({pct}%)
                           </text>
@@ -1300,13 +1300,13 @@ export default function Sheet06PipelinePage() {
                     });
                   })()}
 
-                  <line x1="16" y1="230" x2="624" y2="230" stroke="#dccfba" strokeWidth="1" />
+                  <line x1="16" y1="230" x2="624" y2="230" stroke="var(--line)" strokeWidth="1" />
                   <text
                     x="16"
                     y="241"
                     fontFamily="JetBrains Mono, monospace"
                     fontSize="10"
-                    fill="#9b4019"
+                    fill="var(--rust)"
                   >
                     RUST BAR = SLOWEST STAGE · BUDGET {embRes?.control_budget_ms ?? 100} MS
                   </text>
@@ -1316,11 +1316,11 @@ export default function Sheet06PipelinePage() {
                     textAnchor="end"
                     fontFamily="JetBrains Mono, monospace"
                     fontSize="10"
-                    fill="#5e5045"
+                    fill="var(--mute)"
                   >
                     CYCLE TOTAL: {totalEmbodiedMs.toFixed(1)} ms
                   </text>
-                </svg>
+                </svg></div>
 
                 {embRes && (
                   <div className="grid g2" style={{ marginTop: 18 }}>
@@ -1329,24 +1329,24 @@ export default function Sheet06PipelinePage() {
                       <span className="badge rust" style={{ alignSelf: "flex-start" }}>
                         {embRes.dominant_bottleneck_layer}
                       </span>
-                      <p style={{ fontSize: 14, color: "#211a16" }}>
+                      <p style={{ fontSize: 14, color: "var(--ink)" }}>
                         Workspace: <code>{embRes.workspace_id}</code> · Chip:{" "}
                         <code>{embRes.gpu_tier}</code>
                       </p>
                     </div>
                     <div className="card" style={{ padding: 14 }}>
                       <span className="eyebrow">Recommended Action</span>
-                      <p style={{ fontSize: 14, color: "#211a16" }}>{embRes.recommended_action}</p>
+                      <p style={{ fontSize: 14, color: "var(--ink)" }}>{embRes.recommended_action}</p>
                     </div>
                   </div>
                 )}
 
                 {embRes?.disproof_condition && (
                   <div className="notice falsifier" style={{ marginTop: 16 }}>
-                    <p className="eyebrow" style={{ color: "#9b4019" }}>
+                    <p className="eyebrow" style={{ color: "var(--rust)" }}>
                       What Would Prove This Wrong
                     </p>
-                    <p style={{ margin: "6px 0 0", fontSize: 14, color: "#211a16" }}>
+                    <p style={{ margin: "6px 0 0", fontSize: 14, color: "var(--ink)" }}>
                       {embRes.disproof_condition}
                     </p>
                   </div>
@@ -1377,7 +1377,7 @@ export default function Sheet06PipelinePage() {
                   sha256: {embRcptSha}
                 </div>
                 {embodiedResp?.ledger_head && (
-                  <div style={{ color: "#5e5045", wordBreak: "break-all" }}>
+                  <div style={{ color: "var(--mute)", wordBreak: "break-all" }}>
                     ledger_head:{" "}
                     {typeof embodiedResp.ledger_head === "string"
                       ? `${embodiedResp.ledger_head.slice(0, 24)}…`
@@ -1487,7 +1487,7 @@ export default function Sheet06PipelinePage() {
                       <label
                         htmlFor="cal-source-kind"
                         className="mono"
-                        style={{ fontSize: 12, color: "#5e5045", display: "block", marginBottom: 4 }}
+                        style={{ fontSize: 14, color: "var(--mute)", display: "block", marginBottom: 4 }}
                       >
                         Log Source Type
                       </label>
@@ -1512,7 +1512,7 @@ export default function Sheet06PipelinePage() {
                       <label
                         htmlFor="cal-cluster-label"
                         className="mono"
-                        style={{ fontSize: 12, color: "#5e5045", display: "block", marginBottom: 4 }}
+                        style={{ fontSize: 14, color: "var(--mute)", display: "block", marginBottom: 4 }}
                       >
                         Cluster Name
                       </label>
@@ -1528,7 +1528,7 @@ export default function Sheet06PipelinePage() {
                       <label
                         htmlFor="cal-obs-ttft"
                         className="mono"
-                        style={{ fontSize: 12, color: "#5e5045", display: "block", marginBottom: 4 }}
+                        style={{ fontSize: 14, color: "var(--mute)", display: "block", marginBottom: 4 }}
                       >
                         Observed Wait Before 1st Word (ms)
                       </label>
@@ -1549,7 +1549,7 @@ export default function Sheet06PipelinePage() {
                       <label
                         htmlFor="cal-obs-tpot"
                         className="mono"
-                        style={{ fontSize: 12, color: "#5e5045", display: "block", marginBottom: 4 }}
+                        style={{ fontSize: 14, color: "var(--mute)", display: "block", marginBottom: 4 }}
                       >
                         Observed Wait Between Words (ms)
                       </label>
@@ -1570,7 +1570,7 @@ export default function Sheet06PipelinePage() {
                       <label
                         htmlFor="cal-obs-gpu"
                         className="mono"
-                        style={{ fontSize: 12, color: "#5e5045", display: "block", marginBottom: 4 }}
+                        style={{ fontSize: 14, color: "var(--mute)", display: "block", marginBottom: 4 }}
                       >
                         Observed Chip Load (%)
                       </label>
@@ -1592,7 +1592,7 @@ export default function Sheet06PipelinePage() {
                       <label
                         htmlFor="cal-obs-rdma"
                         className="mono"
-                        style={{ fontSize: 12, color: "#5e5045", display: "block", marginBottom: 4 }}
+                        style={{ fontSize: 14, color: "var(--mute)", display: "block", marginBottom: 4 }}
                       >
                         Observed Chip-to-Chip Network (Gbps)
                       </label>
@@ -1635,7 +1635,7 @@ export default function Sheet06PipelinePage() {
                       <label
                         htmlFor="raw-format-hint"
                         className="mono"
-                        style={{ fontSize: 12, color: "#5e5045", display: "block", marginBottom: 4 }}
+                        style={{ fontSize: 14, color: "var(--mute)", display: "block", marginBottom: 4 }}
                       >
                         Format Hint
                       </label>
@@ -1654,7 +1654,7 @@ export default function Sheet06PipelinePage() {
                       <label
                         htmlFor="raw-source-kind"
                         className="mono"
-                        style={{ fontSize: 12, color: "#5e5045", display: "block", marginBottom: 4 }}
+                        style={{ fontSize: 14, color: "var(--mute)", display: "block", marginBottom: 4 }}
                       >
                         Log Source Type
                       </label>
@@ -1679,7 +1679,7 @@ export default function Sheet06PipelinePage() {
                       <label
                         htmlFor="raw-cluster-label"
                         className="mono"
-                        style={{ fontSize: 12, color: "#5e5045", display: "block", marginBottom: 4 }}
+                        style={{ fontSize: 14, color: "var(--mute)", display: "block", marginBottom: 4 }}
                       >
                         Cluster Name
                       </label>
@@ -1696,7 +1696,7 @@ export default function Sheet06PipelinePage() {
                     <label
                       htmlFor="raw-trace-payload"
                       className="mono"
-                      style={{ fontSize: 12, color: "#5e5045", display: "block", marginBottom: 4 }}
+                      style={{ fontSize: 14, color: "var(--mute)", display: "block", marginBottom: 4 }}
                     >
                       Raw Prometheus /metrics or JSON Log
                     </label>
@@ -1709,9 +1709,9 @@ export default function Sheet06PipelinePage() {
                       placeholder="Paste Prometheus /metrics lines or click 'Load Sample /metrics Log' above..."
                       style={{
                         font: "400 12px/1.5 'JetBrains Mono', monospace",
-                        color: "#211a16",
-                        background: "#f4ede1",
-                        border: "1.5px solid #211a16",
+                        color: "var(--ink)",
+                        background: "var(--card)",
+                        border: "1.5px solid var(--ink)",
                         borderRadius: 6,
                         padding: 12,
                         width: "100%",
@@ -1751,7 +1751,7 @@ export default function Sheet06PipelinePage() {
               </div>
 
               {calError && (
-                <div className="notice" style={{ marginTop: 14, borderColor: "#a23026", color: "#a23026" }}>
+                <div className="notice" style={{ marginTop: 14, borderColor: "var(--err)", color: "var(--err)" }}>
                   <strong>Calibration Error:</strong> {calError}
                 </div>
               )}
@@ -1760,7 +1760,7 @@ export default function Sheet06PipelinePage() {
                 <div
                   className="notice"
                   data-testid="raw-parsed-summary"
-                  style={{ marginTop: 14, background: "#f4ede1", padding: "10px 14px" }}
+                  style={{ marginTop: 14, background: "var(--card)", padding: "10px 14px" }}
                 >
                   <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", gap: 8, alignItems: "center" }}>
                     <span className="eyebrow">Parsed Raw Log</span>
@@ -1768,7 +1768,7 @@ export default function Sheet06PipelinePage() {
                       {rawParsed.detected_format} · {rawParsed.parsed_metric_count} metrics
                     </span>
                   </div>
-                  <p className="mono" style={{ margin: "6px 0 0", fontSize: 12, color: "#211a16" }}>
+                  <p className="mono" style={{ margin: "6px 0 0", fontSize: 14, color: "var(--ink)" }}>
                     First-word wait: <strong>{rawParsed.observed_ttft_ms.toFixed(2)} ms</strong> · Between-word wait:{" "}
                     <strong>{rawParsed.observed_tpot_ms.toFixed(2)} ms</strong> · Chip load:{" "}
                     <strong>{rawParsed.observed_gpu_util_pct.toFixed(1)}%</strong> · Network:{" "}
@@ -1823,14 +1823,14 @@ export default function Sheet06PipelinePage() {
               {calResp ? (
                 <div style={{ marginTop: 16, display: "flex", flexDirection: "column", gap: 12 }}>
                   <div className="notice falsifier">
-                    <p className="eyebrow" style={{ color: "#9b4019" }}>
+                    <p className="eyebrow" style={{ color: "var(--rust)" }}>
                       Plain-Language Calibration Diagnosis
                     </p>
-                    <p style={{ margin: "6px 0 0", fontSize: 14, color: "#211a16" }}>
+                    <p style={{ margin: "6px 0 0", fontSize: 14, color: "var(--ink)" }}>
                       {calResp.diagnosis}
                     </p>
                   </div>
-                  <div className="mono" style={{ fontSize: 12, color: "#5e5045" }}>
+                  <div className="mono" style={{ fontSize: 14, color: "var(--mute)" }}>
                     calibration_id: <strong>{calResp.id}</strong> · source:{" "}
                     <strong>{calResp.source_kind}</strong> · cluster:{" "}
                     <strong>{calResp.cluster_label}</strong> · hardware_validated:{" "}
@@ -1839,7 +1839,7 @@ export default function Sheet06PipelinePage() {
                   </div>
                 </div>
               ) : (
-                <p style={{ marginTop: 16, fontSize: 14, color: "#5e5045" }}>
+                <p style={{ marginTop: 16, fontSize: 14, color: "var(--mute)" }}>
                   Load a sample log or paste raw Prometheus /metrics on the left, then compare
                   predictions against real numbers to check for model drift.
                 </p>

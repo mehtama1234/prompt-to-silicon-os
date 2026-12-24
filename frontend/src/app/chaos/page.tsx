@@ -87,29 +87,29 @@ function statusPalette(status: string | undefined): {
   if (upper === "IMPACTED") {
     return {
       label: "IMPACTED",
-      stroke: "#9b4019",
-      fill: "#faeee8",
-      pillBg: "#9b4019",
-      pillFg: "#fbf8f2",
+      stroke: "var(--rust)",
+      fill: "var(--rust-wash)",
+      pillBg: "var(--rust)",
+      pillFg: "var(--card)",
       badgeClass: "badge rust",
     };
   }
   if (upper === "DEGRADED") {
     return {
       label: "DEGRADED",
-      stroke: "#9a5a14",
-      fill: "#fbf3e4",
-      pillBg: "#9a5a14",
-      pillFg: "#fbf8f2",
+      stroke: "var(--mute)",
+      fill: "var(--card)",
+      pillBg: "var(--mute)",
+      pillFg: "var(--card)",
       badgeClass: "badge warn",
     };
   }
   return {
     label: "CONTAINED",
-    stroke: "#266541",
-    fill: "#edf5ef",
-    pillBg: "#266541",
-    pillFg: "#fbf8f2",
+    stroke: "var(--ink)",
+    fill: "var(--sand)",
+    pillBg: "var(--ink)",
+    pillFg: "var(--card)",
     badgeClass: "badge ok",
   };
 }
@@ -187,10 +187,10 @@ function ChaosBlastRadiusSvg({
   const edgeColor = (aKey: string, bKey: string) => {
     const aStatus = getImpact(aKey).status.toUpperCase();
     const bStatus = getImpact(bKey).status.toUpperCase();
-    if (aStatus === "IMPACTED" && bStatus === "IMPACTED") return "#9b4019";
-    if (aStatus === "IMPACTED" || bStatus === "IMPACTED") return "#9a5a14";
-    if (aStatus === "DEGRADED" || bStatus === "DEGRADED") return "#9a5a14";
-    return "#b9ab97";
+    if (aStatus === "IMPACTED" && bStatus === "IMPACTED") return "var(--rust)";
+    if (aStatus === "IMPACTED" || bStatus === "IMPACTED") return "var(--mute)";
+    if (aStatus === "DEGRADED" || bStatus === "DEGRADED") return "var(--mute)";
+    return "var(--line-strong)";
   };
 
   // Horizontal and vertical links between the 6 layer blocks
@@ -272,7 +272,7 @@ function ChaosBlastRadiusSvg({
   ];
 
   return (
-    <svg
+    <div className="chart-frame" tabIndex={0} role="region" aria-label="Chart (scrolls sideways on a small screen)" style={{ ["--fw" as string]: "1369px" }}><svg
       viewBox={`0 0 ${W} ${H}`}
       width={W}
       height={H}
@@ -288,8 +288,8 @@ function ChaosBlastRadiusSvg({
         width={W - 2}
         height={H - 2}
         rx="6"
-        fill="#fbf8f2"
-        stroke="#dccfba"
+        fill="var(--card)"
+        stroke="var(--line)"
         strokeWidth="1.5"
       />
 
@@ -297,7 +297,7 @@ function ChaosBlastRadiusSvg({
       <text
         x="24"
         y="24"
-        fill="#5e5045"
+        fill="var(--mute)"
         fontFamily="JetBrains Mono, monospace"
         fontSize="10.5"
         letterSpacing="0.8"
@@ -310,10 +310,10 @@ function ChaosBlastRadiusSvg({
         textAnchor="end"
         fill={
           typeof blastScore === "number" && blastScore >= 60
-            ? "#9b4019"
+            ? "var(--rust)"
             : typeof blastScore === "number" && blastScore >= 30
-            ? "#9a5a14"
-            : "#266541"
+            ? "var(--mute)"
+            : "var(--ink)"
         }
         fontFamily="JetBrains Mono, monospace"
         fontSize="10.5"
@@ -323,12 +323,12 @@ function ChaosBlastRadiusSvg({
           ? `FAILURE SPREAD SCORE: ${blastScore.toFixed(1)} / 100`
           : "AWAITING FAULT TEST"}
       </text>
-      <line x1="24" y1="35" x2={W - 24} y2="35" stroke="#dccfba" strokeWidth="1" />
+      <line x1="24" y1="35" x2={W - 24} y2="35" stroke="var(--line)" strokeWidth="1" />
 
       {/* Connecting links */}
       {links.map((lk) => {
         const stroke = edgeColor(lk.from, lk.to);
-        const active = stroke !== "#b9ab97";
+        const active = stroke !== "var(--line-strong)";
         return (
           <g key={lk.id}>
             <line
@@ -370,7 +370,7 @@ function ChaosBlastRadiusSvg({
             <text
               x={node.x + 14}
               y={node.y + 21}
-              fill="#5e5045"
+              fill="var(--mute)"
               fontFamily="JetBrains Mono, monospace"
               fontSize="10"
               fontWeight="500"
@@ -403,8 +403,8 @@ function ChaosBlastRadiusSvg({
             <text
               x={node.x + 14}
               y={node.y + 46}
-              fill="#211a16"
-              fontFamily="Fraunces, Georgia, serif"
+              fill="var(--ink)"
+              fontFamily="Source Serif 4, Georgia, serif"
               fontSize="17.5"
             >
               {node.label}
@@ -414,7 +414,7 @@ function ChaosBlastRadiusSvg({
             <text
               x={node.x + 14}
               y={node.y + 64}
-              fill="#5e5045"
+              fill="var(--mute)"
               fontFamily="Inter Tight, sans-serif"
               fontSize="11.5"
             >
@@ -427,7 +427,7 @@ function ChaosBlastRadiusSvg({
                 x={node.x + boxW - 14}
                 y={node.y + 64}
                 textAnchor="end"
-                fill="#9b4019"
+                fill="var(--rust)"
                 fontFamily="JetBrains Mono, monospace"
                 fontSize="9"
                 fontWeight="500"
@@ -443,8 +443,8 @@ function ChaosBlastRadiusSvg({
               width={barMaxW}
               height="8"
               rx="2"
-              fill="#ece4d5"
-              stroke="#dccfba"
+              fill="var(--sand)"
+              stroke="var(--line)"
               strokeWidth="0.75"
             />
             {barFillW > 0 && (
@@ -462,7 +462,7 @@ function ChaosBlastRadiusSvg({
             <text
               x={node.x + 14}
               y={node.y + 101}
-              fill="#5e5045"
+              fill="var(--mute)"
               fontFamily="JetBrains Mono, monospace"
               fontSize="10"
             >
@@ -485,51 +485,51 @@ function ChaosBlastRadiusSvg({
 
       {/* Legend footer */}
       <g transform="translate(24, 333)">
-        <rect x="0" y="-9" width="10" height="10" rx="2" fill="#9b4019" />
+        <rect x="0" y="-9" width="10" height="10" rx="2" fill="var(--rust)" />
         <text
           x="16"
           y="0"
-          fill="#211a16"
+          fill="var(--ink)"
           fontFamily="JetBrains Mono, monospace"
           fontSize="10"
         >
-          IMPACTED (#9b4019)
+          IMPACTED (var(--rust))
         </text>
 
-        <rect x="172" y="-9" width="10" height="10" rx="2" fill="#9a5a14" />
+        <rect x="172" y="-9" width="10" height="10" rx="2" fill="var(--mute)" />
         <text
           x="188"
           y="0"
-          fill="#211a16"
+          fill="var(--ink)"
           fontFamily="JetBrains Mono, monospace"
           fontSize="10"
         >
-          DEGRADED (#9a5a14)
+          DEGRADED (var(--mute))
         </text>
 
-        <rect x="344" y="-9" width="10" height="10" rx="2" fill="#266541" />
+        <rect x="344" y="-9" width="10" height="10" rx="2" fill="var(--ink)" />
         <text
           x="360"
           y="0"
-          fill="#211a16"
+          fill="var(--ink)"
           fontFamily="JetBrains Mono, monospace"
           fontSize="10"
         >
-          CONTAINED (#266541)
+          CONTAINED (var(--ink))
         </text>
 
         <text
           x={W - 48}
           y="0"
           textAnchor="end"
-          fill="#5e5045"
+          fill="var(--mute)"
           fontFamily="JetBrains Mono, monospace"
           fontSize="10"
         >
           CPU EQUATION PROPAGATION · NOT LIVE CLUSTER MEASUREMENTS
         </text>
       </g>
-    </svg>
+    </svg></div>
   );
 }
 
@@ -721,9 +721,9 @@ export default function Sheet11ChaosPage() {
             <div
               className="notice falsifier"
               role="alert"
-              style={{ marginBottom: 20, borderColor: "#a23026" }}
+              style={{ marginBottom: 20, borderColor: "var(--err)" }}
             >
-              <p className="eyebrow" style={{ color: "#a23026" }}>
+              <p className="eyebrow" style={{ color: "var(--err)" }}>
                 Fault Simulation Error
               </p>
               <p style={{ margin: "6px 0 0", fontSize: 14 }}>{errorMsg}</p>
@@ -739,7 +739,7 @@ export default function Sheet11ChaosPage() {
 
             {catalogLoading && scenarios.length === 0 ? (
               <div className="card" style={{ marginTop: 16 }}>
-                <p className="mono" style={{ fontSize: 13 }}>
+                <p className="mono" style={{ fontSize: 14 }}>
                   Loading fault scenarios from /api/v1/chaos/catalog…
                 </p>
               </div>
@@ -758,9 +758,9 @@ export default function Sheet11ChaosPage() {
                       style={{
                         textAlign: "left",
                         cursor: "pointer",
-                        borderColor: selected ? "#9b4019" : "var(--line)",
+                        borderColor: selected ? "var(--rust)" : "var(--line)",
                         borderWidth: selected ? 2 : 1,
-                        background: selected ? "#faeee8" : "var(--paper)",
+                        background: selected ? "var(--rust-wash)" : "var(--card)",
                         fontFamily: "inherit",
                       }}
                     >
@@ -779,10 +779,10 @@ export default function Sheet11ChaosPage() {
                       <h3 style={{ fontSize: 19, color: "var(--ink)", marginTop: 4 }}>
                         {sc.fault_title}
                       </h3>
-                      <p style={{ fontSize: 14, color: "var(--ink-soft)" }}>{sc.summary}</p>
+                      <p style={{ fontSize: 14, color: "var(--mute)" }}>{sc.summary}</p>
                       <span
                         className="mono"
-                        style={{ fontSize: 11, color: "#5e5045", marginTop: "auto" }}
+                        style={{ fontSize: 14, color: "var(--mute)", marginTop: "auto" }}
                       >
                         id: {sc.fault_id}
                       </span>
@@ -824,7 +824,7 @@ export default function Sheet11ChaosPage() {
                       type="button"
                       aria-pressed={Math.abs(severity - preset) < 0.001}
                       onClick={() => setSeverity(preset)}
-                      style={{ minHeight: 34, padding: "0 10px", fontSize: 12 }}
+                      style={{ minHeight: 44, padding: "0 10px", fontSize: 14 }}
                     >
                       {preset.toFixed(2)}×
                     </button>
@@ -873,7 +873,7 @@ export default function Sheet11ChaosPage() {
                   </span>
                 </div>
                 <div>
-                  <span style={{ color: "#5e5045" }}>Receipt ID: </span>
+                  <span style={{ color: "var(--mute)" }}>Receipt ID: </span>
                   <span data-testid="chaos-receipt-id" style={{ fontWeight: 500 }}>
                     {receipt?.receipt_id || "—"}
                   </span>
@@ -882,7 +882,7 @@ export default function Sheet11ChaosPage() {
                   {formatReceiptHash(receipt)}
                 </div>
                 <div>
-                  <span style={{ color: "#5e5045" }}>Ledger Head: </span>
+                  <span style={{ color: "var(--mute)" }}>Ledger Head: </span>
                   <span style={{ wordBreak: "break-all" }}>{formatLedgerHead(ledgerHead)}</span>
                 </div>
                 <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
@@ -915,7 +915,7 @@ export default function Sheet11ChaosPage() {
                         }.`
                       : "Select a fault scenario and severity to see how far the impact spreads."}
                   </p>
-                  <span className="mono" style={{ fontSize: 12, color: "#5e5045" }}>
+                  <span className="mono" style={{ fontSize: 14, color: "var(--mute)" }}>
                     6 LAYERS · LIVE SVG
                   </span>
                 </div>
@@ -928,14 +928,14 @@ export default function Sheet11ChaosPage() {
                   <div
                     className="num"
                     style={{
-                      fontFamily: "Fraunces, Georgia, serif",
+                      fontFamily: "Source Serif 4, Georgia, serif",
                       fontSize: 26,
-                      color: (deltas?.ttft_delta_ms ?? 0) > 0 ? "#9b4019" : "#266541",
+                      color: "var(--ink)",
                     }}
                   >
                     {formatSigned(deltas?.ttft_delta_ms, " ms", 1)}
                   </div>
-                  <p style={{ fontSize: 12 }}>Extra wait before the first word appears.</p>
+                  <p style={{ fontSize: 14 }}>Extra wait before the first word appears.</p>
                 </div>
 
                 <div className="card" style={{ padding: 14 }}>
@@ -943,14 +943,14 @@ export default function Sheet11ChaosPage() {
                   <div
                     className="num"
                     style={{
-                      fontFamily: "Fraunces, Georgia, serif",
+                      fontFamily: "Source Serif 4, Georgia, serif",
                       fontSize: 26,
-                      color: (deltas?.tpot_delta_ms ?? 0) > 0 ? "#9b4019" : "#266541",
+                      color: "var(--ink)",
                     }}
                   >
                     {formatSigned(deltas?.tpot_delta_ms, " ms", 1)}
                   </div>
-                  <p style={{ fontSize: 12 }}>Extra wait between each output word.</p>
+                  <p style={{ fontSize: 14 }}>Extra wait between each output word.</p>
                 </div>
 
                 <div className="card" style={{ padding: 14 }}>
@@ -958,14 +958,14 @@ export default function Sheet11ChaosPage() {
                   <div
                     className="num"
                     style={{
-                      fontFamily: "Fraunces, Georgia, serif",
+                      fontFamily: "Source Serif 4, Georgia, serif",
                       fontSize: 26,
-                      color: (deltas?.cost_multiplier_x ?? 1) > 1.2 ? "#9a5a14" : "#211a16",
+                      color: (deltas?.cost_multiplier_x ?? 1) > 1.2 ? "var(--mute)" : "var(--ink)",
                     }}
                   >
                     {deltas ? `${deltas.cost_multiplier_x.toFixed(2)}×` : "—"}
                   </div>
-                  <p style={{ fontSize: 12 }}>How much serving cost rises under this fault.</p>
+                  <p style={{ fontSize: 14 }}>How much serving cost rises under this fault.</p>
                 </div>
 
                 <div className="card" style={{ padding: 14 }}>
@@ -973,14 +973,14 @@ export default function Sheet11ChaosPage() {
                   <div
                     className="num"
                     style={{
-                      fontFamily: "Fraunces, Georgia, serif",
+                      fontFamily: "Source Serif 4, Georgia, serif",
                       fontSize: 26,
-                      color: (deltas?.vram_delta_gb ?? 0) > 0 ? "#9b4019" : "#211a16",
+                      color: "var(--ink)",
                     }}
                   >
                     {formatSigned(deltas?.vram_delta_gb, " GB", 2)}
                   </div>
-                  <p style={{ fontSize: 12 }}>
+                  <p style={{ fontSize: 14 }}>
                     Safety status: <span className="mono">{deltas?.safety_verdict || "—"}</span>
                   </p>
                 </div>
@@ -1037,7 +1037,7 @@ export default function Sheet11ChaosPage() {
           <div
             className="sheet"
             data-testid="chaos-postmortem"
-            style={{ marginTop: 20, background: "var(--paper)" }}
+            style={{ marginTop: 20, background: "var(--card)" }}
           >
             <div
               style={{
@@ -1051,7 +1051,7 @@ export default function Sheet11ChaosPage() {
                 marginBottom: 12,
               }}
             >
-              <span className="mono" style={{ fontSize: 12, color: "#5e5045" }}>
+              <span className="mono" style={{ fontSize: 14, color: "var(--mute)" }}>
                 {chaos
                   ? `${chaos.fault_id}-postmortem-passport.md`
                   : "postmortem-passport.md"}
@@ -1064,7 +1064,7 @@ export default function Sheet11ChaosPage() {
               className="mono"
               style={{
                 margin: 0,
-                fontSize: 12.5,
+                fontSize: 14,
                 lineHeight: 1.55,
                 whiteSpace: "pre-wrap",
                 wordBreak: "break-word",

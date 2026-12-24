@@ -33,7 +33,7 @@ export function Accent({ text }: { text: string }) {
   );
 }
 
-/** Architectural drawing TitleBlock SVG stamp. */
+/** Architectural drawing title block, set in HTML so its text stays 14px and follows light and dark. */
 export function TitleBlock({
   sheet,
   title,
@@ -49,113 +49,16 @@ export function TitleBlock({
   status?: string;
   dark?: boolean;
 }) {
-  const stroke = dark ? "#e3b98f" : "#211a16";
-  const subStroke = dark ? "#726356" : "#dccfba";
-  const fg = dark ? "#fbf8f2" : "#211a16";
-  const muted = dark ? "#e3b98f" : "#5e5045";
-  const bg = dark ? "rgba(251,248,242,0.04)" : "#fbf8f2";
-
   return (
-    <div className="tb" aria-label={`Drawing title block ${sheet}: ${title}`}>
-      <svg
-        viewBox="0 0 380 86"
-        width="380"
-        height="86"
-        role="img"
-        style={{ display: "block", maxWidth: "100%", height: "auto" }}
-      >
-        <rect
-          x="1"
-          y="1"
-          width="378"
-          height="84"
-          rx="3"
-          fill={bg}
-          stroke={stroke}
-          strokeWidth="1.5"
-        />
-        <line x1="1" y1="30" x2="379" y2="30" stroke={subStroke} strokeWidth="1" />
-        <line x1="1" y1="58" x2="379" y2="58" stroke={subStroke} strokeWidth="1" />
-        <line x1="230" y1="1" x2="230" y2="85" stroke={subStroke} strokeWidth="1" />
-        <line x1="308" y1="30" x2="308" y2="85" stroke={subStroke} strokeWidth="1" />
-
-        <text
-          x="10"
-          y="19"
-          fill={muted}
-          fontFamily="JetBrains Mono, monospace"
-          fontSize="10"
-          letterSpacing="0.8"
-        >
-          PROMPT-TO-SILICON OS
-        </text>
-        <text
-          x="240"
-          y="19"
-          fill={muted}
-          fontFamily="JetBrains Mono, monospace"
-          fontSize="10"
-          fontWeight="500"
-        >
-          {sheet}
-        </text>
-
-        <text
-          x="10"
-          y="48"
-          fill={fg}
-          fontFamily="Fraunces, Georgia, serif"
-          fontSize="14"
-        >
-          {title.length > 29 ? `${title.slice(0, 28)}…` : title}
-        </text>
-        <text
-          x="240"
-          y="48"
-          fill={fg}
-          fontFamily="JetBrains Mono, monospace"
-          fontSize="10"
-        >
-          {rev}
-        </text>
-        <text
-          x="316"
-          y="48"
-          fill={fg}
-          fontFamily="JetBrains Mono, monospace"
-          fontSize="10"
-        >
-          {date}
-        </text>
-
-        <text
-          x="10"
-          y="75"
-          fill={muted}
-          fontFamily="JetBrains Mono, monospace"
-          fontSize="10"
-        >
-          STATUS: {status}
-        </text>
-        <text
-          x="240"
-          y="75"
-          fill={muted}
-          fontFamily="JetBrains Mono, monospace"
-          fontSize="10"
-        >
-          SCALE 1:1
-        </text>
-        <text
-          x="316"
-          y="75"
-          fill={muted}
-          fontFamily="JetBrains Mono, monospace"
-          fontSize="10"
-        >
-          SI / MS
-        </text>
-      </svg>
+    <div className={dark ? "tb tb-dark" : "tb"} aria-label={`Drawing title block ${sheet}: ${title}`} role="group">
+      <span className="tb-c tb-k">PROMPT-TO-SILICON OS</span>
+      <span className="tb-c tb-k tb-r">{sheet}</span>
+      <span className="tb-c tb-title">{title}</span>
+      <span className="tb-c tb-r tb-v">{rev}</span>
+      <span className="tb-c tb-v">{date}</span>
+      <span className="tb-c tb-k">STATUS: {status}</span>
+      <span className="tb-c tb-k tb-r">SCALE 1:1</span>
+      <span className="tb-c tb-k">SI / MS</span>
     </div>
   );
 }
@@ -174,12 +77,12 @@ export function Footer() {
       <div className="wrap">
         <div>
           <p className="eyebrow">Prompt-to-Silicon OS · Engineering Workspace</p>
-          <p style={{ margin: "8px 0 0", maxWidth: "56ch", color: "#ece4d5" }}>
+          <p style={{ margin: "8px 0 0", maxWidth: "56ch", color: "var(--on-dark-mute)" }}>
             Traces one request from network cable through small-model routing, split language-model
             serving, server-to-server links, and AI chip memory. Local runs are repeatable math
             simulations; live cluster tests remain unrun.
           </p>
-          <p className="mono" style={{ margin: "10px 0 0", fontSize: 12, color: "#e3b98f" }}>
+          <p className="mono" style={{ margin: "10px 0 0", fontSize: 14, color: "var(--peach)" }}>
             Provenance: SHA-256 linked receipts · hardware_validated: false · claims_allowed: false
           </p>
         </div>
@@ -363,7 +266,7 @@ export function Chrome({ children }: { children: React.ReactNode }) {
         >
           <div className="cmd-modal" data-testid="cmd-modal">
             <div className="cmd-head">
-              <span className="mono" style={{ fontSize: 12, color: "#5e5045" }}>
+              <span className="mono" style={{ fontSize: 14, color: "var(--mute)" }}>
                 ⌘K
               </span>
               <input
@@ -373,12 +276,12 @@ export function Chrome({ children }: { children: React.ReactNode }) {
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Jump to a sheet or search 144 research subtopics..."
                 aria-label="Search sheets and research subtopics"
-                style={{ border: 0, background: "transparent", minHeight: 34, padding: 0 }}
+                style={{ border: 0, background: "transparent", minHeight: 44, padding: 0 }}
               />
               <button
                 type="button"
                 className="toggle"
-                style={{ minHeight: 32, padding: "0 10px", fontSize: 12 }}
+                style={{ minHeight: 44, padding: "0 10px", fontSize: 14 }}
                 onClick={() => setCmdOpen(false)}
               >
                 ESC
@@ -386,7 +289,7 @@ export function Chrome({ children }: { children: React.ReactNode }) {
             </div>
             <ul className="cmd-list">
               {hits.length === 0 ? (
-                <li style={{ padding: "16px 12px", color: "#5e5045", fontSize: 14 }}>
+                <li style={{ padding: "16px 12px", color: "var(--mute)", fontSize: 14 }}>
                   No matching sheet or subtopic. Try &ldquo;memory&rdquo;, &ldquo;routing&rdquo;,
                   &ldquo;network&rdquo;, or &ldquo;safety&rdquo;.
                 </li>
@@ -400,7 +303,7 @@ export function Chrome({ children }: { children: React.ReactNode }) {
                     >
                       <div style={{ minWidth: 0 }}>
                         <div style={{ fontWeight: 500, fontSize: 14 }}>{h.title}</div>
-                        <div style={{ fontSize: 12, color: "#5e5045" }}>{h.subtitle}</div>
+                        <div style={{ fontSize: 14, color: "var(--mute)" }}>{h.subtitle}</div>
                       </div>
                       <span className="badge" style={{ flexShrink: 0 }}>
                         {h.kind}

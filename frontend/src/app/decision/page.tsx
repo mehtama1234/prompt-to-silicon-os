@@ -158,11 +158,11 @@ function PreflightRadarSvg({
     .map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`)
     .join(" ");
 
-  const accentStroke = allPass ? "#266541" : "#9b4019";
-  const accentFill = allPass ? "rgba(38, 101, 65, 0.22)" : "rgba(155, 64, 25, 0.22)";
+  const accentStroke = allPass ? "var(--ink)" : "var(--rust)";
+  const accentFill = allPass ? "color-mix(in srgb, var(--ink) 22%, transparent)" : "color-mix(in srgb, var(--rust) 22%, transparent)";
 
   return (
-    <svg
+    <div className="chart-frame" tabIndex={0} role="region" aria-label="Chart (scrolls sideways on a small screen)" style={{ ["--fw" as string]: "840px" }}><svg
       viewBox={`0 0 ${W} ${H}`}
       width={W}
       height={H}
@@ -177,8 +177,8 @@ function PreflightRadarSvg({
         width={W - 2}
         height={H - 2}
         rx="5"
-        fill="#fbf8f2"
-        stroke="#dccfba"
+        fill="var(--card)"
+        stroke="var(--line)"
         strokeWidth="1.25"
       />
 
@@ -186,23 +186,23 @@ function PreflightRadarSvg({
       <text
         x="16"
         y="24"
-        fill="#5e5045"
+        fill="var(--mute)"
         fontFamily="JetBrains Mono, monospace"
         fontSize="10"
         letterSpacing="0.8"
       >
         FIG 10.1 · 5-CHECK PRE-FLIGHT SCORECARD ({passedCount}/5 PASS)
       </text>
-      <line x1="16" y1="34" x2={W - 16} y2="34" stroke="#dccfba" strokeWidth="1" />
+      <line x1="16" y1="34" x2={W - 16} y2="34" stroke="var(--line)" strokeWidth="1" />
 
       {/* Concentric warm-sand pentagons */}
       {rings.map((ring) => (
         <polygon
           key={ring}
           points={ringPolygon(ring)}
-          fill={ring === 100 ? "#f4ede1" : ring === 60 ? "#ece4d5" : "none"}
+          fill={ring === 100 ? "var(--card)" : ring === 60 ? "var(--sand)" : "none"}
           fillOpacity={ring === 100 ? 0.55 : ring === 60 ? 0.45 : 0}
-          stroke="#dccfba"
+          stroke="var(--line)"
           strokeWidth={ring === 100 ? "1.4" : "1"}
           strokeDasharray={ring === 100 ? undefined : "3 3"}
         />
@@ -218,7 +218,7 @@ function PreflightRadarSvg({
             y1={cy}
             x2={tip.x}
             y2={tip.y}
-            stroke="#dccfba"
+            stroke="var(--line)"
             strokeWidth="1"
           />
         );
@@ -232,7 +232,7 @@ function PreflightRadarSvg({
             key={tick}
             x={pt.x + 5}
             y={pt.y + 3}
-            fill="#5e5045"
+            fill="var(--mute)"
             fontFamily="JetBrains Mono, monospace"
             fontSize="9"
           >
@@ -257,7 +257,7 @@ function PreflightRadarSvg({
           idx === 0 ? "middle" : idx === 1 || idx === 2 ? "start" : "end";
         const labelDx = idx === 0 ? 0 : idx === 1 || idx === 2 ? 6 : -6;
         const labelDy = idx === 0 ? -8 : idx === 2 || idx === 3 ? 12 : 2;
-        const dotColor = pt.ok ? "#266541" : "#a23026";
+        const dotColor = pt.ok ? "var(--ink)" : "var(--err)";
 
         return (
           <g key={pt.label}>
@@ -266,14 +266,14 @@ function PreflightRadarSvg({
               cy={pt.y}
               r="5"
               fill={dotColor}
-              stroke="#fbf8f2"
+              stroke="var(--card)"
               strokeWidth="1.5"
             />
             <text
               x={labelPt.x + labelDx}
               y={labelPt.y + labelDy}
               textAnchor={anchor}
-              fill="#211a16"
+              fill="var(--ink)"
               fontFamily="JetBrains Mono, monospace"
               fontSize="11"
               fontWeight="500"
@@ -295,15 +295,15 @@ function PreflightRadarSvg({
       })}
 
       {/* Center origin mark */}
-      <circle cx={cx} cy={cy} r="3" fill="#3a2e26" />
+      <circle cx={cx} cy={cy} r="3" fill="var(--espresso)" />
 
       {/* Bottom legend strip */}
-      <line x1="16" y1={H - 30} x2={W - 16} y2={H - 30} stroke="#dccfba" strokeWidth="1" />
+      <line x1="16" y1={H - 30} x2={W - 16} y2={H - 30} stroke="var(--line)" strokeWidth="1" />
       <rect x="16" y={H - 21} width="10" height="10" rx="2" fill={accentStroke} />
       <text
         x="32"
         y={H - 12}
-        fill="#5e5045"
+        fill="var(--mute)"
         fontFamily="JetBrains Mono, monospace"
         fontSize="10"
       >
@@ -311,7 +311,7 @@ function PreflightRadarSvg({
           ? "ALL 5 CHECKS PASS · READY FOR STAGED ROLLOUT"
           : "CHECK FAILED · RELEASE BLOCKED UNTIL FIXED"}
       </text>
-    </svg>
+    </svg></div>
   );
 }
 
@@ -383,7 +383,7 @@ export default function Sheet10DecisionPage() {
 
   return (
     <>
-      {/* Coffee-Cream-Espresso Sense-to-Silicon Dark-Ink Hero */}
+      {/* Dark-ink hero (house style) */}
       <section className="dk band band-tight">
         <div className="wrap">
           <div
@@ -435,7 +435,7 @@ export default function Sheet10DecisionPage() {
       <section className="band">
         <div className="wrap" style={{ display: "flex", flexDirection: "column", gap: 28 }}>
           {error && (
-            <div className="notice" style={{ borderColor: "#a23026", color: "#a23026" }}>
+            <div className="notice" style={{ borderColor: "var(--err)", color: "var(--err)" }}>
               <strong>Error:</strong> {error}
             </div>
           )}
@@ -450,7 +450,7 @@ export default function Sheet10DecisionPage() {
                 alignItems: "center",
                 gap: 14,
                 paddingBottom: 14,
-                borderBottom: "1px solid #dccfba",
+                borderBottom: "1px solid var(--line)",
               }}
             >
               <div>
@@ -660,10 +660,10 @@ export default function Sheet10DecisionPage() {
                 gap: 12,
                 marginTop: 18,
                 paddingTop: 14,
-                borderTop: "1px solid #dccfba",
+                borderTop: "1px solid var(--line)",
               }}
             >
-              <span className="mono" style={{ fontSize: 12, color: "#5e5045" }}>
+              <span className="mono" style={{ fontSize: 14, color: "var(--mute)" }}>
                 Chip: {params.gpu_tier} · Memory mode: {params.kv_compression_mode} · Views:{" "}
                 {params.num_views} · Target: {params.target_hz} Hz · Unmodeled bypass:{" "}
                 {Math.round(params.dark_matter_fraction * 100)}%
@@ -692,7 +692,7 @@ export default function Sheet10DecisionPage() {
                 alignItems: "center",
                 gap: 14,
                 paddingBottom: 16,
-                borderBottom: "1px solid #dccfba",
+                borderBottom: "1px solid var(--line)",
               }}
             >
               <div>
@@ -700,7 +700,7 @@ export default function Sheet10DecisionPage() {
                 <h2 style={{ fontSize: 26, marginTop: 4 }}>
                   {decision?.candidate_name || params.candidate_name}
                 </h2>
-                <p className="mono" style={{ fontSize: 12, color: "#5e5045", margin: "6px 0 0" }}>
+                <p className="mono" style={{ fontSize: 14, color: "var(--mute)", margin: "6px 0 0" }}>
                   Workspace: {decision?.workspace_id || params.workspace_id} · Checks Passed:{" "}
                   {decision ? `${decision.passed_invariants_count} / 5` : "—"}
                 </p>
@@ -740,12 +740,12 @@ export default function Sheet10DecisionPage() {
                 className="notice"
                 style={{
                   marginTop: 14,
-                  borderColor: "#a23026",
-                  background: "rgba(162, 48, 38, 0.06)",
-                  color: "#211a16",
+                  borderColor: "var(--err)",
+                  background: "var(--err-wash)",
+                  color: "var(--ink)",
                 }}
               >
-                <strong style={{ color: "#a23026" }}>Staged Rollout Blocked:</strong> Failing
+                <strong style={{ color: "var(--err)" }}>Staged Rollout Blocked:</strong> Failing
                 checks ({decision.failed_invariants.join(", ")}) must pass before starting{" "}
                 <code>SHADOW_0PCT</code>.
               </div>
@@ -754,7 +754,7 @@ export default function Sheet10DecisionPage() {
             {launchError && (
               <div
                 className="notice"
-                style={{ marginTop: 14, borderColor: "#a23026", color: "#a23026" }}
+                style={{ marginTop: 14, borderColor: "var(--err)", color: "var(--err)" }}
               >
                 <strong>Launch Error:</strong> {launchError}
               </div>
@@ -766,8 +766,8 @@ export default function Sheet10DecisionPage() {
                 data-testid="launched-rollout-banner"
                 style={{
                   marginTop: 14,
-                  borderColor: "#266541",
-                  background: "rgba(38, 101, 65, 0.08)",
+                  borderColor: "var(--ink)",
+                  background: "color-mix(in srgb, var(--ink) 8%, transparent)",
                   display: "flex",
                   flexWrap: "wrap",
                   justifyContent: "space-between",
@@ -776,10 +776,10 @@ export default function Sheet10DecisionPage() {
                 }}
               >
                 <div>
-                  <p className="eyebrow" style={{ color: "#266541" }}>
+                  <p className="eyebrow" style={{ color: "var(--ink)" }}>
                     Staged Rollout Created
                   </p>
-                  <p style={{ margin: "4px 0 0", color: "#211a16" }}>
+                  <p style={{ margin: "4px 0 0", color: "var(--ink)" }}>
                     <strong>{launchedRollout.rollout.name}</strong> initialized at{" "}
                     <code className="mono">{launchedRollout.rollout.stage}</code> (ID:{" "}
                     <code className="mono">{launchedRollout.rollout.id}</code>) with automatic
@@ -805,20 +805,20 @@ export default function Sheet10DecisionPage() {
 
             <div className="sheet" style={{ display: "flex", flexDirection: "column", gap: 16 }}>
               <div>
-                <p className="eyebrow" style={{ color: "#9b4019" }}>
+                <p className="eyebrow" style={{ color: "var(--rust)" }}>
                   Smallest Unblocking Test
                 </p>
                 <h3 style={{ marginTop: 6 }}>Next Physical or Safety Fix</h3>
                 <p
                   data-testid="preflight-unblocking-experiment"
-                  style={{ marginTop: 8, color: "#211a16" }}
+                  style={{ marginTop: 8, color: "var(--ink)" }}
                 >
                   {decision?.smallest_unblocking_experiment ||
                     "Run the pre-flight check to compute the smallest unblocking test."}
                 </p>
               </div>
 
-              <div style={{ borderTop: "1px solid #dccfba", paddingTop: 14 }}>
+              <div style={{ borderTop: "1px solid var(--line)", paddingTop: 14 }}>
                 <p className="eyebrow">Automatic Rollback Limits</p>
                 <div className="grid g2" style={{ marginTop: 10 }}>
                   <div className="card">
@@ -865,7 +865,7 @@ export default function Sheet10DecisionPage() {
             <div className="grid g3" style={{ marginTop: 18 }} data-testid="preflight-invariants-grid">
               {(decision?.invariants || []).map((inv) => {
                 const score = normalizeScore(inv.score_0_to_100);
-                const barColor = inv.ok ? "#266541" : "#a23026";
+                const barColor = inv.ok ? "var(--ink)" : "var(--err)";
                 return (
                   <article key={inv.name} className="card" data-testid="preflight-invariant-card">
                     <div
@@ -892,15 +892,15 @@ export default function Sheet10DecisionPage() {
                       }}
                     >
                       {Math.round(score)}
-                      <span style={{ fontSize: 14, color: "#5e5045" }}> / 100</span>
+                      <span style={{ fontSize: 14, color: "var(--mute)" }}> / 100</span>
                     </div>
 
                     <div
                       style={{
                         height: 8,
                         borderRadius: 4,
-                        background: "#ece4d5",
-                        border: "1px solid #dccfba",
+                        background: "var(--sand)",
+                        border: "1px solid var(--line)",
                         overflow: "hidden",
                         margin: "8px 0 10px",
                       }}
@@ -914,7 +914,7 @@ export default function Sheet10DecisionPage() {
                       />
                     </div>
 
-                    <p style={{ margin: 0, fontSize: 13.5, color: "#211a16" }}>{inv.summary}</p>
+                    <p style={{ margin: 0, fontSize: 14, color: "var(--ink)" }}>{inv.summary}</p>
                   </article>
                 );
               })}
@@ -931,9 +931,9 @@ export default function Sheet10DecisionPage() {
                 marginTop: 12,
                 padding: "12px 14px",
                 borderRadius: 6,
-                background: "#f4ede1",
-                border: "1px solid #dccfba",
-                fontSize: 12,
+                background: "var(--card)",
+                border: "1px solid var(--line)",
+                fontSize: 14,
                 display: "flex",
                 flexDirection: "column",
                 gap: 6,
@@ -941,19 +941,19 @@ export default function Sheet10DecisionPage() {
               }}
             >
               <div>
-                <span style={{ color: "#5e5045" }}>Receipt ID: </span>
+                <span style={{ color: "var(--mute)" }}>Receipt ID: </span>
                 <strong data-testid="preflight-receipt-id">{receiptId}</strong>
               </div>
               <div>
-                <span style={{ color: "#5e5045" }}>Digest: </span>
+                <span style={{ color: "var(--mute)" }}>Digest: </span>
                 <span data-testid="preflight-receipt-sha256">{receiptSha}</span>
               </div>
               <div>
-                <span style={{ color: "#5e5045" }}>Ledger Head: </span>
+                <span style={{ color: "var(--mute)" }}>Ledger Head: </span>
                 <span>{formatLedgerHead(response?.ledger_head)}</span>
               </div>
               <div>
-                <span style={{ color: "#5e5045" }}>Proven vs. Simulated: </span>
+                <span style={{ color: "var(--mute)" }}>Proven vs. Simulated: </span>
                 <span>
                   {decision?.review_status || "draft_awaiting_meaning_review"} ·
                   hardware_validated: {String(decision?.hardware_validated ?? false)} ·
@@ -961,7 +961,7 @@ export default function Sheet10DecisionPage() {
                 </span>
               </div>
             </div>
-            <p style={{ marginTop: 10, fontSize: 13, color: "#5e5045" }}>
+            <p style={{ marginTop: 10, fontSize: 14, color: "var(--mute)" }}>
               Every release check appends to the tamper-evident SHA-256 log. Inspect or verify the
               log on{" "}
               <Link href="/evidence" prefetch={false}>

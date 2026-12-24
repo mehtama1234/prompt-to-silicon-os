@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { Accent, TitleBlock } from "@/components/Chrome";
+import { HouseFigure } from "@/components/figures/HouseFigure";
 import {
   exportAuditBundle,
   getAuditChain,
@@ -239,8 +240,9 @@ export default function Sheet04EvidencePage() {
 
       <section className="band">
         <div className="wrap" style={{ display: "flex", flexDirection: "column", gap: 36 }}>
+          <HouseFigure name="evidence" />
           {error && (
-            <div className="notice" style={{ borderColor: "#a23026", color: "#a23026" }}>
+            <div className="notice" style={{ borderColor: "var(--err)", color: "var(--err)" }}>
               <strong>Error:</strong> {error}
             </div>
           )}
@@ -255,19 +257,19 @@ export default function Sheet04EvidencePage() {
                 alignItems: "flex-start",
                 gap: 16,
                 paddingBottom: 14,
-                borderBottom: "1px solid #dccfba",
+                borderBottom: "1px solid var(--line)",
               }}
             >
               <div>
                 <p className="eyebrow">Tamper-Evident Provenance</p>
                 <h2 style={{ fontSize: 26, marginTop: 4 }}>SHA-256 Hash-Chained Audit Ledger</h2>
-                <p style={{ margin: "6px 0 0", color: "#5e5045", fontSize: 14 }}>
+                <p style={{ margin: "6px 0 0", color: "var(--mute)", fontSize: 14 }}>
                   Entries recorded:{" "}
                   <strong className="num" data-testid="audit-entry-count">
                     {chain?.entries?.length ?? 0}
                   </strong>{" "}
                   · Head hash:{" "}
-                  <code style={{ fontSize: 12 }}>
+                  <code style={{ fontSize: 14 }}>
                     {chain?.head_hash ? `${chain.head_hash.slice(0, 20)}…` : "—"}
                   </code>
                 </p>
@@ -310,20 +312,20 @@ export default function Sheet04EvidencePage() {
                 marginTop: 12,
                 padding: "10px 12px",
                 borderRadius: 6,
-                background: "#f4ede1",
-                border: "1px solid #dccfba",
-                fontSize: 12,
-                color: "#5e5045",
+                background: "var(--card)",
+                border: "1px solid var(--line)",
+                fontSize: 14,
+                color: "var(--mute)",
                 wordBreak: "break-word",
               }}
             >
               Offline verification:{" "}
-              <code style={{ color: "#211a16" }}>
+              <code style={{ color: "var(--ink)" }}>
                 python3 scripts/verify_receipts.py --bundle{" "}
                 {exportFilename || "pts-audit-bundle.json"}
               </code>
               {exportFilename && (
-                <span style={{ color: "#266541", marginLeft: 8 }}>
+                <span style={{ color: "var(--ink)", marginLeft: 8 }}>
                   (Downloaded {exportFilename})
                 </span>
               )}
@@ -335,8 +337,8 @@ export default function Sheet04EvidencePage() {
                   marginTop: 16,
                   padding: "14px 16px",
                   borderRadius: 6,
-                  border: `1.5px solid ${verifyRes.valid ? "#266541" : "#a23026"}`,
-                  background: verifyRes.valid ? "#edf5ef" : "#fbeceb",
+                  border: `1.5px solid ${verifyRes.valid ? "var(--ink)" : "var(--err)"}`,
+                  background: verifyRes.valid ? "var(--sand)" : "var(--err-wash)",
                   display: "flex",
                   flexWrap: "wrap",
                   alignItems: "center",
@@ -351,9 +353,9 @@ export default function Sheet04EvidencePage() {
                       ? "VALID"
                       : `TAMPER DETECTED at entry #${verifyRes.first_broken_index ?? 0}`}
                   </span>
-                  <span style={{ fontSize: 14, color: "#211a16" }}>{verifyRes.reason}</span>
+                  <span style={{ fontSize: 14, color: "var(--ink)" }}>{verifyRes.reason}</span>
                 </div>
-                <span className="mono" style={{ fontSize: 12, color: "#5e5045" }}>
+                <span className="mono" style={{ fontSize: 14, color: "var(--mute)" }}>
                   Checked: {verifyRes.checked_count} entries
                 </span>
               </div>
@@ -377,13 +379,13 @@ export default function Sheet04EvidencePage() {
                       <td>
                         <span className="badge">{String(entry.receipt?.plane || "—")}</span>
                       </td>
-                      <td className="mono" style={{ fontSize: 12 }}>
+                      <td className="mono" style={{ fontSize: 14 }}>
                         {String(entry.receipt?.receipt_id || "—")}
                       </td>
-                      <td className="mono" style={{ fontSize: 12 }}>
+                      <td className="mono" style={{ fontSize: 14 }}>
                         {entry.entry_hash.slice(0, 20)}…
                       </td>
-                      <td className="mono" style={{ fontSize: 12, color: "#5e5045" }}>
+                      <td className="mono" style={{ fontSize: 14, color: "var(--mute)" }}>
                         {entry.prev_hash.slice(0, 14)}…
                       </td>
                     </tr>
@@ -403,7 +405,7 @@ export default function Sheet04EvidencePage() {
                 alignItems: "flex-start",
                 gap: 12,
                 paddingBottom: 14,
-                borderBottom: "1px solid #dccfba",
+                borderBottom: "1px solid var(--line)",
               }}
             >
               <div>
@@ -411,7 +413,7 @@ export default function Sheet04EvidencePage() {
                 <h2 style={{ fontSize: 26, marginTop: 4 }}>
                   Accept / Revise / Reject Audit Sign-Off
                 </h2>
-                <p style={{ margin: "6px 0 0", color: "#5e5045", fontSize: 14 }}>
+                <p style={{ margin: "6px 0 0", color: "var(--mute)", fontSize: 14 }}>
                   All drafts hold <code>claims_allowed: false</code> until a human reviewer records
                   an explicit meaning review decision against a pinned receipt.
                 </p>
@@ -435,7 +437,7 @@ export default function Sheet04EvidencePage() {
                 <label
                   htmlFor="review-receipt-select"
                   className="mono"
-                  style={{ fontSize: 12, color: "#5e5045", display: "block", marginBottom: 4 }}
+                  style={{ fontSize: 14, color: "var(--mute)", display: "block", marginBottom: 4 }}
                 >
                   Target Receipt
                 </label>
@@ -460,7 +462,7 @@ export default function Sheet04EvidencePage() {
                 <label
                   htmlFor="review-decision-select"
                   className="mono"
-                  style={{ fontSize: 12, color: "#5e5045", display: "block", marginBottom: 4 }}
+                  style={{ fontSize: 14, color: "var(--mute)", display: "block", marginBottom: 4 }}
                 >
                   Decision
                 </label>
@@ -479,7 +481,7 @@ export default function Sheet04EvidencePage() {
                 <label
                   htmlFor="review-role-input"
                   className="mono"
-                  style={{ fontSize: 12, color: "#5e5045", display: "block", marginBottom: 4 }}
+                  style={{ fontSize: 14, color: "var(--mute)", display: "block", marginBottom: 4 }}
                 >
                   Reviewer Role
                 </label>
@@ -496,7 +498,7 @@ export default function Sheet04EvidencePage() {
                 <label
                   htmlFor="review-note-input"
                   className="mono"
-                  style={{ fontSize: 12, color: "#5e5045", display: "block", marginBottom: 4 }}
+                  style={{ fontSize: 14, color: "var(--mute)", display: "block", marginBottom: 4 }}
                 >
                   Reviewer Note
                 </label>
@@ -519,7 +521,7 @@ export default function Sheet04EvidencePage() {
                   {submittingReview ? "Recording Decision…" : "Submit Meaning Review"}
                 </button>
                 {reviewStatusMsg && (
-                  <span className="mono" style={{ fontSize: 12, color: "#266541" }}>
+                  <span className="mono" style={{ fontSize: 14, color: "var(--ink)" }}>
                     {reviewStatusMsg}
                   </span>
                 )}
@@ -541,7 +543,7 @@ export default function Sheet04EvidencePage() {
                 <tbody>
                   {reviews.length === 0 ? (
                     <tr>
-                      <td colSpan={6} style={{ color: "#5e5045", fontSize: 13 }}>
+                      <td colSpan={6} style={{ color: "var(--mute)", fontSize: 14 }}>
                         No human meaning reviews recorded yet. Submit a decision above to append to
                         the review audit trail.
                       </td>
@@ -549,7 +551,7 @@ export default function Sheet04EvidencePage() {
                   ) : (
                     reviews.map((rev) => (
                       <tr key={rev.id}>
-                        <td className="mono" style={{ fontSize: 12 }}>
+                        <td className="mono" style={{ fontSize: 14 }}>
                           {rev.target_receipt_id}
                         </td>
                         <td>
@@ -565,12 +567,12 @@ export default function Sheet04EvidencePage() {
                             {rev.decision.toUpperCase()}
                           </span>
                         </td>
-                        <td className="mono" style={{ fontSize: 12 }}>
+                        <td className="mono" style={{ fontSize: 14 }}>
                           {String(rev.claims_allowed)}
                         </td>
                         <td>{rev.reviewer_role}</td>
                         <td>{rev.note}</td>
-                        <td className="mono" style={{ fontSize: 12, color: "#5e5045" }}>
+                        <td className="mono" style={{ fontSize: 14, color: "var(--mute)" }}>
                           {rev.created_at_utc}
                         </td>
                       </tr>
@@ -620,23 +622,23 @@ export default function Sheet04EvidencePage() {
                   <article key={lab.lab_id} className="card" data-testid="lab-card">
                     <div style={{ display: "flex", justifyContent: "space-between", gap: 8, flexWrap: "wrap" }}>
                       <span className="badge">{lab.plane_label}</span>
-                      <span className="mono" style={{ fontSize: 12, color: "#5e5045" }}>
+                      <span className="mono" style={{ fontSize: 14, color: "var(--mute)" }}>
                         {lab.lab_id}
                       </span>
                     </div>
                     <h3 style={{ fontSize: 19 }}>{lab.topic}</h3>
-                    <span className="badge rust" style={{ alignSelf: "flex-start" }}>
+                    <span className="badge" style={{ alignSelf: "flex-start" }}>
                       Limit: {lab.fundamental_limit}
                     </span>
 
                     <div
                       style={{
-                        background: "#f4ede1",
-                        border: "1px solid #dccfba",
+                        background: "var(--card)",
+                        border: "1px solid var(--line)",
                         borderRadius: 4,
                         padding: "8px 10px",
                         fontFamily: "JetBrains Mono, monospace",
-                        fontSize: 12,
+                        fontSize: 14,
                         display: "flex",
                         flexDirection: "column",
                         gap: 4,
@@ -649,15 +651,15 @@ export default function Sheet04EvidencePage() {
                             key={k}
                             style={{ display: "flex", justifyContent: "space-between", gap: 8 }}
                           >
-                            <span style={{ color: "#5e5045" }}>{k}:</span>
-                            <strong className="num" style={{ color: "#211a16" }}>
+                            <span style={{ color: "var(--mute)" }}>{k}:</span>
+                            <strong className="num" style={{ color: "var(--ink)" }}>
                               {formatMetricValue(v)}
                             </strong>
                           </div>
                         ))}
                     </div>
 
-                    <p style={{ fontSize: 14, color: "#211a16", marginTop: "auto" }}>
+                    <p style={{ fontSize: 14, color: "var(--ink)", marginTop: "auto" }}>
                       {lab.takeaway}
                     </p>
                   </article>

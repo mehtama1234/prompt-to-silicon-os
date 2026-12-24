@@ -152,37 +152,37 @@ const EVIDENCE_ROWS = [
 
 function SixLayerFlowSvg() {
   const nodes = [
-    { x: 16, y: 54, w: 120, title: "1. Request", sub: "Text or camera", accent: "#3a2e26" },
-    { x: 156, y: 54, w: 132, title: "2. Small Router", sub: "Over 70% cost cut", accent: "#9b4019" },
-    { x: 308, y: 54, w: 136, title: "3. Chip Memory", sub: "16-word pages", accent: "#9b4019" },
-    { x: 464, y: 54, w: 136, title: "4. Server Links", sub: "Queue & pause guard", accent: "#9a5a14" },
-    { x: 620, y: 54, w: 140, title: "5. 3D & Robot", sub: "100 ms frame cap", accent: "#9a5a14" },
-    { x: 780, y: 54, w: 140, title: "6. Safety Check", sub: "92.4 deg drift guard", accent: "#a23026" },
-    { x: 940, y: 54, w: 124, title: "Release Gate", sub: "GO or BLOCK", accent: "#266541" },
+    { x: 16, y: 54, w: 120, title: "1. Request", sub: "Text or camera", accent: "var(--espresso)" },
+    { x: 156, y: 54, w: 132, title: "2. Small Router", sub: "Over 70% cost cut", accent: "var(--rust)" },
+    { x: 308, y: 54, w: 136, title: "3. Chip Memory", sub: "16-word pages", accent: "var(--rust)" },
+    { x: 464, y: 54, w: 136, title: "4. Server Links", sub: "Queue & pause guard", accent: "var(--mute)" },
+    { x: 620, y: 54, w: 140, title: "5. 3D & Robot", sub: "100 ms frame cap", accent: "var(--mute)" },
+    { x: 780, y: 54, w: 140, title: "6. Safety Check", sub: "92.4 deg drift guard", accent: "var(--err)" },
+    { x: 940, y: 54, w: 124, title: "Release Gate", sub: "GO or BLOCK", accent: "var(--ink)" },
   ];
 
   return (
-    <svg
+    <div className="chart-frame" tabIndex={0} role="region" aria-label="Chart (scrolls sideways on a small screen)" style={{ ["--fw" as string]: "1512px" }}><svg
       viewBox="0 0 1080 190"
       role="img"
       aria-label="End-to-end 6-layer solution flow diagram from request to release verdict"
       style={{ width: "100%", height: "auto", display: "block" }}
       data-testid="whitepaper-flow-svg"
     >
-      <rect x="1" y="1" width="1078" height="188" rx="6" fill="#fbf8f2" stroke="#dccfba" strokeWidth="1.5" />
-      <text x="20" y="28" fill="#5e5045" fontFamily="JetBrains Mono, monospace" fontSize="11" fontWeight="500">
+      <rect x="1" y="1" width="1078" height="188" rx="6" fill="var(--card)" stroke="var(--line)" strokeWidth="1.5" />
+      <text x="20" y="28" fill="var(--mute)" fontFamily="JetBrains Mono, monospace" fontSize="11" fontWeight="500">
         FIG 01 · END-TO-END 6-LAYER SOLUTION FLOW (REQUEST TO RELEASE VERDICT)
       </text>
 
       {nodes.map((n, idx) => (
         <g key={n.title}>
-          <rect x={n.x} y={n.y} width={n.w} height="76" rx="5" fill="#f4ede1" stroke={n.accent} strokeWidth="1.6" />
+          <rect x={n.x} y={n.y} width={n.w} height="76" rx="5" fill="var(--card)" stroke={n.accent} strokeWidth="1.6" />
           <rect x={n.x} y={n.y} width={n.w} height="6" rx="2" fill={n.accent} />
           <text
             x={n.x + n.w / 2}
             y={n.y + 34}
             textAnchor="middle"
-            fill="#211a16"
+            fill="var(--ink)"
             fontFamily="Inter Tight, sans-serif"
             fontSize="13"
             fontWeight="500"
@@ -193,7 +193,7 @@ function SixLayerFlowSvg() {
             x={n.x + n.w / 2}
             y={n.y + 56}
             textAnchor="middle"
-            fill="#5e5045"
+            fill="var(--mute)"
             fontFamily="JetBrains Mono, monospace"
             fontSize="10"
           >
@@ -206,134 +206,134 @@ function SixLayerFlowSvg() {
                 y1={n.y + 38}
                 x2={nodes[idx + 1].x - 6}
                 y2={n.y + 38}
-                stroke="#3a2e26"
+                stroke="var(--espresso)"
                 strokeWidth="1.5"
               />
               <polygon
                 points={`${nodes[idx + 1].x - 2},${n.y + 38} ${nodes[idx + 1].x - 9},${n.y + 33} ${nodes[idx + 1].x - 9},${n.y + 43}`}
-                fill="#3a2e26"
+                fill="var(--espresso)"
               />
             </g>
           )}
         </g>
       ))}
 
-      <rect x="16" y="148" width="1048" height="26" rx="4" fill="#3a2e26" />
-      <text x="540" y="165" textAnchor="middle" fill="#e3b98f" fontFamily="JetBrains Mono, monospace" fontSize="11">
+      <rect x="16" y="148" width="1048" height="26" rx="4" fill="var(--espresso)" />
+      <text x="540" y="165" textAnchor="middle" fill="var(--peach)" fontFamily="JetBrains Mono, monospace" fontSize="11">
         EVERY STEP WRITES INPUTS + OUTPUTS TO A LINKED SHA-256 RECEIPT BEFORE RELEASE GATING
       </text>
-    </svg>
+    </svg></div>
   );
 }
 
 function ProductionArchitectureSvg() {
   return (
-    <svg
+    <div className="chart-frame" tabIndex={0} role="region" aria-label="Chart (scrolls sideways on a small screen)" style={{ ["--fw" as string]: "1680px" }}><svg
       viewBox="0 0 1080 270"
       role="img"
       aria-label="Production deployment and security architecture diagram"
       style={{ width: "100%", height: "auto", display: "block" }}
       data-testid="whitepaper-arch-svg"
     >
-      <rect x="1" y="1" width="1078" height="268" rx="6" fill="#fbf8f2" stroke="#dccfba" strokeWidth="1.5" />
-      <text x="20" y="28" fill="#5e5045" fontFamily="JetBrains Mono, monospace" fontSize="11" fontWeight="500">
+      <rect x="1" y="1" width="1078" height="268" rx="6" fill="var(--card)" stroke="var(--line)" strokeWidth="1.5" />
+      <text x="20" y="28" fill="var(--mute)" fontFamily="JetBrains Mono, monospace" fontSize="11" fontWeight="500">
         FIG 02 · PRODUCTION DEPLOYMENT &amp; SECURITY BOUNDARY (DOCKER COMPOSE + KUBERNETES)
       </text>
 
       {/* Public Zone */}
-      <rect x="18" y="46" width="180" height="196" rx="5" fill="#f4ede1" stroke="#dccfba" strokeWidth="1.5" />
-      <text x="108" y="68" textAnchor="middle" fill="#5e5045" fontFamily="JetBrains Mono, monospace" fontSize="10">
+      <rect x="18" y="46" width="180" height="196" rx="5" fill="var(--card)" stroke="var(--line)" strokeWidth="1.5" />
+      <text x="108" y="68" textAnchor="middle" fill="var(--mute)" fontFamily="JetBrains Mono, monospace" fontSize="10">
         PUBLIC BROWSER
       </text>
-      <rect x="34" y="88" width="148" height="72" rx="4" fill="#fbf8f2" stroke="#3a2e26" strokeWidth="1.5" />
-      <text x="108" y="116" textAnchor="middle" fill="#211a16" fontFamily="Inter Tight, sans-serif" fontSize="13" fontWeight="500">
+      <rect x="34" y="88" width="148" height="72" rx="4" fill="var(--card)" stroke="var(--espresso)" strokeWidth="1.5" />
+      <text x="108" y="116" textAnchor="middle" fill="var(--ink)" fontFamily="Inter Tight, sans-serif" fontSize="13" fontWeight="500">
         Operator Browser
       </text>
-      <text x="108" y="138" textAnchor="middle" fill="#5e5045" fontFamily="JetBrains Mono, monospace" fontSize="10">
+      <text x="108" y="138" textAnchor="middle" fill="var(--mute)" fontFamily="JetBrains Mono, monospace" fontSize="10">
         HTTPS :3000 only
       </text>
-      <text x="108" y="218" textAnchor="middle" fill="#9b4019" fontFamily="JetBrains Mono, monospace" fontSize="10">
+      <text x="108" y="218" textAnchor="middle" fill="var(--rust)" fontFamily="JetBrains Mono, monospace" fontSize="10">
         Backend never exposed
       </text>
 
       {/* Arrow 1 */}
-      <line x1="198" y1="124" x2="236" y2="124" stroke="#3a2e26" strokeWidth="1.8" />
-      <polygon points="242,124 233,119 233,129" fill="#3a2e26" />
+      <line x1="198" y1="124" x2="236" y2="124" stroke="var(--espresso)" strokeWidth="1.8" />
+      <polygon points="242,124 233,119 233,129" fill="var(--espresso)" />
 
       {/* Private Network Box */}
-      <rect x="246" y="46" width="816" height="196" rx="6" fill="#ece4d5" stroke="#3a2e26" strokeDasharray="5 4" strokeWidth="1.5" />
-      <text x="262" y="68" fill="#3a2e26" fontFamily="JetBrains Mono, monospace" fontSize="10" fontWeight="500">
+      <rect x="246" y="46" width="816" height="196" rx="6" fill="var(--sand)" stroke="var(--espresso)" strokeDasharray="5 4" strokeWidth="1.5" />
+      <text x="262" y="68" fill="var(--espresso)" fontFamily="JetBrains Mono, monospace" fontSize="10" fontWeight="500">
         PRIVATE INTERNAL CONTAINER NETWORK (NON-ROOT LINUX USERS)
       </text>
 
       {/* Frontend Container */}
-      <rect x="264" y="84" width="210" height="138" rx="5" fill="#fbf8f2" stroke="#9b4019" strokeWidth="1.6" />
-      <text x="369" y="108" textAnchor="middle" fill="#9b4019" fontFamily="JetBrains Mono, monospace" fontSize="10" fontWeight="500">
+      <rect x="264" y="84" width="210" height="138" rx="5" fill="var(--card)" stroke="var(--rust)" strokeWidth="1.6" />
+      <text x="369" y="108" textAnchor="middle" fill="var(--rust)" fontFamily="JetBrains Mono, monospace" fontSize="10" fontWeight="500">
         NON-ROOT FRONTEND
       </text>
-      <text x="369" y="130" textAnchor="middle" fill="#211a16" fontFamily="Inter Tight, sans-serif" fontSize="14" fontWeight="500">
+      <text x="369" y="130" textAnchor="middle" fill="var(--ink)" fontFamily="Inter Tight, sans-serif" fontSize="14" fontWeight="500">
         Next.js Runtime Proxy
       </text>
-      <text x="369" y="152" textAnchor="middle" fill="#5e5045" fontFamily="JetBrains Mono, monospace" fontSize="10">
+      <text x="369" y="152" textAnchor="middle" fill="var(--mute)" fontFamily="JetBrains Mono, monospace" fontSize="10">
         /api/v1/[...path]
       </text>
-      <text x="369" y="174" textAnchor="middle" fill="#5e5045" fontFamily="JetBrains Mono, monospace" fontSize="10">
+      <text x="369" y="174" textAnchor="middle" fill="var(--mute)" fontFamily="JetBrains Mono, monospace" fontSize="10">
         Forwards to PTS_BACKEND_URL
       </text>
-      <text x="369" y="196" textAnchor="middle" fill="#266541" fontFamily="JetBrains Mono, monospace" fontSize="10">
+      <text x="369" y="196" textAnchor="middle" fill="var(--ink)" fontFamily="JetBrains Mono, monospace" fontSize="10">
         HTTP Security Headers
       </text>
 
       {/* Arrow 2 */}
-      <line x1="474" y1="150" x2="514" y2="150" stroke="#3a2e26" strokeWidth="1.8" />
-      <polygon points="520,150 511,145 511,155" fill="#3a2e26" />
+      <line x1="474" y1="150" x2="514" y2="150" stroke="var(--espresso)" strokeWidth="1.8" />
+      <polygon points="520,150 511,145 511,155" fill="var(--espresso)" />
 
       {/* Backend Container */}
-      <rect x="524" y="84" width="244" height="138" rx="5" fill="#fbf8f2" stroke="#3a2e26" strokeWidth="1.6" />
-      <text x="646" y="108" textAnchor="middle" fill="#3a2e26" fontFamily="JetBrains Mono, monospace" fontSize="10" fontWeight="500">
+      <rect x="524" y="84" width="244" height="138" rx="5" fill="var(--card)" stroke="var(--espresso)" strokeWidth="1.6" />
+      <text x="646" y="108" textAnchor="middle" fill="var(--espresso)" fontFamily="JetBrains Mono, monospace" fontSize="10" fontWeight="500">
         NON-ROOT BACKEND (:8100)
       </text>
-      <text x="646" y="130" textAnchor="middle" fill="#211a16" fontFamily="Inter Tight, sans-serif" fontSize="14" fontWeight="500">
+      <text x="646" y="130" textAnchor="middle" fill="var(--ink)" fontFamily="Inter Tight, sans-serif" fontSize="14" fontWeight="500">
         FastAPI + 6-Layer Engines
       </text>
-      <text x="646" y="152" textAnchor="middle" fill="#9b4019" fontFamily="JetBrains Mono, monospace" fontSize="10">
+      <text x="646" y="152" textAnchor="middle" fill="var(--rust)" fontFamily="JetBrains Mono, monospace" fontSize="10">
         PTS_AUTH_MODE=token (401/200)
       </text>
-      <text x="646" y="174" textAnchor="middle" fill="#5e5045" fontFamily="JetBrains Mono, monospace" fontSize="10">
+      <text x="646" y="174" textAnchor="middle" fill="var(--mute)" fontFamily="JetBrains Mono, monospace" fontSize="10">
         workspace_id + X-Request-ID
       </text>
-      <text x="646" y="196" textAnchor="middle" fill="#266541" fontFamily="JetBrains Mono, monospace" fontSize="10">
+      <text x="646" y="196" textAnchor="middle" fill="var(--ink)" fontFamily="JetBrains Mono, monospace" fontSize="10">
         /health/live · /health/ready
       </text>
 
       {/* Arrow 3a & 3b */}
-      <line x1="768" y1="122" x2="812" y2="122" stroke="#3a2e26" strokeWidth="1.8" />
-      <polygon points="818,122 809,117 809,127" fill="#3a2e26" />
+      <line x1="768" y1="122" x2="812" y2="122" stroke="var(--espresso)" strokeWidth="1.8" />
+      <polygon points="818,122 809,117 809,127" fill="var(--espresso)" />
 
-      <line x1="768" y1="186" x2="812" y2="186" stroke="#3a2e26" strokeWidth="1.8" />
-      <polygon points="818,186 809,181 809,191" fill="#3a2e26" />
+      <line x1="768" y1="186" x2="812" y2="186" stroke="var(--espresso)" strokeWidth="1.8" />
+      <polygon points="818,186 809,181 809,191" fill="var(--espresso)" />
 
       {/* Storage Box */}
-      <rect x="822" y="84" width="224" height="66" rx="5" fill="#3a2e26" stroke="#3a2e26" strokeWidth="1.5" />
-      <text x="934" y="108" textAnchor="middle" fill="#e3b98f" fontFamily="JetBrains Mono, monospace" fontSize="10" fontWeight="500">
+      <rect x="822" y="84" width="224" height="66" rx="5" fill="var(--espresso)" stroke="var(--espresso)" strokeWidth="1.5" />
+      <text x="934" y="108" textAnchor="middle" fill="var(--peach)" fontFamily="JetBrains Mono, monospace" fontSize="10" fontWeight="500">
         SQLITE WAL LEDGER
       </text>
-      <text x="934" y="128" textAnchor="middle" fill="#fbf8f2" fontFamily="JetBrains Mono, monospace" fontSize="10">
+      <text x="934" y="128" textAnchor="middle" fill="var(--card)" fontFamily="JetBrains Mono, monospace" fontSize="10">
         Linked SHA-256 Hash Chain
       </text>
-      <text x="934" y="143" textAnchor="middle" fill="#ece4d5" fontFamily="JetBrains Mono, monospace" fontSize="9">
+      <text x="934" y="143" textAnchor="middle" fill="var(--sand)" fontFamily="JetBrains Mono, monospace" fontSize="9">
         1-byte edit fails verification
       </text>
 
       {/* Metrics Box */}
-      <rect x="822" y="160" width="224" height="62" rx="5" fill="#fbf8f2" stroke="#266541" strokeWidth="1.6" />
-      <text x="934" y="184" textAnchor="middle" fill="#266541" fontFamily="JetBrains Mono, monospace" fontSize="10" fontWeight="500">
+      <rect x="822" y="160" width="224" height="62" rx="5" fill="var(--card)" stroke="var(--ink)" strokeWidth="1.6" />
+      <text x="934" y="184" textAnchor="middle" fill="var(--ink)" fontFamily="JetBrains Mono, monospace" fontSize="10" fontWeight="500">
         PROMETHEUS /metrics
       </text>
-      <text x="934" y="204" textAnchor="middle" fill="#5e5045" fontFamily="JetBrains Mono, monospace" fontSize="10">
+      <text x="934" y="204" textAnchor="middle" fill="var(--mute)" fontFamily="JetBrains Mono, monospace" fontSize="10">
         105.8 RPS · 17.5 ms p50
       </text>
-    </svg>
+    </svg></div>
   );
 }
 
@@ -346,46 +346,46 @@ function RollbackControlLoopSvg() {
   ];
 
   return (
-    <svg
+    <div className="chart-frame" tabIndex={0} role="region" aria-label="Chart (scrolls sideways on a small screen)" style={{ ["--fw" as string]: "1680px" }}><svg
       viewBox="0 0 1080 240"
       role="img"
       aria-label="Pre-flight 5-check gate and 4-stage canary rollout with automatic rollback loop"
       style={{ width: "100%", height: "auto", display: "block" }}
       data-testid="whitepaper-rollout-svg"
     >
-      <rect x="1" y="1" width="1078" height="238" rx="6" fill="#fbf8f2" stroke="#dccfba" strokeWidth="1.5" />
-      <text x="20" y="28" fill="#5e5045" fontFamily="JetBrains Mono, monospace" fontSize="11" fontWeight="500">
+      <rect x="1" y="1" width="1078" height="238" rx="6" fill="var(--card)" stroke="var(--line)" strokeWidth="1.5" />
+      <text x="20" y="28" fill="var(--mute)" fontFamily="JetBrains Mono, monospace" fontSize="11" fontWeight="500">
         FIG 03 · 5-CHECK PRE-FLIGHT GATE &amp; AUTOMATIC ROLLBACK CONTROL LOOP
       </text>
 
       {/* Gate Box */}
-      <rect x="20" y="54" width="194" height="92" rx="5" fill="#3a2e26" stroke="#3a2e26" strokeWidth="1.5" />
-      <text x="117" y="78" textAnchor="middle" fill="#e3b98f" fontFamily="JetBrains Mono, monospace" fontSize="10" fontWeight="500">
+      <rect x="20" y="54" width="194" height="92" rx="5" fill="var(--espresso)" stroke="var(--espresso)" strokeWidth="1.5" />
+      <text x="117" y="78" textAnchor="middle" fill="var(--peach)" fontFamily="JetBrains Mono, monospace" fontSize="10" fontWeight="500">
         5-CHECK PRE-FLIGHT
       </text>
-      <text x="117" y="100" textAnchor="middle" fill="#fbf8f2" fontFamily="Inter Tight, sans-serif" fontSize="13">
+      <text x="117" y="100" textAnchor="middle" fill="var(--card)" fontFamily="Inter Tight, sans-serif" fontSize="13">
         Wait · Network · 3D/Robot
       </text>
-      <text x="117" y="119" textAnchor="middle" fill="#fbf8f2" fontFamily="Inter Tight, sans-serif" fontSize="13">
+      <text x="117" y="119" textAnchor="middle" fill="var(--card)" fontFamily="Inter Tight, sans-serif" fontSize="13">
         Safety Drift · Hash Chain
       </text>
-      <text x="117" y="137" textAnchor="middle" fill="#e3b98f" fontFamily="JetBrains Mono, monospace" fontSize="9">
+      <text x="117" y="137" textAnchor="middle" fill="var(--peach)" fontFamily="JetBrains Mono, monospace" fontSize="9">
         Any failure locks launch
       </text>
 
       {/* Arrow into Stage 1 */}
-      <line x1="214" y1="92" x2="242" y2="92" stroke="#266541" strokeWidth="2" />
-      <polygon points="248,92 239,87 239,97" fill="#266541" />
+      <line x1="214" y1="92" x2="242" y2="92" stroke="var(--ink)" strokeWidth="2" />
+      <polygon points="248,92 239,87 239,97" fill="var(--ink)" />
 
       {/* 4 Rollout Stages */}
       {stages.map((st, idx) => (
         <g key={st.label}>
-          <rect x={st.x} y="62" width="150" height="62" rx="5" fill="#edf5ef" stroke="#266541" strokeWidth="1.6" />
+          <rect x={st.x} y="62" width="150" height="62" rx="5" fill="var(--sand)" stroke="var(--ink)" strokeWidth="1.6" />
           <text
             x={st.x + 75}
             y="88"
             textAnchor="middle"
-            fill="#211a16"
+            fill="var(--ink)"
             fontFamily="Inter Tight, sans-serif"
             fontSize="14"
             fontWeight="500"
@@ -396,7 +396,7 @@ function RollbackControlLoopSvg() {
             x={st.x + 75}
             y="109"
             textAnchor="middle"
-            fill="#266541"
+            fill="var(--ink)"
             fontFamily="JetBrains Mono, monospace"
             fontSize="10"
           >
@@ -404,10 +404,10 @@ function RollbackControlLoopSvg() {
           </text>
           {idx < stages.length - 1 && (
             <g>
-              <line x1={st.x + 150} y1="92" x2={stages[idx + 1].x - 6} y2="92" stroke="#266541" strokeWidth="1.8" />
+              <line x1={st.x + 150} y1="92" x2={stages[idx + 1].x - 6} y2="92" stroke="var(--ink)" strokeWidth="1.8" />
               <polygon
                 points={`${stages[idx + 1].x},${92} ${stages[idx + 1].x - 8},${87} ${stages[idx + 1].x - 8},${97}`}
-                fill="#266541"
+                fill="var(--ink)"
               />
             </g>
           )}
@@ -415,37 +415,37 @@ function RollbackControlLoopSvg() {
       ))}
 
       {/* Calibration Box */}
-      <rect x="970" y="54" width="92" height="92" rx="5" fill="#f4ede1" stroke="#9b4019" strokeWidth="1.5" />
-      <text x="1016" y="88" textAnchor="middle" fill="#9b4019" fontFamily="JetBrains Mono, monospace" fontSize="10" fontWeight="500">
+      <rect x="970" y="54" width="92" height="92" rx="5" fill="var(--card)" stroke="var(--rust)" strokeWidth="1.5" />
+      <text x="1016" y="88" textAnchor="middle" fill="var(--rust)" fontFamily="JetBrains Mono, monospace" fontSize="10" fontWeight="500">
         CALIBRATE
       </text>
-      <text x="1016" y="108" textAnchor="middle" fill="#211a16" fontFamily="Inter Tight, sans-serif" fontSize="11">
+      <text x="1016" y="108" textAnchor="middle" fill="var(--ink)" fontFamily="Inter Tight, sans-serif" fontSize="11">
         15% drift
       </text>
-      <text x="1016" y="124" textAnchor="middle" fill="#211a16" fontFamily="Inter Tight, sans-serif" fontSize="11">
+      <text x="1016" y="124" textAnchor="middle" fill="var(--ink)" fontFamily="Inter Tight, sans-serif" fontSize="11">
         band check
       </text>
-      <line x1="950" y1="92" x2="964" y2="92" stroke="#9b4019" strokeWidth="1.8" />
-      <polygon points="970,92 962,87 962,97" fill="#9b4019" />
+      <line x1="950" y1="92" x2="964" y2="92" stroke="var(--rust)" strokeWidth="1.8" />
+      <polygon points="970,92 962,87 962,97" fill="var(--rust)" />
 
       {/* Auto-Rollback Path */}
       <path
         d="M 691 124 L 691 190 L 323 190 L 323 130"
         fill="none"
-        stroke="#a23026"
+        stroke="var(--err)"
         strokeWidth="2"
         strokeDasharray="6 4"
       />
-      <polygon points="323,124 318,133 328,133" fill="#a23026" />
-      <rect x="380" y="172" width="260" height="34" rx="4" fill="#fbeceb" stroke="#a23026" strokeWidth="1.4" />
-      <text x="510" y="193" textAnchor="middle" fill="#a23026" fontFamily="JetBrains Mono, monospace" fontSize="11" fontWeight="500">
+      <polygon points="323,124 318,133 328,133" fill="var(--err)" />
+      <rect x="380" y="172" width="260" height="34" rx="4" fill="var(--err-wash)" stroke="var(--err)" strokeWidth="1.4" />
+      <text x="510" y="193" textAnchor="middle" fill="var(--err)" fontFamily="JetBrains Mono, monospace" fontSize="11" fontWeight="500">
         LIMIT BREACH -&gt; AUTO-ROLLBACK + REPORT
       </text>
 
-      <text x="20" y="220" fill="#5e5045" fontFamily="JetBrains Mono, monospace" fontSize="10">
+      <text x="20" y="220" fill="var(--mute)" fontFamily="JetBrains Mono, monospace" fontSize="10">
         Every promotion, breach, and revert writes a signed SHA-256 entry and Markdown/JSON report.
       </text>
-    </svg>
+    </svg></div>
   );
 }
 
@@ -462,15 +462,15 @@ function EvidenceBoundarySvg() {
   ];
 
   return (
-    <svg
+    <div className="chart-frame" tabIndex={0} role="region" aria-label="Chart (scrolls sideways on a small screen)" style={{ ["--fw" as string]: "1375px" }}><svg
       viewBox="0 0 1080 310"
       role="img"
       aria-label="Verified software checks versus unrun live hardware and human review gates"
       style={{ width: "100%", height: "auto", display: "block" }}
       data-testid="whitepaper-evidence-svg"
     >
-      <rect x="1" y="1" width="1078" height="308" rx="6" fill="#fbf8f2" stroke="#dccfba" strokeWidth="1.5" />
-      <text x="20" y="28" fill="#5e5045" fontFamily="JetBrains Mono, monospace" fontSize="11" fontWeight="500">
+      <rect x="1" y="1" width="1078" height="308" rx="6" fill="var(--card)" stroke="var(--line)" strokeWidth="1.5" />
+      <text x="20" y="28" fill="var(--mute)" fontFamily="JetBrains Mono, monospace" fontSize="11" fontWeight="500">
         FIG 05 · VERIFIED SOFTWARE CHECKS VS. UNRUN LIVE HARDWARE &amp; HUMAN GATES
       </text>
 
@@ -479,7 +479,7 @@ function EvidenceBoundarySvg() {
         const barW = 460;
         return (
           <g key={b.label}>
-            <text x="22" y={y + 15} fill="#211a16" fontFamily="Inter Tight, sans-serif" fontSize="13">
+            <text x="22" y={y + 15} fill="var(--ink)" fontFamily="Inter Tight, sans-serif" fontSize="13">
               {b.label}
             </text>
             <rect
@@ -488,18 +488,18 @@ function EvidenceBoundarySvg() {
               width={barW}
               height="18"
               rx="3"
-              fill={b.verified ? "#edf5ef" : "#f4ede1"}
-              stroke={b.verified ? "#266541" : "#8f7d69"}
+              fill={b.verified ? "var(--sand)" : "var(--card)"}
+              stroke={b.verified ? "var(--ink)" : "var(--mute)"}
               strokeDasharray={b.verified ? undefined : "4 3"}
               strokeWidth="1.2"
             />
             {b.pct > 0 && (
-              <rect x="265" y={y + 2} width={barW} height="18" rx="3" fill="#266541" />
+              <rect x="265" y={y + 2} width={barW} height="18" rx="3" fill="var(--ink)" />
             )}
             <text
               x="742"
               y={y + 15}
-              fill={b.verified ? "#266541" : "#9b4019"}
+              fill={b.verified ? "var(--ink)" : "var(--rust)"}
               fontFamily="JetBrains Mono, monospace"
               fontSize="11"
               fontWeight="500"
@@ -509,7 +509,7 @@ function EvidenceBoundarySvg() {
           </g>
         );
       })}
-    </svg>
+    </svg></div>
   );
 }
 
@@ -517,9 +517,9 @@ function HorizonOutlookSvg() {
   const milestones = [
     {
       x: 20,
-      headerBg: "#3a2e26",
-      headerFg: "#e3b98f",
-      border: "#3a2e26",
+      headerBg: "var(--espresso)",
+      headerFg: "var(--peach)",
+      border: "var(--espresso)",
       era: "2026 · TODAY",
       lines: [
         "Split prompt & write pools",
@@ -530,9 +530,9 @@ function HorizonOutlookSvg() {
     },
     {
       x: 380,
-      headerBg: "#9b4019",
-      headerFg: "#fbf8f2",
-      border: "#9b4019",
+      headerBg: "var(--rust)",
+      headerFg: "var(--card)",
+      border: "var(--rust)",
       era: "2028 · NEAR TERM",
       lines: [
         "Faster stacked chip memory",
@@ -543,9 +543,9 @@ function HorizonOutlookSvg() {
     },
     {
       x: 740,
-      headerBg: "#266541",
-      headerFg: "#fbf8f2",
-      border: "#266541",
+      headerBg: "var(--ink)",
+      headerFg: "var(--card)",
+      border: "var(--ink)",
       era: "2031 · MATURE",
       lines: [
         "Low-precision weights default",
@@ -559,7 +559,7 @@ function HorizonOutlookSvg() {
   const opps = [
     {
       x: 20,
-      accent: "#9b4019",
+      accent: "var(--rust)",
       title: "1. Coupled Serving Gate",
       buyer: "Buyer: Cloud AI platform teams",
       impact: "Cuts >70% spend & tail wait",
@@ -567,7 +567,7 @@ function HorizonOutlookSvg() {
     },
     {
       x: 284,
-      accent: "#9b4019",
+      accent: "var(--rust)",
       title: "2. Switch Queue Verifier",
       buyer: "Buyer: Data-center net ops",
       impact: "Blocks rack pause storms",
@@ -575,7 +575,7 @@ function HorizonOutlookSvg() {
     },
     {
       x: 548,
-      accent: "#3a2e26",
+      accent: "var(--espresso)",
       title: "3. Edge 3D & Robot Audit",
       buyer: "Buyer: Robotics & vehicle teams",
       impact: "Enforces 100 ms & memory caps",
@@ -583,7 +583,7 @@ function HorizonOutlookSvg() {
     },
     {
       x: 812,
-      accent: "#266541",
+      accent: "var(--ink)",
       title: "4. Safety Receipt Ledger",
       buyer: "Buyer: Regulated enterprises",
       impact: "Catches drift + proves config",
@@ -592,43 +592,43 @@ function HorizonOutlookSvg() {
   ];
 
   return (
-    <svg
+    <div className="chart-frame" tabIndex={0} role="region" aria-label="Chart (scrolls sideways on a small screen)" style={{ ["--fw" as string]: "1512px" }}><svg
       viewBox="0 0 1080 420"
       role="img"
       aria-label="2026 to 2028 to 2031 Horizon and Commercial Opportunity Map for Prompt-to-Silicon OS"
       style={{ width: "100%", height: "auto", display: "block" }}
       data-testid="whitepaper-horizon-svg"
     >
-      <rect x="1" y="1" width="1078" height="418" rx="6" fill="#fbf8f2" stroke="#dccfba" strokeWidth="1.5" />
-      <text x="20" y="28" fill="#5e5045" fontFamily="JetBrains Mono, monospace" fontSize="11" fontWeight="500">
+      <rect x="1" y="1" width="1078" height="418" rx="6" fill="var(--card)" stroke="var(--line)" strokeWidth="1.5" />
+      <text x="20" y="28" fill="var(--mute)" fontFamily="JetBrains Mono, monospace" fontSize="11" fontWeight="500">
         FIG 04 · [3-5 YEAR OUTLOOK] 2026 -&gt; 2028 -&gt; 2031 HORIZON &amp; COMMERCIAL OPPORTUNITY MAP
       </text>
 
       {milestones.map((m, idx) => (
         <g key={m.era}>
-          <rect x={m.x} y="46" width="320" height="126" rx="5" fill="#f4ede1" stroke={m.border} strokeWidth="1.5" />
+          <rect x={m.x} y="46" width="320" height="126" rx="5" fill="var(--card)" stroke={m.border} strokeWidth="1.5" />
           <rect x={m.x} y="46" width="320" height="28" rx="4" fill={m.headerBg} />
           <text x={m.x + 160} y="64" textAnchor="middle" fill={m.headerFg} fontFamily="JetBrains Mono, monospace" fontSize="11" fontWeight="600">
             {m.era}
           </text>
-          <text x={m.x + 16} y="95" fill="#211a16" fontFamily="Inter Tight, sans-serif" fontSize="12.5">
+          <text x={m.x + 16} y="95" fill="var(--ink)" fontFamily="Inter Tight, sans-serif" fontSize="12.5">
             • {m.lines[0]}
           </text>
-          <text x={m.x + 16} y="116" fill="#211a16" fontFamily="Inter Tight, sans-serif" fontSize="12.5">
+          <text x={m.x + 16} y="116" fill="var(--ink)" fontFamily="Inter Tight, sans-serif" fontSize="12.5">
             • {m.lines[1]}
           </text>
-          <text x={m.x + 16} y="137" fill="#211a16" fontFamily="Inter Tight, sans-serif" fontSize="12.5">
+          <text x={m.x + 16} y="137" fill="var(--ink)" fontFamily="Inter Tight, sans-serif" fontSize="12.5">
             • {m.lines[2]}
           </text>
-          <text x={m.x + 16} y="160" fill="#5e5045" fontFamily="JetBrains Mono, monospace" fontSize="10">
+          <text x={m.x + 16} y="160" fill="var(--mute)" fontFamily="JetBrains Mono, monospace" fontSize="10">
             {m.foot}
           </text>
           {idx < milestones.length - 1 && (
             <g>
-              <line x1={m.x + 320} y1="109" x2={milestones[idx + 1].x - 8} y2="109" stroke="#3a2e26" strokeWidth="2" />
+              <line x1={m.x + 320} y1="109" x2={milestones[idx + 1].x - 8} y2="109" stroke="var(--espresso)" strokeWidth="2" />
               <polygon
                 points={`${milestones[idx + 1].x - 2},109 ${milestones[idx + 1].x - 11},103 ${milestones[idx + 1].x - 11},115`}
-                fill="#3a2e26"
+                fill="var(--espresso)"
               />
             </g>
           )}
@@ -636,36 +636,36 @@ function HorizonOutlookSvg() {
       ))}
 
       {/* Hard Physical & Math Walls Strip */}
-      <rect x="20" y="190" width="1040" height="54" rx="5" fill="#f4ede1" stroke="#9b4019" strokeWidth="1.5" />
-      <rect x="20" y="190" width="8" height="54" rx="2" fill="#9b4019" />
-      <text x="42" y="211" fill="#9b4019" fontFamily="JetBrains Mono, monospace" fontSize="11" fontWeight="600">
+      <rect x="20" y="190" width="1040" height="54" rx="5" fill="var(--card)" stroke="var(--rust)" strokeWidth="1.5" />
+      <rect x="20" y="190" width="8" height="54" rx="2" fill="var(--rust)" />
+      <text x="42" y="211" fill="var(--rust)" fontFamily="JetBrains Mono, monospace" fontSize="11" fontWeight="600">
         PHYSICAL &amp; MATHEMATICAL WALLS THAT REMAIN THROUGH 2031
       </text>
-      <text x="42" y="232" fill="#211a16" fontFamily="Inter Tight, sans-serif" fontSize="12.5">
+      <text x="42" y="232" fill="var(--ink)" fontFamily="Inter Tight, sans-serif" fontSize="12.5">
         Multi-layer coupling · Switch queue buildup · 100 ms robot timing wall · Frozen-monitor rotation evasion
       </text>
 
       {/* Commercial Opportunity Cards */}
       {opps.map((o) => (
         <g key={o.title}>
-          <rect x={o.x} y="262" width="248" height="136" rx="5" fill="#f4ede1" stroke={o.accent} strokeWidth="1.5" />
+          <rect x={o.x} y="262" width="248" height="136" rx="5" fill="var(--card)" stroke={o.accent} strokeWidth="1.5" />
           <rect x={o.x} y="262" width="248" height="6" rx="2" fill={o.accent} />
-          <text x={o.x + 14} y="290" fill="#211a16" fontFamily="Inter Tight, sans-serif" fontSize="13" fontWeight="600">
+          <text x={o.x + 14} y="290" fill="var(--ink)" fontFamily="Inter Tight, sans-serif" fontSize="13" fontWeight="600">
             {o.title}
           </text>
-          <text x={o.x + 14} y="314" fill="#5e5045" fontFamily="Inter Tight, sans-serif" fontSize="11.5">
+          <text x={o.x + 14} y="314" fill="var(--mute)" fontFamily="Inter Tight, sans-serif" fontSize="11.5">
             {o.buyer}
           </text>
-          <text x={o.x + 14} y="336" fill="#211a16" fontFamily="Inter Tight, sans-serif" fontSize="11.5">
+          <text x={o.x + 14} y="336" fill="var(--ink)" fontFamily="Inter Tight, sans-serif" fontSize="11.5">
             {o.impact}
           </text>
-          <rect x={o.x + 14} y="354" width="220" height="28" rx="4" fill="#3a2e26" />
-          <text x={o.x + 124} y="372" textAnchor="middle" fill="#e3b98f" fontFamily="JetBrains Mono, monospace" fontSize="10">
+          <rect x={o.x + 14} y="354" width="220" height="28" rx="4" fill="var(--espresso)" />
+          <text x={o.x + 124} y="372" textAnchor="middle" fill="var(--peach)" fontFamily="JetBrains Mono, monospace" fontSize="10">
             {o.model}
           </text>
         </g>
       ))}
-    </svg>
+    </svg></div>
   );
 }
 
@@ -740,7 +740,7 @@ export default function WhitepaperPage() {
             </div>
             <div className="kpi-card">
               <p className="eyebrow">Live Cluster Gate</p>
-              <p className="kpi-val num" style={{ color: "#e3b98f" }}>
+              <p className="kpi-val num" style={{ color: "var(--peach)" }}>
                 NOT_RUN
               </p>
               <p className="kpi-sub">hardware_validated: false · claims_allowed: false</p>
@@ -757,7 +757,7 @@ export default function WhitepaperPage() {
               gap: 10,
               marginTop: 24,
               paddingTop: 18,
-              borderTop: "1px solid #54493f",
+              borderTop: "1px solid var(--line-strong)",
             }}
           >
             {SECTIONS.map((s) => (
@@ -766,9 +766,12 @@ export default function WhitepaperPage() {
                 href={`#${s.id}`}
                 className="mono"
                 style={{
-                  fontSize: 12,
+                  fontSize: 14,
                   padding: "6px 10px",
-                  border: "1px solid #726356",
+                  minHeight: 44,
+                  display: "inline-flex",
+                  alignItems: "center",
+                  border: "1px solid var(--line-strong)",
                   borderRadius: 4,
                   textDecoration: "none",
                 }}
@@ -882,7 +885,7 @@ export default function WhitepaperPage() {
                   <strong>Solution modeled:</strong> {layer.solution}
                 </p>
                 <div className="notice falsifier" style={{ marginTop: 4, padding: "10px 12px" }}>
-                  <p style={{ fontSize: 13, color: "#211a16" }}>
+                  <p style={{ fontSize: 14, color: "var(--ink)" }}>
                     <strong>Disproof test:</strong> {layer.disproof}
                   </p>
                 </div>
@@ -1188,7 +1191,7 @@ export default function WhitepaperPage() {
                     <td>
                       <span className={`badge ${row.ok ? "ok" : "warn"}`}>{row.status}</span>
                     </td>
-                    <td className="mono" style={{ fontSize: 12 }}>
+                    <td className="mono" style={{ fontSize: 14 }}>
                       {row.detail}
                     </td>
                   </tr>

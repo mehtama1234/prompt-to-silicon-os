@@ -1,5 +1,9 @@
 import type { Metadata } from "next";
-import "./s2s.css";
+import "../house-kit/fonts.css";
+import "../house-kit/tokens.css";
+import "../house-kit/components.css";
+import "../house-kit/drawkit/drawkit.css";
+import "./house.css";
 import { Chrome } from "@/components/Chrome";
 
 export const metadata: Metadata = {

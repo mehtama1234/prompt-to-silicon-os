@@ -29,10 +29,10 @@ function Slide01Visual() {
     { label: "3. Server Network Link", ms: 42, w: 72, color: "#c98b5b" },
     { label: "4. Live 3D Scene Update", ms: 34, w: 58, color: "#b66838" },
     { label: "5. Robot Video Control", ms: 68, w: 112, color: "#9b4019" },
-    { label: "6. Internal Safety Check", ms: 12, w: 24, color: "#5fa87c" },
+    { label: "6. Internal Safety Check", ms: 12, w: 24, color: "#cdbfad" },
   ];
   return (
-    <svg
+    <div className="chart-frame" tabIndex={0} role="region" aria-label="Chart (scrolls sideways on a small screen)" style={{ ["--fw" as string]: "784px" }}><svg
       viewBox="0 0 560 226"
       style={{ width: "100%", height: "auto", display: "block" }}
       role="img"
@@ -73,13 +73,13 @@ function Slide01Visual() {
       <text x="444" y="222" fill="#e3b98f" fontSize="10" fontFamily="JetBrains Mono, monospace">
         180 ms
       </text>
-    </svg>
+    </svg></div>
   );
 }
 
 function Slide02Visual() {
   return (
-    <svg
+    <div className="chart-frame" tabIndex={0} role="region" aria-label="Chart (scrolls sideways on a small screen)" style={{ ["--fw" as string]: "713px" }}><svg
       viewBox="0 0 560 218"
       style={{ width: "100%", height: "auto", display: "block" }}
       role="img"
@@ -101,8 +101,8 @@ function Slide02Visual() {
         Math units busy
       </text>
       <rect x="30" y="113" width="220" height="18" rx="3" fill="#ece4d5" />
-      <rect x="30" y="113" width="204" height="18" rx="3" fill="#266541" />
-      <text x="236" y="126" fill="#266541" fontSize="11" fontFamily="JetBrains Mono, monospace">
+      <rect x="30" y="113" width="204" height="18" rx="3" fill="#cdbfad" />
+      <text x="236" y="126" fill="#cdbfad" fontSize="11" fontFamily="JetBrains Mono, monospace">
         93%
       </text>
       <text x="30" y="152" fill="#5e5045" fontSize="11" fontFamily="JetBrains Mono, monospace">
@@ -113,7 +113,7 @@ function Slide02Visual() {
       <text x="112" y="172" fill="#3a2e26" fontSize="11" fontFamily="JetBrains Mono, monospace">
         35%
       </text>
-      <text x="30" y="194" fill="#266541" fontSize="11" fontFamily="JetBrains Mono, monospace">
+      <text x="30" y="194" fill="#cdbfad" fontSize="11" fontFamily="JetBrains Mono, monospace">
         Limit: Chip math speed
       </text>
 
@@ -144,13 +144,13 @@ function Slide02Visual() {
       <text x="304" y="194" fill="#9b4019" fontSize="11" fontFamily="JetBrains Mono, monospace">
         Limit: Chip memory read speed
       </text>
-    </svg>
+    </svg></div>
   );
 }
 
 function Slide03Visual() {
   return (
-    <svg
+    <div className="chart-frame" tabIndex={0} role="region" aria-label="Chart (scrolls sideways on a small screen)" style={{ ["--fw" as string]: "784px" }}><svg
       viewBox="0 0 560 218"
       style={{ width: "100%", height: "auto", display: "block" }}
       role="img"
@@ -170,12 +170,12 @@ function Slide03Visual() {
       </text>
 
       {/* Arrows */}
-      <line x1="134" y1="95" x2="188" y2="66" stroke="#266541" strokeWidth="2" />
+      <line x1="134" y1="95" x2="188" y2="66" stroke="#cdbfad" strokeWidth="2" />
       <line x1="134" y1="118" x2="188" y2="148" stroke="#9b4019" strokeWidth="2" />
 
       {/* Small model path */}
-      <rect x="190" y="38" width="194" height="58" rx="5" fill="#fbf8f2" stroke="#266541" strokeWidth="1.5" />
-      <text x="202" y="59" fill="#266541" fontSize="12" fontWeight="600" fontFamily="Inter Tight, sans-serif">
+      <rect x="190" y="38" width="194" height="58" rx="5" fill="#fbf8f2" stroke="#cdbfad" strokeWidth="1.5" />
+      <text x="202" y="59" fill="#cdbfad" fontSize="12" fontWeight="600" fontFamily="Inter Tight, sans-serif">
         75% Simple Prompts -&gt; Small Model
       </text>
       <text x="202" y="77" fill="#5e5045" fontSize="11" fontFamily="JetBrains Mono, monospace">
@@ -204,23 +204,23 @@ function Slide03Visual() {
         100%
       </text>
 
-      <rect x="486" y="143" width="36" height="27" rx="3" fill="#266541" />
+      <rect x="486" y="143" width="36" height="27" rx="3" fill="#cdbfad" />
       <text x="504" y="186" textAnchor="middle" fill="#5e5045" fontSize="10" fontFamily="JetBrains Mono, monospace">
         Routed
       </text>
-      <text x="504" y="137" textAnchor="middle" fill="#266541" fontSize="11" fontFamily="JetBrains Mono, monospace">
+      <text x="504" y="137" textAnchor="middle" fill="#cdbfad" fontSize="11" fontFamily="JetBrains Mono, monospace">
         28%
       </text>
       <text x="16" y="200" fill="#5e5045" fontSize="11" fontFamily="JetBrains Mono, monospace">
         Fallback check: if small-model confidence drops below threshold, prompt reroutes to large model.
       </text>
-    </svg>
+    </svg></div>
   );
 }
 
 function Slide04Visual() {
   return (
-    <svg
+    <div className="chart-frame" tabIndex={0} role="region" aria-label="Chart (scrolls sideways on a small screen)" style={{ ["--fw" as string]: "784px" }}><svg
       viewBox="0 0 560 218"
       style={{ width: "100%", height: "auto", display: "block" }}
       role="img"
@@ -246,8 +246,8 @@ function Slide04Visual() {
         strokeWidth="2.5"
       />
       {/* Healthy zone shade */}
-      <rect x="65" y="114" width="244" height="61" fill="#266541" fillOpacity="0.12" />
-      <text x="82" y="136" fill="#266541" fontSize="11" fontWeight="600" fontFamily="Inter Tight, sans-serif">
+      <rect x="65" y="114" width="244" height="61" fill="#cdbfad" fillOpacity="0.12" />
+      <text x="82" y="136" fill="#cdbfad" fontSize="11" fontWeight="600" fontFamily="Inter Tight, sans-serif">
         Copying wins (shallow switch queues)
       </text>
       {/* Crossover dot */}
@@ -271,13 +271,13 @@ function Slide04Visual() {
       <text x="16" y="125" fill="#5e5045" fontSize="10" fontFamily="JetBrains Mono, monospace">
         (ms)
       </text>
-    </svg>
+    </svg></div>
   );
 }
 
 function Slide05Visual() {
   return (
-    <svg
+    <div className="chart-frame" tabIndex={0} role="region" aria-label="Chart (scrolls sideways on a small screen)" style={{ ["--fw" as string]: "784px" }}><svg
       viewBox="0 0 560 218"
       style={{ width: "100%", height: "auto", display: "block" }}
       role="img"
@@ -301,8 +301,8 @@ function Slide05Visual() {
         Keep every frame (crashes)
       </text>
       {/* Error-checked line */}
-      <path d="M 64 162 L 160 132 L 260 124 L 380 122 L 516 121" fill="none" stroke="#266541" strokeWidth="2.5" />
-      <text x="276" y="144" fill="#266541" fontSize="11" fontWeight="600" fontFamily="Inter Tight, sans-serif">
+      <path d="M 64 162 L 160 132 L 260 124 L 380 122 L 516 121" fill="none" stroke="#cdbfad" strokeWidth="2.5" />
+      <text x="276" y="144" fill="#cdbfad" fontSize="11" fontWeight="600" fontFamily="Inter Tight, sans-serif">
         Update only high-error pixels (stays flat and safe)
       </text>
       <text x="296" y="200" textAnchor="middle" fill="#5e5045" fontSize="11" fontFamily="JetBrains Mono, monospace">
@@ -314,13 +314,13 @@ function Slide05Visual() {
       <text x="16" y="123" fill="#5e5045" fontSize="10" fontFamily="JetBrains Mono, monospace">
         RAM
       </text>
-    </svg>
+    </svg></div>
   );
 }
 
 function Slide06Visual() {
   return (
-    <svg
+    <div className="chart-frame" tabIndex={0} role="region" aria-label="Chart (scrolls sideways on a small screen)" style={{ ["--fw" as string]: "784px" }}><svg
       viewBox="0 0 560 218"
       style={{ width: "100%", height: "auto", display: "block" }}
       role="img"
@@ -353,24 +353,24 @@ function Slide06Visual() {
       <text x="16" y="148" fill="#211a16" fontSize="12" fontWeight="600" fontFamily="Inter Tight, sans-serif">
         After removing training-only helper
       </text>
-      <rect x="16" y="156" width="160" height="26" rx="3" fill="#266541" />
+      <rect x="16" y="156" width="160" height="26" rx="3" fill="#cdbfad" />
       <text x="96" y="173" textAnchor="middle" fill="#fbf8f2" fontSize="10" fontFamily="JetBrains Mono, monospace">
         Action brain (54 ms)
       </text>
-      <rect x="178" y="156" width="54" height="26" rx="3" fill="#5fa87c" />
-      <text x="242" y="173" fill="#266541" fontSize="11" fontFamily="JetBrains Mono, monospace">
+      <rect x="178" y="156" width="54" height="26" rx="3" fill="#cdbfad" />
+      <text x="242" y="173" fill="#cdbfad" fontSize="11" fontFamily="JetBrains Mono, monospace">
         72 ms total · PASSES 100 ms budget
       </text>
       <text x="16" y="204" fill="#5e5045" fontSize="11" fontFamily="JetBrains Mono, monospace">
         Training uses future-video prediction to teach physics; deployment removes it to hit frame timing.
       </text>
-    </svg>
+    </svg></div>
   );
 }
 
 function Slide07Visual() {
   return (
-    <svg
+    <div className="chart-frame" tabIndex={0} role="region" aria-label="Chart (scrolls sideways on a small screen)" style={{ ["--fw" as string]: "784px" }}><svg
       viewBox="0 0 560 222"
       style={{ width: "100%", height: "auto", display: "block" }}
       role="img"
@@ -389,9 +389,9 @@ function Slide07Visual() {
         Frozen detector
       </text>
       {/* Before training: aligned */}
-      <line x1="136" y1="128" x2="196" y2="112" stroke="#266541" strokeWidth="3" />
-      <circle cx="196" cy="112" r="4" fill="#266541" />
-      <text x="204" y="116" fill="#266541" fontSize="10" fontFamily="JetBrains Mono, monospace">
+      <line x1="136" y1="128" x2="196" y2="112" stroke="#cdbfad" strokeWidth="3" />
+      <circle cx="196" cy="112" r="4" fill="#cdbfad" />
+      <text x="204" y="116" fill="#cdbfad" fontSize="10" fontFamily="JetBrains Mono, monospace">
         Step 0 (caught)
       </text>
       {/* After 150 steps: rotated 92.4 deg */}
@@ -430,13 +430,13 @@ function Slide07Visual() {
       <text x="422" y="188" textAnchor="middle" fill="#9b4019" fontSize="10" fontFamily="JetBrains Mono, monospace">
         ACTION: BLOCK ROLLOUT IF &gt; 45 DEG
       </text>
-    </svg>
+    </svg></div>
   );
 }
 
 function Slide08Visual() {
   return (
-    <svg
+    <div className="chart-frame" tabIndex={0} role="region" aria-label="Chart (scrolls sideways on a small screen)" style={{ ["--fw" as string]: "784px" }}><svg
       viewBox="0 0 560 214"
       style={{ width: "100%", height: "auto", display: "block" }}
       role="img"
@@ -448,8 +448,8 @@ function Slide08Visual() {
       </text>
 
       {/* Entry 0 */}
-      <rect x="16" y="44" width="154" height="114" rx="5" fill="#3a2e26" stroke="#5fa87c" strokeWidth="1.5" />
-      <text x="28" y="64" fill="#5fa87c" fontSize="11" fontFamily="JetBrains Mono, monospace">
+      <rect x="16" y="44" width="154" height="114" rx="5" fill="#3a2e26" stroke="#cdbfad" strokeWidth="1.5" />
+      <text x="28" y="64" fill="#cdbfad" fontSize="11" fontFamily="JetBrains Mono, monospace">
         ENTRY #0 · VALID
       </text>
       <text x="28" y="84" fill="#fbf8f2" fontSize="11" fontFamily="Inter Tight, sans-serif">
@@ -461,7 +461,7 @@ function Slide08Visual() {
       <text x="28" y="122" fill="#e3b98f" fontSize="10" fontFamily="JetBrains Mono, monospace">
         hash: 8a4f...c19
       </text>
-      <text x="28" y="144" fill="#5fa87c" fontSize="10" fontFamily="JetBrains Mono, monospace">
+      <text x="28" y="144" fill="#cdbfad" fontSize="10" fontFamily="JetBrains Mono, monospace">
         Matches stored hash
       </text>
 
@@ -510,7 +510,7 @@ function Slide08Visual() {
       <text x="16" y="192" fill="#ece4d5" fontSize="11" fontFamily="JetBrains Mono, monospace">
         Every receipt also stamps: hardware_validated: false · claims_allowed: false
       </text>
-    </svg>
+    </svg></div>
   );
 }
 
@@ -523,7 +523,7 @@ function Slide09Visual() {
     { name: "5. Receipt Hash Chain", status: "PASS", ok: true },
   ];
   return (
-    <svg
+    <div className="chart-frame" tabIndex={0} role="region" aria-label="Chart (scrolls sideways on a small screen)" style={{ ["--fw" as string]: "784px" }}><svg
       viewBox="0 0 560 220"
       style={{ width: "100%", height: "auto", display: "block" }}
       role="img"
@@ -556,14 +556,14 @@ function Slide09Visual() {
               width="140"
               height="18"
               rx="3"
-              fill={c.ok ? "#edf5ef" : "#faeee8"}
-              stroke={c.ok ? "#266541" : "#9b4019"}
+              fill={c.ok ? "#ece4d5" : "#faeee8"}
+              stroke={c.ok ? "#cdbfad" : "#9b4019"}
             />
             <text
               x="282"
               y={y + 15}
               textAnchor="middle"
-              fill={c.ok ? "#266541" : "#9b4019"}
+              fill={c.ok ? "#cdbfad" : "#9b4019"}
               fontSize="10"
               fontFamily="JetBrains Mono, monospace"
             >
@@ -577,7 +577,7 @@ function Slide09Visual() {
       <text x="460" y="64" textAnchor="middle" fill="#e3b98f" fontSize="10" fontFamily="JetBrains Mono, monospace">
         RELEASE VERDICT
       </text>
-      <text x="460" y="92" textAnchor="middle" fill="#fbf8f2" fontSize="16" fontWeight="600" fontFamily="Fraunces, Georgia, serif">
+      <text x="460" y="92" textAnchor="middle" fill="#fbf8f2" fontSize="16" fontWeight="600" fontFamily="Source Serif 4, Georgia, serif">
         BLOCKED
       </text>
       <text x="460" y="116" textAnchor="middle" fill="#ece4d5" fontSize="11" fontFamily="Inter Tight, sans-serif">
@@ -595,13 +595,13 @@ function Slide09Visual() {
       <text x="16" y="202" fill="#5e5045" fontSize="11" fontFamily="JetBrains Mono, monospace">
         Fault impact testing also simulates 6 failures (pause storms, chip errors, router failures) pre-release.
       </text>
-    </svg>
+    </svg></div>
   );
 }
 
 function Slide10Visual() {
   return (
-    <svg
+    <div className="chart-frame" tabIndex={0} role="region" aria-label="Chart (scrolls sideways on a small screen)" style={{ ["--fw" as string]: "784px" }}><svg
       viewBox="0 0 560 218"
       style={{ width: "100%", height: "auto", display: "block" }}
       role="img"
@@ -609,8 +609,8 @@ function Slide10Visual() {
     >
       <rect x="0" y="0" width="560" height="218" rx="6" fill="#2b221c" stroke="#635549" />
       {/* Left column: Verified today */}
-      <rect x="16" y="18" width="256" height="182" rx="5" fill="#3a2e26" stroke="#5fa87c" strokeWidth="1.5" />
-      <text x="30" y="42" fill="#5fa87c" fontSize="11" fontFamily="JetBrains Mono, monospace">
+      <rect x="16" y="18" width="256" height="182" rx="5" fill="#3a2e26" stroke="#cdbfad" strokeWidth="1.5" />
+      <text x="30" y="42" fill="#cdbfad" fontSize="11" fontFamily="JetBrains Mono, monospace">
         VERIFIED IN SOFTWARE TODAY
       </text>
       <text x="30" y="72" fill="#fbf8f2" fontSize="14" fontFamily="Inter Tight, sans-serif">
@@ -625,7 +625,7 @@ function Slide10Visual() {
       <text x="30" y="150" fill="#fbf8f2" fontSize="14" fontFamily="Inter Tight, sans-serif">
         144 research subtopics indexed
       </text>
-      <text x="30" y="182" fill="#5fa87c" fontSize="10" fontFamily="JetBrains Mono, monospace">
+      <text x="30" y="182" fill="#cdbfad" fontSize="10" fontFamily="JetBrains Mono, monospace">
         Deterministic math + receipt chain verified
       </text>
 
@@ -650,7 +650,7 @@ function Slide10Visual() {
       <text x="314" y="178" fill="#e3b98f" fontSize="10" fontFamily="JetBrains Mono, monospace">
         claims_allowed: false
       </text>
-    </svg>
+    </svg></div>
   );
 }
 
@@ -1026,7 +1026,7 @@ function SlideArticle({
           <figcaption
             className="mono"
             style={{
-              fontSize: 11,
+              fontSize: 14,
               marginTop: 10,
               color: slide.dark ? "#e3b98f" : "#5e5045",
             }}
@@ -1078,10 +1078,10 @@ function SlideArticle({
           paddingTop: 14,
         }}
       >
-        <span className="mono" style={{ fontSize: 12 }}>
+        <span className="mono" style={{ fontSize: 14 }}>
           {slide.footerNote}
         </span>
-        <span className="mono" style={{ fontSize: 12 }}>
+        <span className="mono" style={{ fontSize: 14 }}>
           SLIDE {slide.num} / 10
         </span>
       </div>

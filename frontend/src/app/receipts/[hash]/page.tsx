@@ -91,10 +91,10 @@ export default function ShareableReceiptPage() {
 
   const statusColor =
     statusLabel === "INTACT CHAIN"
-      ? "#2d6a4f"
+      ? "var(--ink)"
       : statusLabel === "CHECKING CHAIN"
-        ? "#8c6239"
-        : "#a33327";
+        ? "var(--mute)"
+        : "var(--err)";
 
   const receipt = data?.receipt;
   const inputHash =
@@ -155,11 +155,11 @@ export default function ShareableReceiptPage() {
                     alignItems: "center",
                     padding: "6px 12px",
                     borderRadius: 4,
-                    fontSize: 12,
+                    fontSize: 14,
                     fontWeight: 600,
                     letterSpacing: "0.06em",
                     background: statusColor,
-                    color: "#fbf8f2",
+                    color: "var(--card)",
                   }}
                 >
                   {statusLabel}
@@ -167,8 +167,8 @@ export default function ShareableReceiptPage() {
                 <span
                   className="mono"
                   style={{
-                    fontSize: 12,
-                    color: "#e3b98f",
+                    fontSize: 14,
+                    color: "var(--peach)",
                     wordBreak: "break-all",
                   }}
                 >
@@ -227,14 +227,14 @@ export default function ShareableReceiptPage() {
             data-testid="receipt-honesty-banner"
             className="card"
             style={{
-              borderLeft: "4px solid #a33327",
-              background: "#fbf8f2",
+              borderLeft: "4px solid var(--err)",
+              background: "var(--card)",
             }}
           >
-            <p className="eyebrow" style={{ color: "#a33327" }}>
+            <p className="eyebrow" style={{ color: "var(--err)" }}>
               Evidence Boundary · Draft Record
             </p>
-            <p style={{ margin: "8px 0 0", fontSize: 15, color: "#211a16" }}>
+            <p style={{ margin: "8px 0 0", fontSize: 15, color: "var(--ink)" }}>
               <strong>hardware_validated: false</strong> · <strong>claims_allowed: false</strong> ·{" "}
               <strong>review_status: draft_awaiting_meaning_review</strong>. This receipt records a
               repeatable CPU math calculation. It is not a live hardware cluster measurement and
@@ -256,7 +256,7 @@ export default function ShareableReceiptPage() {
 
           {!loading && notFound && (
             <div className="card" data-testid="receipt-not-found">
-              <p className="eyebrow" style={{ color: "#a33327" }}>
+              <p className="eyebrow" style={{ color: "var(--err)" }}>
                 404 · Not Found
               </p>
               <h2 style={{ marginTop: 8 }}>Receipt hash was not found in this ledger.</h2>
@@ -274,7 +274,7 @@ export default function ShareableReceiptPage() {
 
           {!loading && errorMsg && (
             <div className="card">
-              <p className="eyebrow" style={{ color: "#a33327" }}>
+              <p className="eyebrow" style={{ color: "var(--err)" }}>
                 Error
               </p>
               <p style={{ marginTop: 8 }}>{errorMsg}</p>
@@ -287,7 +287,7 @@ export default function ShareableReceiptPage() {
                 <p className="eyebrow">Plain-English Summary</p>
                 <p
                   data-testid="receipt-summary"
-                  style={{ marginTop: 10, fontSize: 18, lineHeight: 1.5, color: "#211a16" }}
+                  style={{ marginTop: 10, fontSize: 18, lineHeight: 1.5, color: "var(--ink)" }}
                 >
                   {data.summary}
                 </p>
@@ -296,27 +296,27 @@ export default function ShareableReceiptPage() {
               <div className="grid g3" style={{ marginBottom: 24 }}>
                 <div className="card">
                   <p className="eyebrow">Ledger Entry &amp; Workspace</p>
-                  <p className="mono" style={{ marginTop: 8, fontSize: 13 }}>
+                  <p className="mono" style={{ marginTop: 8, fontSize: 14 }}>
                     Index: #{data.index}
                   </p>
-                  <p className="mono" style={{ marginTop: 4, fontSize: 13 }}>
+                  <p className="mono" style={{ marginTop: 4, fontSize: 14 }}>
                     Workspace: {data.workspace_id}
                   </p>
-                  <p className="mono" style={{ marginTop: 4, fontSize: 13 }}>
+                  <p className="mono" style={{ marginTop: 4, fontSize: 14 }}>
                     Layer: {planeName}
                   </p>
                 </div>
 
                 <div className="card">
                   <p className="eyebrow">Timestamp &amp; Receipt ID</p>
-                  <p className="mono" style={{ marginTop: 8, fontSize: 13, wordBreak: "break-all" }}>
+                  <p className="mono" style={{ marginTop: 8, fontSize: 14, wordBreak: "break-all" }}>
                     Receipt ID: {receiptId}
                   </p>
-                  <p className="mono" style={{ marginTop: 4, fontSize: 13 }}>
+                  <p className="mono" style={{ marginTop: 4, fontSize: 14 }}>
                     UTC: {data.created_at_utc}
                   </p>
                   {data.storage_backend && (
-                    <p className="mono" style={{ marginTop: 4, fontSize: 12, color: "#5e5045" }}>
+                    <p className="mono" style={{ marginTop: 4, fontSize: 14, color: "var(--mute)" }}>
                       Storage: {data.storage_backend.engine}
                     </p>
                   )}
@@ -324,10 +324,10 @@ export default function ShareableReceiptPage() {
 
                 <div className="card">
                   <p className="eyebrow">Cryptographic Seals</p>
-                  <p className="mono" style={{ marginTop: 8, fontSize: 12, wordBreak: "break-all" }}>
+                  <p className="mono" style={{ marginTop: 8, fontSize: 14, wordBreak: "break-all" }}>
                     Entry SHA-256: {data.entry_hash}
                   </p>
-                  <p className="mono" style={{ marginTop: 4, fontSize: 12, wordBreak: "break-all" }}>
+                  <p className="mono" style={{ marginTop: 4, fontSize: 14, wordBreak: "break-all" }}>
                     Previous Hash: {data.prev_hash}
                   </p>
                 </div>
@@ -336,13 +336,13 @@ export default function ShareableReceiptPage() {
               <div className="grid g2" style={{ marginBottom: 24 }}>
                 <div className="card">
                   <p className="eyebrow">Input Hash</p>
-                  <p className="mono" style={{ marginTop: 8, fontSize: 12, wordBreak: "break-all" }}>
+                  <p className="mono" style={{ marginTop: 8, fontSize: 14, wordBreak: "break-all" }}>
                     {inputHash}
                   </p>
                 </div>
                 <div className="card">
                   <p className="eyebrow">Output Hash</p>
-                  <p className="mono" style={{ marginTop: 8, fontSize: 12, wordBreak: "break-all" }}>
+                  <p className="mono" style={{ marginTop: 8, fontSize: 14, wordBreak: "break-all" }}>
                     {outputHash}
                   </p>
                 </div>
@@ -356,10 +356,10 @@ export default function ShareableReceiptPage() {
                   style={{
                     marginTop: 12,
                     padding: 16,
-                    background: "#211a16",
-                    color: "#fbf8f2",
+                    background: "var(--ink)",
+                    color: "var(--card)",
                     borderRadius: 4,
-                    fontSize: 12,
+                    fontSize: 14,
                     lineHeight: 1.5,
                     overflowX: "auto",
                     maxHeight: 520,
