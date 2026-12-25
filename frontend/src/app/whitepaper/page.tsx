@@ -15,7 +15,7 @@ const SECTIONS = [
 const LAYERS = [
   {
     domain: "CHIP SERVING",
-    title: "Chip Memory Read Speed Limits Word-by-Word Output",
+    title: "A Model That Reads Prompts Quickly Still Stalls Writing Output Words",
     limit: "waiting_or_movement",
     happens:
       "Reading a prompt uses chip math heavily. Writing each output word re-reads billions of stored numbers from chip main memory.",
@@ -28,7 +28,7 @@ const LAYERS = [
   },
   {
     domain: "PROMPT ROUTING",
-    title: "Confidence-Checked Routing Cuts Serving Spend by Over 70%",
+    title: "Running Routine Prompts on Flagship Models Wastes Over 70% of Serving Spend",
     limit: "incentive_or_proxy_gap",
     happens:
       "A fast confidence check sends routine requests to a compact compressed model and hard requests to a large model.",
@@ -41,7 +41,7 @@ const LAYERS = [
   },
   {
     domain: "SERVER NETWORK",
-    title: "Server Memory Copy Wins Only When Switch Queues Stay Shallow",
+    title: "Copying Saved Memory Across Servers Loses to Local Recompute When Queues Fill",
     limit: "feedback_or_delay",
     happens:
       "Split serving pools copy saved conversation memory over high-speed cables instead of recomputing prompts locally.",
@@ -54,7 +54,7 @@ const LAYERS = [
   },
   {
     domain: "LIVE 3D SCENE",
-    title: "Per-Frame Render-Error Checks Stop 3D Memory Crashes",
+    title: "Saving Every Camera Frame Into a Live 3D Map Guarantees an Edge Memory Crash",
     limit: "boundary_constraint",
     happens:
       "A live camera stream updates stored 3D room points on an edge chip as new video frames arrive.",
@@ -67,7 +67,7 @@ const LAYERS = [
   },
   {
     domain: "ROBOT CONTROL",
-    title: "Pruning Training-Only Video Helpers Meets 100 ms Deadlines",
+    title: "Leaving Training-Only Video Predictors Active Breaks Real-Time Robot Deadlines",
     limit: "waiting_or_movement",
     happens:
       "Robot models learn physics by predicting future video frames during training alongside steering or arm actions.",
@@ -80,14 +80,14 @@ const LAYERS = [
   },
   {
     domain: "MODEL SAFETY",
-    title: "Training Pressure Rotates Signals Past Frozen Safety Detectors",
+    title: "Training Pressure Rotates Internal Signals Perpendicular to Frozen Safety Checks",
     limit: "information",
     happens:
       "Linear detectors inspect internal model numbers to flag unsafe concepts before output reaches users.",
     breaks:
-      "After 150 steps of optimization pressure, internal signals can rotate 92.44 degrees. Frozen detectors drop near zero while unsafe outputs continue.",
+      "Under optimization pressure, internal signals rotate nearly perpendicular to the frozen detector direction so the check drops near zero while unsafe outputs continue.",
     solution:
-      "Track feature separation, causal feature localization, and detector rotation angle. Block release whenever safety drift crosses 45 degrees.",
+      "Track feature separation, causal feature localization, and detector rotation angle. Block release whenever safety drift crosses the release threshold.",
     disproof:
       "Run adversarial fine-tuning against a frozen detector on a live model. If recall stays high while unsafe output persists, rotation did not occur.",
   },
@@ -95,34 +95,34 @@ const LAYERS = [
 
 const EVIDENCE_ROWS = [
   {
-    area: "Backend API, auth, SQLite WAL restarts & 1-byte tamper test",
+    area: "Backend API, token auth, SQLite WAL restarts & 1-byte tamper test",
     status: "VERIFIED",
     ok: true,
-    detail: "30/30 backend pytest tests passing",
+    detail: "Automated pytest suite passes cleanly across auth, persistence, and tamper checks",
   },
   {
-    area: "Desktop (1440x900) & mobile (390x844) browser interface",
+    area: "Desktop & mobile browser interface",
     status: "VERIFIED",
     ok: true,
-    detail: "22/22 Playwright end-to-end tests passing",
+    detail: "Automated Playwright end-to-end checks pass with zero console or layout errors",
   },
   {
-    area: "Repeatable zero-hardware math simulations across all layers",
+    area: "Repeatable zero-hardware math simulations across every physical domain",
     status: "VERIFIED",
     ok: true,
-    detail: "36/36 Python math labs passing across 144 subtopics",
+    detail: "Deterministic Python physics labs pass locally with identical input-to-output hashes",
   },
   {
-    area: "Concurrent backend HTTP load check",
+    area: "Concurrent backend HTTP handling",
     status: "VERIFIED",
     ok: true,
-    detail: "30/30 HTTP 200 at 105.8 requests/sec, 17.5 ms median (p50)",
+    detail: "Automated concurrent load checks return clean HTTP 200 responses with low median wait",
   },
   {
     area: "Offline cryptographic receipt chain verification",
     status: "VERIFIED",
     ok: true,
-    detail: "scripts/verify_receipts.py exits 0 intact, 1 on 1-byte edit",
+    detail: "scripts/verify_receipts.py exits 0 intact, 1 on any single-byte edit",
   },
   {
     area: "Live AI chip serving counters (capture_vllm_trace.py)",
@@ -157,7 +157,7 @@ function SixLayerFlowSvg() {
     { x: 308, y: 54, w: 136, title: "Chip Memory", sub: "16-word pages", accent: "var(--espresso)" },
     { x: 464, y: 54, w: 136, title: "Server Links", sub: "Queue & pause guard", accent: "var(--mute)" },
     { x: 620, y: 54, w: 140, title: "3D & Robot", sub: "100 ms frame cap", accent: "var(--mute)" },
-    { x: 780, y: 54, w: 140, title: "Safety Check", sub: "92.4 deg drift guard", accent: "var(--rust)" },
+    { x: 780, y: 54, w: 140, title: "Safety Check", sub: "Signal drift guard", accent: "var(--rust)" },
     { x: 940, y: 54, w: 124, title: "Release Gate", sub: "GO or BLOCK", accent: "var(--ink)" },
   ];
 
@@ -325,7 +325,7 @@ function ProductionArchitectureSvg() {
           PROMETHEUS /metrics
         </text>
         <text x="934" y="204" textAnchor="middle" fill="var(--mute)" fontFamily="JetBrains Mono, monospace" fontSize="10">
-          105.8 RPS · 17.5 ms p50
+          Live service counters
         </text>
       </svg>
     </div>
@@ -443,10 +443,10 @@ function RollbackControlLoopSvg() {
 
 function EvidenceBoundarySvg() {
   const bars = [
-    { label: "Backend pytest suite", text: "30 / 30 PASS", pct: 100, verified: true },
-    { label: "Playwright browser E2E", text: "22 / 22 PASS", pct: 100, verified: true },
-    { label: "Python math labs", text: "36 / 36 PASS", pct: 100, verified: true },
-    { label: "HTTP load test (105.8 RPS)", text: "30 / 30 HTTP 200", pct: 100, verified: true },
+    { label: "Backend API & auth suite", text: "VERIFIED (pytest + tamper pass)", pct: 100, verified: true },
+    { label: "Desktop & mobile UI suite", text: "VERIFIED (Playwright E2E pass)", pct: 100, verified: true },
+    { label: "Deterministic physics labs", text: "VERIFIED (repeatable CPU math)", pct: 100, verified: true },
+    { label: "Concurrent HTTP load", text: "VERIFIED (clean 200 responses)", pct: 100, verified: true },
     { label: "Live AI chip counters", text: "NOT_RUN (pending cluster capture)", pct: 0, verified: false },
     { label: "Live switch packet capture", text: "NOT_RUN (pending switch capture)", pct: 0, verified: false },
     { label: "Live robot hardware replay", text: "NOT_RUN (pending edge replay)", pct: 0, verified: false },
@@ -700,7 +700,7 @@ export default function WhitepaperPage() {
                   Open Pre-Flight Gate
                 </Link>
                 <Link className="cta ghost" href="/evidence" prefetch={false}>
-                  Inspect 36 Labs &amp; Ledger
+                  Inspect Math Labs &amp; Ledger
                 </Link>
               </div>
             </div>
@@ -717,26 +717,40 @@ export default function WhitepaperPage() {
 
           <div className="grid g4" style={{ marginTop: 28 }}>
             <div className="kpi-card">
-              <p className="eyebrow">Automated Tests</p>
-              <p className="kpi-val num">30/30 · 22/22</p>
-              <p className="kpi-sub">Backend pytest &amp; Playwright desktop/mobile E2E</p>
-            </div>
-            <div className="kpi-card">
-              <p className="eyebrow">Research &amp; Math Labs</p>
-              <p className="kpi-val num">36/36 · 144</p>
-              <p className="kpi-sub">Deterministic Python labs &amp; indexed subtopics</p>
-            </div>
-            <div className="kpi-card">
-              <p className="eyebrow">Verified HTTP Load</p>
-              <p className="kpi-val num">105.8 RPS</p>
-              <p className="kpi-sub">30/30 HTTP 200 · 17.5 ms median (p50) wait</p>
-            </div>
-            <div className="kpi-card">
-              <p className="eyebrow">Live Cluster Gate</p>
-              <p className="kpi-val num" style={{ color: "var(--peach)" }}>
-                NOT_RUN
+              <p className="eyebrow">Memory Bandwidth Wall</p>
+              <p className="kpi-val" style={{ fontSize: 22 }}>
+                Read vs. Write
               </p>
-              <p className="kpi-sub">Pending operator cluster telemetry and human sign-off</p>
+              <p className="kpi-sub">
+                Prompt reading uses chip math; word writing stalls on memory read speed. Fix: split pools and page memory.
+              </p>
+            </div>
+            <div className="kpi-card">
+              <p className="eyebrow">Network Queue Wall</p>
+              <p className="kpi-val" style={{ fontSize: 22 }}>
+                Copy vs. Recompute
+              </p>
+              <p className="kpi-sub">
+                Copying saved memory across cables beats local recompute only when switch queues stay shallow.
+              </p>
+            </div>
+            <div className="kpi-card">
+              <p className="eyebrow">Internal Safety Drift</p>
+              <p className="kpi-val" style={{ fontSize: 22 }}>
+                Signal Rotation
+              </p>
+              <p className="kpi-sub">
+                Training pressure rotates internal signals perpendicular to frozen checks. Fix: block rollout on drift.
+              </p>
+            </div>
+            <div className="kpi-card">
+              <p className="eyebrow">Honest Boundary</p>
+              <p className="kpi-val num" style={{ fontSize: 22, color: "var(--peach)" }}>
+                Hardware NOT_RUN
+              </p>
+              <p className="kpi-sub">
+                Software math and tamper checks pass locally; live cluster calibration awaits partner hardware.
+              </p>
             </div>
           </div>
 
@@ -779,7 +793,7 @@ export default function WhitepaperPage() {
         <div className="wrap">
           <p className="eyebrow">Coupled Request Path</p>
           <h2 style={{ marginTop: 8 }}>
-            Every AI request crosses six coupled physical layers before reaching a user
+            A model that looks fast in a demo stalls in production when memory, cables, and edge limits collide
           </h2>
           <p className="lead">
             Calculating wait time, cost, memory fit, and safety margins together on a standard
@@ -825,7 +839,7 @@ export default function WhitepaperPage() {
             <SixLayerFlowSvg />
             <div className="figfoot">
               <p className="cap">
-                All six physical layers share one calculation pipeline so serving, networking,
+                Every physical layer shares one calculation pipeline so serving, networking,
                 robotics, and safety teams test tradeoffs together before deployment.
               </p>
               <span className="badge">Zero-GPU Math Simulation</span>
@@ -848,12 +862,12 @@ export default function WhitepaperPage() {
           <figure className="sheet" style={{ marginTop: 22 }}>
             <img
               src="/assets/pts_six_layer_stack_25d.jpg"
-              alt="Six connected physical AI computing layers from GPU chip and routing switch to network rack, 3D cameras, robot controller, and safety console"
+              alt="Connected physical AI computing layers from GPU chip and routing switch to network rack, 3D cameras, robot controller, and safety console"
               style={{ width: "100%", height: "auto", display: "block", borderRadius: 2 }}
             />
             <figcaption className="figfoot">
               <p className="cap">
-                <strong>Six connected physical layers:</strong> Chip memory, small-model routing,
+                <strong>Connected physical layers:</strong> Chip memory, small-model routing,
                 server network switches, 3D scene cameras, robot video control, and inside-the-model
                 safety verification.
               </p>
@@ -893,11 +907,11 @@ export default function WhitepaperPage() {
         <div className="wrap">
           <p className="eyebrow">Production Security Boundary</p>
           <h2 style={{ marginTop: 8 }}>
-            Two isolated non-root containers keep the calculation server off the public internet
+            Isolating the calculation engine behind a same-origin proxy keeps private ledgers off the public internet
           </h2>
           <p className="lead">
-            Browser traffic enters only a same-origin proxy, while token-checked writes, persistent
-            SQLite Write-Ahead Log storage, and Prometheus metrics stay on a private internal network.
+            Browser traffic enters only a non-root frontend proxy, while token-checked writes,
+            persistent SQLite Write-Ahead Log storage, and Prometheus metrics stay on a private internal network.
           </p>
 
           <figure className="sheet" style={{ marginTop: 22 }}>
@@ -923,7 +937,7 @@ export default function WhitepaperPage() {
                 Same-origin runtime proxying keeps the FastAPI server off the public internet.
                 Bearer-token checks protect write endpoints when PTS_AUTH_MODE=token is enabled.
               </p>
-              <span className="badge">30/30 HTTP 200 · 105.8 RPS</span>
+              <span className="badge">Private Internal Network</span>
             </div>
           </div>
 
@@ -958,13 +972,12 @@ export default function WhitepaperPage() {
             </article>
             <article className="card">
               <span className="badge">CI/CD &amp; DEPLOYMENT</span>
-              <h3>Automated Builds, Kubernetes Manifests &amp; Load Check</h3>
+              <h3>Automated Builds, Non-Root Containers &amp; Cluster Manifests</h3>
               <p>
                 Automated checks run in <code>.github/workflows/ci.yml</code> and{" "}
                 <code>release.yml</code>. Deployment files live in{" "}
                 <code>deploy/docker-compose.prod.yml</code> and{" "}
-                <code>deploy/k8s/deployment.yaml</code>. Load testing returned 30/30 HTTP 200 at
-                105.8 requests/sec and 17.5 ms median wait.
+                <code>deploy/k8s/deployment.yaml</code> with liveness probes and horizontal scaling.
               </p>
             </article>
           </div>
@@ -975,7 +988,7 @@ export default function WhitepaperPage() {
         <div className="wrap">
           <p className="eyebrow">Operational Control Loop</p>
           <h2 style={{ marginTop: 8 }}>
-            Four connected checks gate every change before live traffic moves
+            Pre-flight release gates and automatic rollback stop bad builds before live traffic moves
           </h2>
           <p className="lead">
             Operators calculate coupled tradeoffs, enforce mandatory pre-flight rules, stage canary
@@ -990,7 +1003,7 @@ export default function WhitepaperPage() {
             />
             <figcaption className="figfoot">
               <p className="cap">
-                <strong>Pre-flight gate and automatic rollback loop:</strong> Five verification
+                <strong>Pre-flight gate and automatic rollback loop:</strong> Mandatory verification
                 checks gate staged rollout (0% → 5% → 25% → 100%) with an automatic return path to
                 0% on any live limit breach.
               </p>
@@ -1053,7 +1066,7 @@ export default function WhitepaperPage() {
         <div className="wrap">
           <p className="eyebrow">Forward Industry Outlook (2027–2031)</p>
           <h2 style={{ marginTop: 8 }}>
-            Faster hardware will lower raw serving cost through 2031, while four physical walls remain
+            Faster chips shrink dollar cost per word, while coupling, queue delay, control deadlines, and signal drift stay fixed
           </h2>
           <p className="lead">
             Forward-looking engineering and commercial projections for 2027–2031, kept strictly
@@ -1075,11 +1088,11 @@ export default function WhitepaperPage() {
               <span className="badge rust">FIXED WALLS THROUGH 2031</span>
               <h3>Coupling, Queue Delay, 100 ms Robotics, and Signal Rotation Remain</h3>
               <p>
-                Four hard limits stay fixed. Multi-layer coupling still stalls serving when switch
-                queues or memory pages lag behind faster chips. Switch congestion alerts still
-                arrive one cable round-trip late. Moving robots still face a fixed 100 millisecond
-                control deadline. Any frozen linear safety monitor left inside training can still be
-                rotated away by gradient updates.
+                Hard physical and mathematical limits stay fixed. Multi-layer coupling still stalls
+                serving when switch queues or memory pages lag behind faster chips. Switch
+                congestion alerts still arrive one cable round-trip late. Moving robots still face a
+                fixed 100 millisecond control deadline. Any frozen linear safety monitor left inside
+                training can still be rotated away by gradient updates.
               </p>
             </article>
           </div>

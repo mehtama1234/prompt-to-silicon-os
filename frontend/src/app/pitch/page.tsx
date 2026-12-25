@@ -77,7 +77,7 @@ function Pitch01Visual() {
           SAFETY DRIFT
         </text>
         <text x="390" y="90" fill="#fbf8f2" fontSize="18" fontWeight="600" fontFamily="Source Serif 4, Georgia, serif">
-          92.4 deg Shift
+          Silent Shift
         </text>
         <text x="390" y="114" fill="#ece4d5" fontSize="11" fontFamily="Inter Tight, sans-serif">
           Fixed detectors go quiet
@@ -86,7 +86,7 @@ function Pitch01Visual() {
           under training pressure.
         </text>
         <text x="390" y="152" fill="#e3b98f" fontSize="10" fontFamily="JetBrains Mono, monospace">
-          Fix: 45 deg rollout lock
+          Fix: Drift rollout lock
         </text>
 
         <text x="16" y="192" fill="#ece4d5" fontSize="10" fontFamily="JetBrains Mono, monospace">
@@ -104,7 +104,7 @@ function Pitch02Visual() {
     { layer: "Server Switch", limit: "Full switch queues trigger link pause storms", color: "#7a5230" },
     { layer: "3D Scene RAM", limit: "Saving every camera frame crashes edge memory", color: "#5e5045" },
     { layer: "Robot Control", limit: "Training-only video helpers break 100 ms cycle limits", color: "#3a2e26" },
-    { layer: "Safety Check", limit: "92.4 deg signal rotation silences fixed detectors", color: "#9b4019" },
+    { layer: "Safety Check", limit: "Training pressure rotates signals past frozen checks", color: "#9b4019" },
   ];
   return (
     <div className="chart-frame" tabIndex={0} role="region" aria-label="Chart (scrolls sideways on a small screen)" style={{ ["--fw" as string]: "713px" }}>
@@ -194,7 +194,7 @@ function Pitch03Visual() {
 
 function Pitch04Visual() {
   const stages = [
-    { key: "CALC", title: "Calculate", sub1: "Coupled physics", sub2: "36 Python labs", bg: "#3a2e26", stroke: "#3a2e26", text: "#fbf8f2", subColor: "#e3b98f" },
+    { key: "CALC", title: "Calculate", sub1: "Coupled physics", sub2: "Repeatable math", bg: "#3a2e26", stroke: "#3a2e26", text: "#fbf8f2", subColor: "#e3b98f" },
     { key: "GATE", title: "Gate", sub1: "Mandatory rules", sub2: "Locks bad builds", bg: "#fbf8f2", stroke: "#9b4019", text: "#211a16", subColor: "#9b4019" },
     { key: "STAGE", title: "Roll Out", sub1: "0 -> 5 -> 25 -> 100%", sub2: "Staged traffic", bg: "#fbf8f2", stroke: "#3a2e26", text: "#211a16", subColor: "#5e5045" },
     { key: "REVERT", title: "Auto-Revert", sub1: "Instant fallback", sub2: "Signed receipt", bg: "#ece4d5", stroke: "#3a2e26", text: "#211a16", subColor: "#3a2e26" },
@@ -244,10 +244,10 @@ function Pitch04Visual() {
 
 function Pitch05Visual() {
   const cards = [
-    { val: "36 / 36", label: "Python Math Labs", sub: "144 research topics", color: "#e3b98f" },
-    { val: "30 / 30", label: "Backend API Tests", sub: "Auth + SQLite + tamper", color: "#e3b98f" },
-    { val: "22 / 22", label: "Browser E2E Tests", sub: "Desktop + mobile pass", color: "#e3b98f" },
-    { val: "105.8 / s", label: "Load-Test Speed", sub: "30/30 HTTP 200 · 17.5 ms", color: "#c98b5b" },
+    { val: "REPEATABLE", label: "Deterministic Math", sub: "Same inputs -> same outputs", color: "#e3b98f" },
+    { val: "VERIFIED", label: "API & UI Suites", sub: "Auth, SQLite & layout pass", color: "#e3b98f" },
+    { val: "1-BYTE", label: "Tamper Detection", sub: "Offline SHA-256 chain check", color: "#e3b98f" },
+    { val: "NOT_RUN", label: "Live Hardware Gate", sub: "Explicitly awaits real cluster", color: "#c98b5b" },
   ];
   return (
     <div className="chart-frame" tabIndex={0} role="region" aria-label="Chart (scrolls sideways on a small screen)" style={{ ["--fw" as string]: "784px" }}>
@@ -255,11 +255,11 @@ function Pitch05Visual() {
         viewBox="0 0 560 206"
         style={{ width: "100%", height: "auto", display: "block" }}
         role="img"
-        aria-label="Verified software test counts and load-test latency scorecard"
+        aria-label="Software verification guarantees versus unrun live hardware calibration"
       >
         <rect x="0" y="0" width="560" height="206" rx="6" fill="#2b221c" stroke="#635549" />
         <text x="16" y="24" fill="#e3b98f" fontSize="11" fontFamily="JetBrains Mono, monospace">
-          AUTOMATED TEST EVIDENCE RUNNING IN THIS REPOSITORY TODAY
+          WHAT IS VERIFIED IN SOFTWARE TODAY VS. WHAT REQUIRES LIVE HARDWARE
         </text>
         {cards.map((c, i) => {
           const col = i % 2;
@@ -269,20 +269,20 @@ function Pitch05Visual() {
           return (
             <g key={c.label}>
               <rect x={x} y={y} width="258" height="60" rx="5" fill="#3a2e26" stroke={c.color} strokeWidth="1.5" />
-              <text x={x + 14} y={y + 26} fill="#fbf8f2" fontSize="18" fontWeight="600" fontFamily="Source Serif 4, Georgia, serif">
+              <text x={x + 12} y={y + 24} fill={c.color} fontSize="11" fontWeight="600" fontFamily="JetBrains Mono, monospace">
                 {c.val}
               </text>
-              <text x={x + 114} y={y + 24} fill={c.color} fontSize="12" fontWeight="600" fontFamily="Inter Tight, sans-serif">
+              <text x={x + 104} y={y + 24} fill="#fbf8f2" fontSize="12" fontWeight="600" fontFamily="Inter Tight, sans-serif">
                 {c.label}
               </text>
-              <text x={x + 114} y={y + 44} fill="#ece4d5" fontSize="10" fontFamily="JetBrains Mono, monospace">
+              <text x={x + 12} y={y + 45} fill="#ece4d5" fontSize="10" fontFamily="JetBrains Mono, monospace">
                 {c.sub}
               </text>
             </g>
           );
         })}
         <text x="16" y="194" fill="#ece4d5" fontSize="10" fontFamily="JetBrains Mono, monospace">
-          Offline tamper test verified: 1-byte edit flags first_broken_index = 1 and exits 1.
+          Offline tamper test verified: editing one character breaks the hash chain and exits 1.
         </text>
       </svg>
     </div>
@@ -339,10 +339,10 @@ function Pitch06Visual() {
           Internal Drift Gate
         </text>
         <text x="390" y="108" fill="#5e5045" fontSize="11" fontFamily="Inter Tight, sans-serif">
-          Detects 92.4 deg rotation
+          Catches signal rotation
         </text>
         <text x="390" y="126" fill="#5e5045" fontSize="11" fontFamily="Inter Tight, sans-serif">
-          and locks rollout at 45 deg.
+          and locks unsafe rollouts.
         </text>
 
         <rect x="16" y="162" width="528" height="34" rx="4" fill="#3a2e26" />
@@ -448,7 +448,7 @@ function Pitch08Visual() {
 
 function Pitch09Visual() {
   const tiers = [
-    { kind: "OPEN", name: "Free Community", price: "$0 / forever", f1: "36 open Python labs", f2: "144 research topics", f3: "Local browser tools", border: "#dccfba", accent: "#5e5045" },
+    { kind: "OPEN", name: "Free Community", price: "$0 / forever", f1: "Open Python math labs", f2: "Plain-English research", f3: "Local browser tools", border: "#dccfba", accent: "#5e5045" },
     { kind: "TEAM", name: "Team Pro", price: "Monthly / team", f1: "Shared receipt vault", f2: "Mandatory release gate", f3: "Staged rollout rules", border: "#3a2e26", accent: "#3a2e26" },
     { kind: "PRIVATE", name: "Enterprise Cloud", price: "Annual license", f1: "Private cluster deploy", f2: "Live chip calibration", f3: "Offline audit bundles", border: "#9b4019", accent: "#9b4019" },
   ];
@@ -501,8 +501,8 @@ function Pitch09Visual() {
 
 function Pitch10Visual() {
   const nodes = [
-    { step: "Open Labs", desc: "36 Python labs + 144 topics", x: 16 },
-    { step: "Instant Run", desc: "Browser math in 10 sec", x: 151 },
+    { step: "Open Labs", desc: "Python labs + research", x: 16 },
+    { step: "Local Check", desc: "Browser math, zero GPU", x: 151 },
     { step: "Share Receipt", desc: "Signed JSON link in PRs", x: 286 },
     { step: "Team Upgrade", desc: "Release gates + cluster fit", x: 421 },
   ];
@@ -559,16 +559,16 @@ function Pitch11Visual() {
           VERIFIED IN SOFTWARE TODAY
         </text>
         <text x="30" y="88" fill="#211a16" fontSize="12" fontFamily="Inter Tight, sans-serif">
-          • 36/36 repeatable Python math labs
+          • Deterministic Python physics labs
         </text>
         <text x="30" y="112" fill="#211a16" fontSize="12" fontFamily="Inter Tight, sans-serif">
-          • 144 plain-English research topics
+          • Authenticated API &amp; SQLite tests
         </text>
         <text x="30" y="136" fill="#211a16" fontSize="12" fontFamily="Inter Tight, sans-serif">
-          • 30/30 backend + 22/22 browser tests
+          • Desktop &amp; mobile browser checks
         </text>
         <text x="30" y="160" fill="#211a16" fontSize="12" fontFamily="Inter Tight, sans-serif">
-          • 30/30 load-test 200s (105.8 req/s)
+          • Offline 1-byte tamper detection
         </text>
         <text x="30" y="188" fill="#5e5045" fontSize="10" fontFamily="JetBrains Mono, monospace">
           Repeatable math + tamper chain PASS
@@ -602,8 +602,8 @@ function Pitch11Visual() {
 function Pitch12Visual() {
   const tracks = [
     { label: "PILOT", title: "Design Partner Pilot", line1: "Calibrate all layers on", line2: "one live server cluster", color: "#e3b98f" },
-    { label: "AUDIT", title: "Technical Inspection", line1: "Run 36 labs, /decision,", line2: "and verify_receipts.py", color: "#e3b98f" },
-    { label: "DEMO", title: "Investor Walkthrough", line1: "15-min live demo of the", line2: "workspace + 90d plan", color: "#c98b5b" },
+    { label: "AUDIT", title: "Technical Inspection", line1: "Run math labs, /decision,", line2: "and verify_receipts.py", color: "#e3b98f" },
+    { label: "DEMO", title: "Investor Walkthrough", line1: "Live technical demo of", line2: "workspace + 90d plan", color: "#c98b5b" },
   ];
   return (
     <div className="chart-frame" tabIndex={0} role="region" aria-label="Chart (scrolls sideways on a small screen)" style={{ ["--fw" as string]: "784px" }}>
@@ -678,11 +678,11 @@ const SLIDES: PitchSlide[] = [
     num: "02",
     shortLabel: "Coupled Limits",
     eyebrow: "Coupled Hardware Limits",
-    title: "Speeding up one hardware layer still leaves *five coupled limits* broken.",
+    title: "Speeding up the AI chip still stalls users when *memory, cables, and safety* lag behind.",
     dark: false,
     lead: "Standard server monitors track average processor load and miss how physical layers interact. Fixing one layer in isolation routinely triggers a wait-time spike, memory crash, or safety blind spot downstream.",
     plateSrc: "/assets/pts_six_layer_stack_25d.jpg",
-    plateAlt: "Six connected physical AI computing layers from GPU chip memory to safety verification",
+    plateAlt: "Connected physical AI computing layers from GPU chip memory to safety verification",
     visualTitle: "Coupled physical limits from chip memory to internal safety",
     visualCaption: "Each layer enforces a hard physical boundary that breaks silently when tuned in isolation.",
     renderVisual: Pitch02Visual,
@@ -697,10 +697,10 @@ const SLIDES: PitchSlide[] = [
       },
       {
         label: "Silent Internal Safety Drift",
-        detail: "Training pressure can rotate internal signals by 92.4 degrees, silencing fixed linear safety detectors.",
+        detail: "Training pressure rotates internal signals nearly perpendicular to fixed linear detectors, silencing safety checks.",
       },
     ],
-    footerNote: "Coupled Physical Stack · 144 Research Subtopics",
+    footerNote: "Coupled Physical Stack · First-Principles Research",
   },
   {
     num: "03",
@@ -743,7 +743,7 @@ const SLIDES: PitchSlide[] = [
     points: [
       {
         label: "Calculate & Gate Together",
-        detail: "Interactive sliders run 36 Python math labs and feed a strict mandatory release gate.",
+        detail: "Interactive sliders run repeatable Python math engines and feed a strict mandatory release gate.",
       },
       {
         label: "Measured Canary Rollout",
@@ -760,20 +760,20 @@ const SLIDES: PitchSlide[] = [
     num: "05",
     shortLabel: "Software Proof",
     eyebrow: "Verified Software Baseline",
-    title: "Every software layer, test suite, and *tamper check* runs and passes today.",
+    title: "Every calculation is *deterministic*, tamper-evident, and verified offline today.",
     dark: true,
-    lead: "Proven software engineering stays strictly separate from unrun live-hardware claims. Every metric below comes directly from automated test runs executed against this repository.",
-    visualTitle: "Automated test suite counts, concurrent load speed, and tamper detection",
-    visualCaption: "Measured 105.8 requests/sec with 17.5 ms median response time and 30/30 HTTP 200 responses.",
+    lead: "Proven software engineering stays strictly separate from unrun live-hardware claims. Automated suites verify deterministic math, API authentication, browser workflows, and single-byte tamper detection.",
+    visualTitle: "Software verification guarantees versus unrun live hardware calibration",
+    visualCaption: "All automated backend, browser, math lab, and tamper-detection checks pass locally today.",
     renderVisual: Pitch05Visual,
     points: [
       {
-        label: "Repeatable Math & Research",
-        detail: "36/36 Python math labs pass deterministically across 144 plain-English engineering subtopics.",
+        label: "Deterministic Physics Math",
+        detail: "Identical operating inputs always yield identical wait-time, cost, memory, and safety outputs.",
       },
       {
-        label: "Full-Stack Automated Tests",
-        detail: "30/30 backend API tests and 22/22 desktop and mobile browser tests pass cleanly.",
+        label: "Full-Stack Automated Checks",
+        detail: "Authenticated API endpoints, SQLite persistence, and desktop and mobile layouts pass automated suites.",
       },
       {
         label: "Single-Byte Tamper Detection",
@@ -788,7 +788,7 @@ const SLIDES: PitchSlide[] = [
     eyebrow: "Defensible Architecture",
     title: "Coupled physics math, *linked hash receipts*, and safety locks reinforce one another.",
     dark: false,
-    lead: "Single-layer calculators are easy to copy. Tying coupled hardware physics directly to a tamper-evident SQLite receipt ledger and an internal safety rotation lock is hard to replicate.",
+    lead: "Single-layer calculators are easy to copy. Tying coupled hardware physics directly to a tamper-evident SQLite receipt ledger and an internal safety drift lock is hard to replicate.",
     plateSrc: "/assets/pts_prod_security_arch_25d.jpg",
     plateAlt: "Locked-down production deployment boundary and linked hash database",
     visualTitle: "Coupled physics, cryptographic integrity, and internal safety in one engine",
@@ -805,7 +805,7 @@ const SLIDES: PitchSlide[] = [
       },
       {
         label: "Inside-the-Model Safety Lock",
-        detail: "Blocks rollout whenever simulated training pressure rotates an internal safety signal past 45 degrees.",
+        detail: "Blocks rollout whenever simulated training pressure rotates an internal safety signal away from its detector.",
       },
     ],
     footerNote: "Defensible Architecture · Physics + Hash Integrity + Safety Gate",
@@ -875,7 +875,7 @@ const SLIDES: PitchSlide[] = [
     points: [
       {
         label: "Free Community ($0)",
-        detail: "Open access to all 36 Python math labs, 144 research topics, and local browser calculators.",
+        detail: "Open access to repeatable Python math labs, plain-English research guides, and local browser calculators.",
       },
       {
         label: "Team Pro (Monthly)",
@@ -892,16 +892,16 @@ const SLIDES: PitchSlide[] = [
     num: "10",
     shortLabel: "Adoption Loop",
     eyebrow: "Bottom-Up Adoption",
-    title: "Engineers verify tradeoffs in ten seconds and share *signed receipts* in pull requests.",
+    title: "Engineers check hardware limits on a laptop and attach *signed receipts* to pull requests.",
     dark: false,
     lead: "Immediate browser utility delivers value with zero server setup. Sharing offline-verifiable JSON receipts in architecture reviews brings engineering leads and auditors into the workspace naturally.",
     visualTitle: "Bottom-up developer adoption loop driven by open labs and signed receipts",
-    visualCaption: "Immediate browser utility eliminates procurement friction at the individual developer stage.",
+    visualCaption: "Immediate browser utility removes procurement friction at the individual developer stage.",
     renderVisual: Pitch10Visual,
     points: [
       {
-        label: "Instant Browser Calculation",
-        detail: "Test wait time, cost, and memory tradeoffs immediately without renting cloud chips.",
+        label: "Immediate Browser Calculation",
+        detail: "Test wait time, cost, and memory tradeoffs locally without renting cloud chips.",
       },
       {
         label: "Verifiable Receipt Links",
@@ -909,7 +909,7 @@ const SLIDES: PitchSlide[] = [
       },
       {
         label: "Open Engineering Library",
-        detail: "Plain-English math labs and 144 research topics attract builders across AI, networking, and robotics.",
+        detail: "Plain-English physics labs and searchable research briefs attract builders across AI, networking, and robotics.",
       },
     ],
     footerNote: "Bottom-Up Adoption · Open Labs to Team Governance",
@@ -948,12 +948,12 @@ const SLIDES: PitchSlide[] = [
     dark: true,
     lead: "Every math lab, automated test suite, release gate, and offline receipt verifier is open for direct technical inspection right now. We are recruiting design partners for live cluster calibration.",
     visualTitle: "Direct next steps for design partners, enterprise evaluators, and investors",
-    visualCaption: "Full source code, 36 math labs, and offline receipt verifier are ready for inspection today.",
+    visualCaption: "Full source code, repeatable physics labs, and offline receipt verifier are ready for inspection today.",
     renderVisual: Pitch12Visual,
     points: [
       {
         label: "Design Partner Pilot",
-        detail: "Run our metric capture scripts on one live cluster to calibrate all six layers against real logs.",
+        detail: "Run our metric capture scripts on one live cluster to calibrate every physical layer against real logs.",
       },
       {
         label: "Enterprise Technical Audit",
@@ -961,7 +961,7 @@ const SLIDES: PitchSlide[] = [
       },
       {
         label: "Investor Walkthrough",
-        detail: "Schedule a 15-minute live technical demo of the workspace and the 90-day hardware plan.",
+        detail: "Schedule a live technical demo of the workspace and the 90-day hardware calibration plan.",
       },
     ],
     footerNote: "Use ← / → keys to navigate or Print / Save PDF",

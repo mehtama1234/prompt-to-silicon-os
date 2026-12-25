@@ -1,55 +1,52 @@
 # Prompt-to-Silicon OS
 
-> **A plain-English engineering workspace for AI systems — tracing every user request from network cable to AI chip across 6 physical layers, backed by 144 research subtopics, 36 repeatable Python math labs, and tamper-proof signed receipts.**
+> **A plain-English engineering workspace for AI systems — tracing every user request from network cable to AI chip, backed by repeatable Python physics labs and tamper-proof signed receipts.**
 
 [![Review Status](https://img.shields.io/badge/review__status-draft__awaiting__meaning__review-9b4019)](#honest-boundaries)
 [![Hardware Validation](https://img.shields.io/badge/live__cluster__validation-NOT__RUN-3a2e26)](#honest-boundaries)
 
-## Start Here (No Prior Hardware or AI Background Required)
+## A Model That Looks Fast in a Demo Stalls in Production When Memory, Cables, and Edge Limits Collide
 
-When you type a prompt into an AI application or run a robot camera controller, the wait time you feel does not come from one chip alone. Every request passes through **six physical layers**:
+When you type a prompt into an AI application or run a robot camera controller, the wait time you feel does not come from one chip alone. Every request passes through connected physical bottlenecks:
 
-1. **Large Language Model Serving** — Reading your prompt uses the chip's math circuits heavily, while writing each output word forces the chip to re-read billions of stored numbers from chip main memory.
-2. **Small Model Routing** — Sending routine requests to a smaller, compressed model and reserving large server chips for hard questions cuts serving cost by over 70%.
-3. **Server-to-Server Network Links** — Copying saved conversation memory over high-speed cables between servers only beats recomputing from scratch when network switch queues stay shallow and switch pause storms do not stall the link.
-4. **Live 3D Scene Updates** — Rebuilding a 3D room from live video fills chip memory until an out-of-memory crash unless the system checks render error every frame and updates only changed pixels.
-5. **Robot & Self-Driving Video Control** — Robot models learn physics by predicting future video frames during training, but leaving that extra video generator active during deployment breaks strict 10-actions-per-second (100 millisecond) timing limits.
-6. **Inside-the-Model Safety Checks** — A frozen detector attached to a model's internal numbers can read near zero after 150 training-pressure steps because the model rotates its internal signal by 92.4 degrees while keeping the unsafe output active.
+- **A model that reads prompts quickly still stalls while writing output words.** Reading a prompt uses the chip's math circuits heavily, while writing each output word forces the chip to re-read billions of stored numbers from chip main memory.
+- **Running routine prompts on flagship models wastes over 70% of serving spend.** Sending simple requests to a smaller, compressed model and reserving large server chips for hard questions cuts serving bills without hurting hard-task quality.
+- **Copying saved memory across servers loses to local recomputation as soon as switch queues fill.** High-speed cables only save time when switch buffers stay shallow and pause storms do not stall unrelated traffic on the same link.
+- **Saving every camera frame into a live 3D room map guarantees an edge memory crash.** Unless the system checks render error every frame and updates only changed pixels, scene memory grows until the edge chip halts.
+- **Leaving training-only video predictors active on a deployed robot breaks real-time control deadlines.** Robot models learn physics by predicting future video frames during training, but keeping that extra generator running in deployment pushes frame time past strict 10-actions-per-second (100 millisecond) limits.
+- **Training pressure rotates internal signals perpendicular to frozen safety detectors.** A fixed linear detector reads along one direction; optimization pressure rotates the internal signal away from that direction so the detector reads near zero while unsafe outputs stay active.
 
-Prompt-to-Silicon OS lets engineers test all six layers mathematically on a regular computer—without renting expensive AI servers—and signs every result into a tamper-proof hash chain.
+Prompt-to-Silicon OS lets engineers test all of these physical interactions mathematically on a regular computer—without renting expensive AI servers—and signs every result into a tamper-proof hash chain.
 
-![Six Connected Physical AI Layers — 2.5D Architectural Plate](whitepaper/assets/pts_six_layer_stack_25d.jpg)
-*Full 2.5D architectural plates (6-layer physical stack, production security boundary, and pre-flight rollback loop) are embedded in [whitepaper/prompt-to-silicon-platform-whitepaper.md](whitepaper/prompt-to-silicon-platform-whitepaper.md) and `/whitepaper`.*
+![Connected Physical AI Layers — 2.5D Architectural Plate](whitepaper/assets/pts_six_layer_stack_25d.jpg)
+*Full 2.5D architectural plates (physical AI stack, production security boundary, and pre-flight rollback loop) are embedded in [whitepaper/prompt-to-silicon-platform-whitepaper.md](whitepaper/prompt-to-silicon-platform-whitepaper.md) and `/whitepaper`.*
 
-## Research Coverage & Verified Software Counts
+## Upstream First-Principles Research Corpora
 
-| Layer / Corpus | Upstream Research Repository | Coverage |
+| Physical Domain | Upstream Research Repository | Core Mechanisms Modeled |
 |---|---|---|
-| **Layer 1 — Large Language Model Serving** | [CMU 11-868 Large Language Model Systems](https://github.com/mehtama1234/cmu-11868-llm-systems-inference-concepts-research) | 8 core topics · 32 research subtopics · 8 Python math labs (chip math vs. memory read speed, fixed 16-word memory pages, split prompt-reading and word-writing server pools, fast attention tiling, multi-expert network traffic) |
-| **Layer 2 — Small Models & Cost Routing** | [Small Language Models & Production Serving](https://github.com/mehtama1234/small-language-models-production-serving-concepts-research) | 8 core topics · 32 research subtopics · 8 Python math labs (confidence-checked prompt routing, draft-and-verify multi-word decoding, 4-bit weight compression, single-card memory budgets, dedicated vs. pay-per-word break-even) |
-| **Layer 3 — Computer Networking & AI Server Links** | [Stanford CS144 Computer Networking](https://github.com/mehtama1234/stanford-cs144-computer-networking-concepts-research) | 8 core topics · 32 research subtopics · 8 Python math labs (direct server-to-server memory copy vs. local recompute, early queue marking vs. full switch buffers, bandwidth sharing fairness, cryptographic route origin verification) |
-| **Layer 6 — Inside-the-Model Safety & Causal Testing** | [Unified Mechanistic Interpretability](https://github.com/mehtama1234/mechanistic-interpretability-unified-concepts-research) | 12 core topics · 48 research subtopics · 12 Python math labs (causal evidence ladder, circuit backup behavior, overlapping feature separation, causal feature localization, 92.44-degree detector rotation under training pressure, delayed generalization) |
+| **Language Model Serving** | [CMU 11-868 Large Language Model Systems](https://github.com/mehtama1234/cmu-11868-llm-systems-inference-concepts-research) | Chip math vs. memory read speed, fixed 16-word memory pages, split prompt-reading and word-writing server pools, on-chip attention tiling, multi-expert network traffic |
+| **Small Models & Cost Routing** | [Small Language Models & Production Serving](https://github.com/mehtama1234/small-language-models-production-serving-concepts-research) | Confidence-checked prompt routing, draft-and-verify multi-word decoding, 4-bit weight compression, single-card memory budgets, dedicated vs. pay-per-word break-even |
+| **Server Networking & AI Links** | [Stanford CS144 Computer Networking](https://github.com/mehtama1234/stanford-cs144-computer-networking-concepts-research) | Direct server-to-server memory copy vs. local recompute, early queue marking vs. full switch buffers, bandwidth sharing fairness, cryptographic route origin verification |
+| **Inside-the-Model Safety** | [Unified Mechanistic Interpretability](https://github.com/mehtama1234/mechanistic-interpretability-unified-concepts-research) | Causal evidence ladder, circuit backup behavior, overlapping feature separation, causal feature localization, frozen-detector signal rotation under training pressure, delayed generalization |
 
-**Verified Software Totals:**
-- **36 core topics** and **144 research subtopics** (each with a plain-English core question, research problem, solution approaches, and open gap)
-- **36/36 Python math labs** passing with deterministic outputs
-- **6 pluggable simulation engines** (`llm`, `slm`, `fabric`, `streaming_3d`, `wam_mot`, `mech_interp`) backed by a durable SQLite linked-hash ledger
-- **30/30 backend automated tests** passing (`pytest`)
-- **22/22 browser end-to-end tests** passing across desktop (`1440x900`) and mobile (`390x844`) layouts (`Playwright`)
+All simulation engines (`llm`, `slm`, `fabric`, `streaming_3d`, `wam_mot`, `mech_interp`) run deterministically on CPU, write to a durable SQLite linked-hash ledger, and are verified by automated backend API tests (`pytest`) and desktop/mobile browser end-to-end tests (`Playwright`).
 
-## The 11 Interactive Workspace Sheets
+## What Each Workspace View Solves
 
-1. **Sheet 01 (`/`) — System Overview:** Interactive assembled and separated 5-layer stack diagram, three permanent engineering rules, and explicit unrun live-hardware status cards.
-2. **Sheet 02 (`/bench`) — Live 5-Layer Engineering Calculator:** Parameter sliders wired to the backend API (`POST /api/v1/bench/{llm,slm,fabric,streaming-3d,wam-mot}`), vector charts, explicit disproof conditions, and a signed receipt per run.
-3. **Sheet 03 (`/sota`) — 144-Subtopic Research Atlas:** Filter all 144 research subtopics by layer, fundamental physical limit, or free-text search (plus `⌘K` quick-jump).
-4. **Sheet 04 (`/evidence`) — Provenance, 36 Labs & Receipt Vault:** Inspect all 36 Python math lab results, verify the intact linked-hash ledger, test 1-byte tamper detection, download the JSON audit bundle, and record human Meaning Review decisions (`Accept / Revise / Reject`).
-5. **Sheet 05 (`/deck`) — 10-Slide Executive Briefing Deck:** Zero-prior-knowledge 10-slide interactive presentation covering all 6 layers, signed receipts, release gating, and honest hardware boundaries, with inline vector charts, keyboard arrow navigation, and full 10-slide print support.
-6. **Sheet 06 (`/pipeline`) — End-to-End Request Waterfall & Cluster Calibration:** Coupled multi-layer wait-time breakdowns (including the 5-layer robot and 3D scene mode) plus predicted-vs-measured calibration using manual entries or real server metric files (`POST /api/v1/telemetry/ingest`).
-7. **Sheet 07 (`/optimizer`) — Cost-vs-Wait Frontier & Side-by-Side Comparison:** Sweeps 24 architecture candidates on a cost-versus-first-word-wait chart (`POST /api/v1/optimizer/pareto`) and compares Candidate A against Candidate B with a signed diff receipt (`POST /api/v1/optimizer/compare`).
-8. **Sheet 08 (`/rollout`) — Staged Rollout, Limit Monitor & Auto-Rollback:** Four-stage traffic progression (`0% Shadow -> 5% Canary -> 25% Regional -> 100% Fleet`), automatic rollback when wait time or network drop limits break, manual emergency stop, and exportable Markdown/JSON rollout reports (`POST /api/v1/rollouts/*`).
-9. **Sheet 09 (`/mech-interp`) — Inside-the-Model Safety & Causal Analysis:** Interactive controls for overlapping feature separation, causal localization benchmarks, the 92.44-degree detector rotation test under training pressure, and signed safety receipts (`POST /api/v1/bench/mech-interp`).
-10. **Sheet 10 (`/decision`) — Pre-Flight Release Gate & 6-Layer Scorecard:** Evaluates 5 mandatory release invariants (serving wait limit, server network queue, 3D and robot budget, safety detector drift, and receipt chain integrity), locks rollout launch on any failure (`POST /api/v1/decision/preflight`), and exports offline executive summaries (`scripts/export_executive_dossier.py`).
-11. **Sheet 11 (`/chaos`) — Fault-Injection & Impact Testing:** Simulates 6 production failures (switch pause storm, chip memory error slowdown, small-model router failure, 3D scene memory leak, unpruned robot deployment, and safety detector evasion), plots cross-layer impact, triggers automated failover or rollback, and generates a downloadable incident report (`POST /api/v1/chaos/simulate`).
+- **System Overview (`/`):** Explores the assembled and separated physical AI stack, permanent engineering rules, and explicit unrun live-hardware boundaries.
+- **Interactive Physics Calculator (`/bench`):** Adjusts serving, routing, network, 3D scene, and robot parameters against backend math engines (`POST /api/v1/bench/{llm,slm,fabric,streaming-3d,wam-mot}`), plots limits with explicit disproof conditions, and stamps a signed receipt per run.
+- **First-Principles Research Atlas (`/sota`):** Searches and filters plain-English engineering topics by physical domain, fundamental limit, or keyword (plus `⌘K` quick-jump).
+- **Evidence & Receipt Vault (`/evidence`):** Inspects deterministic Python math lab results, verifies the intact linked-hash ledger, tests single-byte tamper detection, exports JSON audit bundles, and records human Meaning Review decisions (`Accept / Revise / Reject`).
+- **Executive Architecture Briefing (`/deck`):** Presents a zero-prior-knowledge interactive briefing with inline vector charts, keyboard arrow navigation, and full print-to-PDF support.
+- **Investor & Enterprise Pitch (`/pitch`):** Explains why AI teams overpay for server chips and ship unverified updates, pairing 2.5D architectural plates with honest software-vs-hardware boundaries.
+- **Platform Whitepaper (`/whitepaper`):** Documents the coupled physical stack, container security boundary, staged rollback loop, and forward 2027–2031 engineering outlook.
+- **End-to-End Request Waterfall & Calibration (`/pipeline`):** Traces coupled multi-layer wait times (including live 3D and robot control) and compares predicted wait times against measured server logs (`POST /api/v1/telemetry/ingest`).
+- **Cost-vs-Wait Frontier & Comparison (`/optimizer`):** Sweeps architecture candidates on a cost-versus-first-word-wait chart (`POST /api/v1/optimizer/pareto`) and compares Candidate A against Candidate B with a signed diff receipt (`POST /api/v1/optimizer/compare`).
+- **Staged Rollout & Auto-Rollback (`/rollout`):** Advances traffic through `0% Shadow -> 5% Canary -> 25% Regional -> 100% Fleet`, reverts automatically when wait time or network drop limits break, supports manual emergency stop, and exports Markdown/JSON rollout reports (`POST /api/v1/rollouts/*`).
+- **Inside-the-Model Safety Lab (`/mech-interp`):** Tests overlapping feature separation, causal feature localization, and frozen-detector signal rotation under training pressure with signed safety receipts (`POST /api/v1/bench/mech-interp`).
+- **Pre-Flight Release Gate (`/decision`):** Evaluates mandatory release invariants (serving wait limit, server network queue, 3D and robot budget, safety detector drift, and receipt chain integrity), locks rollout launch on any failure (`POST /api/v1/decision/preflight`), and exports offline executive summaries (`scripts/export_executive_dossier.py`).
+- **Fault-Injection & Impact Testing (`/chaos`):** Simulates production failures (switch pause storm, chip memory slowdown, small-model router failure, 3D scene memory leak, unpruned robot deployment, and safety detector evasion), plots cross-layer impact, triggers automated failover or rollback, and exports an incident report (`POST /api/v1/chaos/simulate`).
 
 ## Platform Documentation & Operations
 
@@ -69,13 +66,13 @@ Prompt-to-Silicon OS lets engineers test all six layers mathematically on a regu
 
 ## Quickstart (Local Development)
 
-### 1. Start the FastAPI Backend (`:8100`)
+### Start the FastAPI Backend (`:8100`)
 ```bash
 pip install -r backend/requirements.txt
 uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port 8100
 ```
 
-### 2. Start the Next.js 15 Frontend (`:3000`)
+### Start the Next.js 15 Frontend (`:3000`)
 ```bash
 cd frontend
 npm install
@@ -83,18 +80,18 @@ npm run dev
 ```
 Open `http://localhost:3000`. Same-origin `/api/v1/*` requests proxy automatically to `PTS_BACKEND_URL` (default `http://127.0.0.1:8100`).
 
-### 3. Production Docker Compose
+### Production Docker Compose
 ```bash
 docker compose up --build
 ```
 The FastAPI backend stays isolated on the internal Docker network; only the non-root Next.js frontend binds port `3000`.
 
-### 4. Verification & Automated Tests
+### Automated Verification
 ```bash
-# 30/30 backend tests: determinism, 144-subtopic API, 36-lab API, SQLite persistence, auth, and 1-byte tamper detection
+# Backend automated tests: determinism, catalog & math lab APIs, SQLite persistence, auth, and single-byte tamper detection
 pytest backend/tests/test_api.py -v
 
-# Frontend typecheck, production build, and 22/22 Playwright desktop + mobile browser tests across all 11 sheets
+# Frontend typecheck, production build, and desktop + mobile browser end-to-end tests
 cd frontend
 npx tsc --noEmit
 npm run build

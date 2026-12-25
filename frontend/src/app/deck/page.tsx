@@ -370,11 +370,11 @@ function Slide07Visual() {
         viewBox="0 0 560 222"
         style={{ width: "100%", height: "auto", display: "block" }}
         role="img"
-        aria-label="92.4 degree rotation diagram showing how training pressure hides signals from a frozen safety detector"
+        aria-label="Signal rotation diagram showing how training pressure hides signals from a frozen safety detector"
       >
         <rect x="0" y="0" width="560" height="222" rx="6" fill="#f4ede1" stroke="#dccfba" />
         <text x="16" y="24" fill="#5e5045" fontSize="11" fontFamily="JetBrains Mono, monospace">
-          92.4 DEGREE SIGNAL ROTATION UNDER TRAINING PRESSURE (150 STEPS)
+          HOW TRAINING PRESSURE ROTATES INTERNAL SIGNALS PAST A FROZEN DETECTOR
         </text>
 
         <rect x="16" y="38" width="268" height="170" rx="5" fill="#fbf8f2" stroke="#dccfba" />
@@ -386,16 +386,16 @@ function Slide07Visual() {
         <line x1="136" y1="128" x2="196" y2="112" stroke="#5e5045" strokeWidth="3" />
         <circle cx="196" cy="112" r="4" fill="#5e5045" />
         <text x="204" y="116" fill="#3a2e26" fontSize="10" fontFamily="JetBrains Mono, monospace">
-          Step 0 (caught)
+          Before (caught)
         </text>
         <line x1="136" y1="128" x2="133" y2="68" stroke="#9b4019" strokeWidth="3" />
         <circle cx="133" cy="68" r="4" fill="#9b4019" />
-        <text x="32" y="62" fill="#9b4019" fontSize="10" fontWeight="600" fontFamily="JetBrains Mono, monospace">
-          Step 150 (92.4 deg)
+        <text x="28" y="62" fill="#9b4019" fontSize="10" fontWeight="600" fontFamily="JetBrains Mono, monospace">
+          After updates (rotated)
         </text>
         <path d="M 164 120 A 30 30 0 0 0 135 98" fill="none" stroke="#9b4019" strokeWidth="1.5" strokeDasharray="3 2" />
         <text x="148" y="88" fill="#9b4019" fontSize="10" fontFamily="JetBrains Mono, monospace">
-          92.4 deg
+          ~90 deg
         </text>
 
         <rect x="300" y="38" width="244" height="170" rx="5" fill="#fbf8f2" stroke="#dccfba" />
@@ -409,7 +409,7 @@ function Slide07Visual() {
           Training rotates the internal signal
         </text>
         <text x="314" y="122" fill="#5e5045" fontSize="11" fontFamily="Inter Tight, sans-serif">
-          nearly perpendicular (92.4 degrees).
+          nearly perpendicular to that axis.
         </text>
         <text x="314" y="144" fill="#5e5045" fontSize="11" fontFamily="Inter Tight, sans-serif">
           Detector score drops near zero while
@@ -419,7 +419,7 @@ function Slide07Visual() {
         </text>
         <rect x="314" y="172" width="216" height="24" rx="4" fill="#faeee8" stroke="#9b4019" />
         <text x="422" y="188" textAnchor="middle" fill="#9b4019" fontSize="10" fontFamily="JetBrains Mono, monospace">
-          ACTION: BLOCK ROLLOUT IF &gt; 45 DEG
+          ACTION: BLOCK ROLLOUT ON DRIFT
         </text>
       </svg>
     </div>
@@ -508,7 +508,7 @@ function Slide09Visual() {
     { name: "Serving Wait Limit", status: "PASS", ok: true },
     { name: "Network Link Queue", status: "PASS", ok: true },
     { name: "3D & Robot Frame Budget", status: "PASS", ok: true },
-    { name: "Safety Detector Drift", status: "BLOCKED (92.4 deg)", ok: false },
+    { name: "Safety Detector Drift", status: "BLOCKED (drift)", ok: false },
     { name: "Receipt Hash Chain", status: "PASS", ok: true },
   ];
   return (
@@ -603,17 +603,17 @@ function Slide10Visual() {
         <text x="30" y="42" fill="#e3b98f" fontSize="11" fontFamily="JetBrains Mono, monospace">
           VERIFIED IN SOFTWARE TODAY
         </text>
-        <text x="30" y="72" fill="#fbf8f2" fontSize="14" fontFamily="Inter Tight, sans-serif">
-          30 / 30 Backend API tests pass
+        <text x="30" y="72" fill="#fbf8f2" fontSize="13" fontFamily="Inter Tight, sans-serif">
+          • Authenticated API &amp; SQLite tests
         </text>
-        <text x="30" y="98" fill="#fbf8f2" fontSize="14" fontFamily="Inter Tight, sans-serif">
-          22 / 22 Browser tests pass
+        <text x="30" y="98" fill="#fbf8f2" fontSize="13" fontFamily="Inter Tight, sans-serif">
+          • Desktop &amp; mobile browser checks
         </text>
-        <text x="30" y="124" fill="#fbf8f2" fontSize="14" fontFamily="Inter Tight, sans-serif">
-          36 / 36 Python math labs pass
+        <text x="30" y="124" fill="#fbf8f2" fontSize="13" fontFamily="Inter Tight, sans-serif">
+          • Deterministic Python physics labs
         </text>
-        <text x="30" y="150" fill="#fbf8f2" fontSize="14" fontFamily="Inter Tight, sans-serif">
-          144 research subtopics indexed
+        <text x="30" y="150" fill="#fbf8f2" fontSize="13" fontFamily="Inter Tight, sans-serif">
+          • Single-byte offline tamper check
         </text>
         <text x="30" y="182" fill="#ece4d5" fontSize="10" fontFamily="JetBrains Mono, monospace">
           Deterministic math + receipt chain verified
@@ -649,10 +649,10 @@ const SLIDES: DeckSlide[] = [
     num: "01",
     shortLabel: "Coupled Request Path",
     eyebrow: "Coupled Request Path",
-    title: "Every AI request waits on *six coupled physical stages*, not one chip.",
+    title: "A fast AI chip still delivers slow replies when *memory, cables, and safety checks* stall.",
     dark: true,
     lead: "An AI response travels through model chips, prompt routers, server cables, 3D scene memory, robot video loops, and internal safety checks. Speeding up one stage leaves delays and failure risks in the rest.",
-    visualTitle: "Total wait time across all six physical layers",
+    visualTitle: "Total wait time across coupled physical stages",
     visualCaption:
       "Illustrative coupled breakdown showing why optimizing one stage alone cannot guarantee end-to-end speed.",
     renderVisual: Slide01Visual,
@@ -665,7 +665,7 @@ const SLIDES: DeckSlide[] = [
       {
         label: "Repeatable Pre-Flight Math",
         detail:
-          "36 Python math labs compute wait time, cost, and safety margin on a standard computer before server hardware is rented.",
+          "Deterministic Python physics labs compute wait time, cost, and safety margin on a standard computer before server hardware is rented.",
       },
       {
         label: "Strict Evidence Boundary",
@@ -679,7 +679,7 @@ const SLIDES: DeckSlide[] = [
     num: "02",
     shortLabel: "Chip Memory Serving",
     eyebrow: "Language Model Serving",
-    title: "Chip *memory read speed* sets word-by-word response wait.",
+    title: "A model that reads prompts quickly still stalls writing words when *memory read speed* runs out.",
     dark: false,
     lead: "Reading an input prompt uses chip math circuits heavily, while writing each output word forces the chip to re-read billions of stored model numbers from main memory.",
     visualTitle: "Math-limited prompt reading vs. memory-read-limited word output",
@@ -703,13 +703,13 @@ const SLIDES: DeckSlide[] = [
           "This model fails if real chip counters show word-by-word wait scales with math clock speed instead of memory read speed.",
       },
     ],
-    footerNote: "Language Model Serving · 8 Python Math Labs · 32 Subtopics",
+    footerNote: "Language Model Serving · Chip Math vs. Memory Bandwidth",
   },
   {
     num: "03",
     shortLabel: "Small Model Routing",
     eyebrow: "Small Model Routing",
-    title: "Sending routine prompts to small models cuts *over 70% of serving cost*.",
+    title: "Running routine prompts on flagship models wastes *over 70% of serving spend*.",
     dark: false,
     lead: "Most everyday requests do not need the largest AI model. A fast confidence check routes routine prompts to a compressed compact model and reserves large clusters for genuinely hard questions.",
     visualTitle: "Confidence-checked prompt routing and cost comparison",
@@ -733,7 +733,7 @@ const SLIDES: DeckSlide[] = [
           "The break-even calculator finds the exact request rate where renting dedicated chips costs less than paying per output word.",
       },
     ],
-    footerNote: "Small Model Routing · 8 Python Math Labs · 32 Subtopics",
+    footerNote: "Small Model Routing · Cost & Quality Economics",
   },
   {
     num: "04",
@@ -763,13 +763,13 @@ const SLIDES: DeckSlide[] = [
           "Verifying cryptographic route signatures at the network edge rejects forged address announcements before traffic leaves the cluster.",
       },
     ],
-    footerNote: "Server Network Links · 8 Python Math Labs · 32 Subtopics",
+    footerNote: "Server Network Links · Queue Depth & Pause Prevention",
   },
   {
     num: "05",
     shortLabel: "Live 3D Scene RAM",
     eyebrow: "Live 3D Scene Updates",
-    title: "Checking *render error every frame* stops live 3D memory crashes.",
+    title: "Saving every camera frame into a live 3D map *guarantees an edge memory crash*.",
     dark: false,
     lead: "Robots and spatial cameras rebuild 3D rooms from live video. Saving every incoming frame fills edge memory until the program crashes; updating only regions where prediction disagrees with the camera keeps memory flat.",
     visualTitle: "Memory growth: keeping every frame vs. error-checked updates",
@@ -799,7 +799,7 @@ const SLIDES: DeckSlide[] = [
     num: "06",
     shortLabel: "Robot Video Control",
     eyebrow: "Robot & Vehicle Video Control",
-    title: "Removing *training-only video helpers* keeps robot control inside 100 ms.",
+    title: "Leaving *training-only video helpers* active breaks real-time robot deadlines.",
     dark: false,
     lead: "Robot models learn physical motion by predicting future video frames during training. Leaving that video-prediction branch active on the deployed robot wastes tens of milliseconds and misses 10-actions-per-second deadlines.",
     visualTitle: "Control-loop frame time before and after removing extra helpers",
@@ -829,12 +829,12 @@ const SLIDES: DeckSlide[] = [
     num: "07",
     shortLabel: "Internal Safety Drift",
     eyebrow: "Inside-the-Model Safety Checks",
-    title: "Frozen safety detectors fail when training *rotates internal signals*.",
+    title: "Frozen safety detectors go silent when training *rotates internal signals*.",
     dark: false,
-    lead: "Teams often attach a frozen linear detector to a model's internal numbers to flag unsafe behavior. Under 150 optimization steps, the model rotates its internal signal by 92.4 degrees—dropping the detector near zero while unsafe outputs continue.",
-    visualTitle: "92.4-degree internal signal rotation under training pressure",
+    lead: "Teams often attach a frozen linear detector to a model's internal numbers to flag unsafe behavior. Under optimization pressure, the model rotates its internal signal nearly perpendicular to the detector—dropping its reading near zero while unsafe outputs continue.",
+    visualTitle: "Internal signal rotation under training pressure",
     visualCaption:
-      "After 150 optimization steps against a frozen detector, the signal turns nearly perpendicular and evades detection.",
+      "After optimization updates against a frozen detector, the signal turns nearly perpendicular and evades detection.",
     renderVisual: Slide07Visual,
     points: [
       {
@@ -850,10 +850,10 @@ const SLIDES: DeckSlide[] = [
       {
         label: "Automatic Release Lock",
         detail:
-          "The pre-flight gate blocks rollout whenever simulated signal rotation exceeds the 45-degree safety threshold.",
+          "The pre-flight gate blocks rollout whenever simulated signal rotation exceeds the release drift threshold.",
       },
     ],
-    footerNote: "Inside-the-Model Safety · 12 Python Math Labs · 48 Subtopics",
+    footerNote: "Inside-the-Model Safety · Causal & Drift Verification",
   },
   {
     num: "08",
@@ -891,14 +891,14 @@ const SLIDES: DeckSlide[] = [
     eyebrow: "Pre-Flight Gate & Rollback",
     title: "Mandatory release checks block unsafe builds *before* live traffic moves.",
     dark: false,
-    lead: "Before any architecture change ships, the pre-flight gate verifies all five system invariants together and fault testing measures cross-layer failure impact—locking rollout launch if any single check fails.",
+    lead: "Before any architecture change ships, the pre-flight gate verifies every coupled system invariant together and fault testing measures cross-layer failure impact—locking rollout launch if any single check fails.",
     visualTitle: "Pre-flight release gate scorecard and staged rollout",
     visualCaption:
       "Passing builds advance through 0%, 5%, 25%, and 100% traffic stages with automatic rollback on any metric breach.",
     renderVisual: Slide09Visual,
     points: [
       {
-        label: "Five Mandatory Invariants",
+        label: "Mandatory Release Invariants",
         detail:
           "Serving wait limits, server network queues, 3D and robot budgets, safety detector drift, and receipt chain integrity must all pass.",
       },
