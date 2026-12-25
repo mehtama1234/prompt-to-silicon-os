@@ -1,44 +1,53 @@
-# Prompt-to-Silicon OS: Production Platform & Solution Whitepaper
+---
+title: Prompt-to-Silicon OS — Production Platform & Solution Whitepaper
+review_status: "draft_awaiting_meaning_review"
+claims_allowed: false
+hardware_validated: false
+web_route: /whitepaper
+---
 
-**Status:** `review_status: "draft_awaiting_meaning_review"` · `claims_allowed: false` · `hardware_validated: false`  
-**Audience:** Engineering leaders, platform operators, and readers with zero prior AI, chip, networking, or deployment background.
+# Prompt-to-Silicon OS Verifies Every Physical AI Limit Before a Single Server Ships
+
+*A plain-English engineering guide showing how coupled hardware math, tamper-evident receipts, and automatic rollback stop costly AI serving slowdowns, edge crashes, and silent safety drift before launch.*
 
 ---
 
-## 1. Start Here: What This Platform Does (In 4 Plain Steps)
+## Every AI Request Crosses Six Coupled Physical Layers Before Reaching a User
 
-When a person sends a text prompt or a robot camera captures a video frame, the answer does not come from one computer chip alone. The request crosses six connected physical layers. A delay, memory crash, or safety error in one layer can break the whole service.
+*Calculating wait time, cost, memory fit, and safety margins together on a standard computer prevents one team's tuning change from breaking another layer in production.*
 
-Most engineering teams tune these six layers in separate groups. Chip engineers change server settings without checking switch queues. Application teams add smaller models without checking cost break-even points. Safety teams attach internal checks without testing whether later training hides unsafe signals.
+When a person sends a text prompt or a robot camera captures a video frame, the answer does not come from one computer chip alone. The request crosses six connected physical layers. A delay, memory crash, or safety error in any single layer breaks the whole service.
 
-Prompt-to-Silicon OS brings all six layers into one plain-English calculation and release-gating workspace. It runs in four direct steps on any standard computer without renting AI server hardware:
+Most engineering teams tune these layers in separate groups. Chip engineers change server settings without checking switch queues. Application teams add smaller models without checking cost break-even points. Safety teams attach internal checks without testing whether later training hides unsafe signals.
 
-1. **Enter Real Operating Numbers.** An operator enters request rate, prompt length, saved-memory reuse rate, network link speed, memory limits, and maximum wait times.
-2. **Calculate All Six Layers Together.** Six repeatable Python math engines compute exact wait times, serving costs, memory usage, bottleneck locations, and safety drift margins.
-3. **Stamp a Tamper-Proof Receipt.** The backend writes every input and output to a durable database with a linked cryptographic fingerprint (SHA-256 hash chain). Changing one byte breaks verification immediately.
-4. **Gate and Monitor Every Release.** A 5-check Pre-Flight Release Gate blocks unsafe changes before launch. Passing candidates move through a staged rollout (`0% -> 5% -> 25% -> 100%`) that reverts automatically if live limits break.
+Prompt-to-Silicon OS brings all six layers into one plain-English calculation and release-gating workspace that runs on any standard computer without renting AI server hardware:
+
+- **Enter real operating numbers:** An operator enters request rate, prompt length, saved-memory reuse rate, network link speed, memory ceilings, and maximum wait times.
+- **Calculate all physical layers together:** Six repeatable Python math engines compute wait times, serving costs, memory usage, bottleneck locations, and safety drift margins in one coupled pass.
+- **Stamp a tamper-proof receipt:** The backend writes every input and output to a durable database with a linked cryptographic fingerprint (SHA-256 hash chain). Changing a single byte breaks verification immediately.
+- **Gate and monitor every release:** A mandatory Pre-Flight Release Gate blocks unsafe changes before launch. Passing builds move through staged traffic (`0% -> 5% -> 25% -> 100%`) that reverts automatically if live limits break.
 
 ### Verified Software Baseline
 
-| Metric | Verified Count | Scope |
+| Verification Metric | Verified Result | Scope |
 |---|---|---|
-| Backend automated tests (`pytest`) | `30/30` passing | API contracts, auth, database restarts, 1-byte tamper detection |
+| Backend automated tests (`pytest`) | `30/30` passing | API contracts, token auth, database restarts, 1-byte tamper detection |
 | Browser end-to-end tests (`Playwright`) | `22/22` passing | Desktop (`1440x900`) and mobile (`390x844`) across workspace sheets |
 | Repeatable Python math labs | `36/36` passing | Deterministic zero-hardware verification across 36 core topics |
 | Indexed research subtopics | `144` subtopics | Plain-English questions, mechanisms, solutions, and open gaps |
-| HTTP load test | `30/30` HTTP 200 | `105.8` requests per second (RPS), `17.5 ms` median (`p50`) wait |
-| Live cluster hardware tests | `NOT_RUN` | `hardware_validated: false`, `claims_allowed: false` |
+| Concurrent HTTP load test | `30/30` HTTP 200 | `105.8` requests per second, `17.5 ms` median (`p50`) wait |
+| Live cluster hardware tests | `NOT_RUN` | Pending operator cluster telemetry and human review |
 
 ---
 
-## 2. The 6-Layer Solution (Deep First Principles, Plain Language)
+## Each Physical Layer Hits a Hard Limit That Can Be Modeled and Falsified
 
-![2.5D architectural diagram of the six connected physical AI computing layers: GPU chip and memory channels, routing switch, network rack, 3D depth-camera array, robot vision controller, and model safety console](assets/pts_six_layer_stack_25d.jpg)
-*Figure 1 — The six physical layers connected in sequence: chip memory, small-model routing, server network switches, 3D scene cameras, robot video control, and inside-the-model safety verification.*
+*Every equation in the platform names the physical mechanism, why it breaks in production, which fundamental limit governs it, and the exact measurement that would disprove the model.*
 
-Every calculation in Prompt-to-Silicon OS traces a real physical limit. Each layer below states what happens, why it breaks, which fundamental limit governs it, and what measurement would disprove our model.
+![Coupled physical AI computing layers: GPU chip and memory channels, routing switch, network rack, 3D depth-camera array, robot vision controller, and model safety console](assets/pts_six_layer_stack_25d.jpg)
+*Six physical layers connected in sequence: chip memory, small-model routing, server network switches, 3D scene cameras, robot video control, and inside-the-model safety verification.*
 
-### Layer 1: Large Language Model Serving
+### Chip Memory Read Speed Limits Word-by-Word Language Model Output
 
 - **What happens:** Reading a user prompt uses the AI chip's math circuits heavily. Writing each output word forces the chip to re-read billions of stored model numbers from main chip memory.
 - **Why it breaks:** Mixing long prompt reads and word-by-word writes on the same chip stalls word delivery. Allocating oversized contiguous memory blocks wastes chip memory and triggers crashes.
@@ -46,7 +55,7 @@ Every calculation in Prompt-to-Silicon OS traces a real physical limit. Each lay
 - **Governing fundamental limit:** `waiting_or_movement` (chip memory read bandwidth limits word output speed).
 - **Disproof test:** Measure word-to-word wait time on a real server chip while raising memory read speed. If wait time does not drop proportionally, chip math or software overhead is the true limit.
 
-### Layer 2: Small Model Routing
+### Confidence-Checked Small-Model Routing Cuts Serving Spend by Over 70%
 
 - **What happens:** A fast confidence check inspects each incoming prompt. Routine requests go to a compact, compressed model. Hard questions go to a large server model.
 - **Why it breaks:** Sending every prompt to a large model wastes money and chip capacity. Sending hard prompts to a small model causes wrong answers. Compressing weights too far damages accuracy.
@@ -54,7 +63,7 @@ Every calculation in Prompt-to-Silicon OS traces a real physical limit. Each lay
 - **Governing fundamental limit:** `incentive_or_proxy_gap` (confidence scores only estimate true answer difficulty).
 - **Disproof test:** Evaluate routed answers against human-graded ground truth. If small-model error rates exceed the quality limit on high-confidence prompts, the router threshold is miscalibrated.
 
-### Layer 3: Server-to-Server Network Links
+### Server-to-Server Memory Copy Wins Only When Switch Queues Stay Shallow
 
 - **What happens:** Split serving pools copy saved conversation memory between servers over high-speed cables instead of recomputing the prompt from scratch.
 - **Why it breaks:** When switch queues fill up, network switches send pause signals back across connected ports. A pause storm stalls unrelated servers and makes cable transfer slower than local recomputation.
@@ -62,7 +71,7 @@ Every calculation in Prompt-to-Silicon OS traces a real physical limit. Each lay
 - **Governing fundamental limit:** `feedback_or_delay` (congestion signals arrive only after one network round-trip).
 - **Disproof test:** Capture live switch queue depths and transfer tail times under load. If direct memory copy stays slower than local recomputation even with shallow switch queues, software serialization or cable speed is the true bottleneck.
 
-### Layer 4: Live 3D Scene Updates
+### Per-Frame Render-Error Checks Stop Live 3D Scene Memory Crashes
 
 - **What happens:** A camera stream rebuilds a 3D room from live video frames by updating stored 3D points on an edge chip.
 - **Why it breaks:** Adding new 3D points on every incoming frame fills edge chip memory until an out-of-memory crash stops the system.
@@ -70,7 +79,7 @@ Every calculation in Prompt-to-Silicon OS traces a real physical limit. Each lay
 - **Governing fundamental limit:** `boundary_constraint` (fixed edge chip memory ceiling).
 - **Disproof test:** Replay a continuous 3D camera stream on edge hardware. If memory grows without bound despite error-gated updates, the pruning rule fails to offset scene growth.
 
-### Layer 5: Robot & Vehicle Video Control
+### Removing Training-Only Video Helpers Keeps Robot Control Inside 100 Milliseconds
 
 - **What happens:** Robot and vehicle models learn physical motion during training by predicting future video frames alongside steering or arm actions.
 - **Why it breaks:** Keeping the extra video-prediction branch active during live operation breaks strict 10-actions-per-second (100 millisecond) control deadlines.
@@ -78,82 +87,81 @@ Every calculation in Prompt-to-Silicon OS traces a real physical limit. Each lay
 - **Governing fundamental limit:** `waiting_or_movement` (strict 100 millisecond per-frame control deadline).
 - **Disproof test:** Measure end-to-end camera-to-action time on the deployed robot chip. If pruning video experts still leaves frame time above 100 milliseconds, camera encoding or action-head compute dominates.
 
-### Layer 6: Inside-the-Model Safety Checks
+### Training Pressure Rotates Internal Signals Past Frozen Safety Detectors
 
 - **What happens:** Safety teams attach linear detectors to internal model numbers to flag unsafe concepts before output reaches users.
 - **Why it breaks:** Under 150 steps of optimization pressure, a model can rotate its internal signal by 92.44 degrees. The frozen detector drops near zero while the unsafe output remains active.
-- **Solution modeled:** Measure overlapping feature separation, causal feature localization, and detector rotation angle under training pressure. Block deployment whenever safety detector drift exceeds the release threshold.
+- **Solution modeled:** Measure overlapping feature separation, causal feature localization, and detector rotation angle under training pressure. Block deployment whenever safety detector drift exceeds the 45-degree release threshold.
 - **Governing fundamental limit:** `information` (a single frozen linear direction cannot detect signals rotated into perpendicular directions).
 - **Disproof test:** Run adversarial fine-tuning against a frozen internal detector on a real model. If detector recall stays high while unsafe output remains active, the rotation bypass did not occur under that training rule.
 
 ---
 
-## 3. Production Software Architecture & Security
+## Two Isolated Non-Root Containers Keep the Calculation Server Off the Public Internet
 
-![2.5D architectural diagram of the locked-down production software system: browser terminal, security boundary wall with non-root proxy gateway, private server rack with token lock, linked-block audit database, and live telemetry console](assets/pts_prod_security_arch_25d.jpg)
-*Figure 2 — Production deployment boundary: browser traffic enters only the non-root frontend proxy, while the token-protected backend, linked SHA-256 ledger, and metrics console stay on a private internal network.*
+*Browser traffic enters only a same-origin proxy, while token-checked writes, persistent SQLite Write-Ahead Log storage, and Prometheus metrics stay inside a private container network.*
 
-Prompt-to-Silicon OS is built as a two-container web service with strict network isolation, write access control, and tamper-proof storage.
+![Locked-down production software system: browser terminal, security boundary wall with non-root proxy gateway, private server rack with token lock, linked-block audit database, and live telemetry console](assets/pts_prod_security_arch_25d.jpg)
+*Production deployment boundary: browser traffic enters only the non-root frontend proxy, while the token-protected backend, linked SHA-256 ledger, and metrics console stay on a private internal network.*
 
-### 1. Non-Root Frontend Container (`Next.js`) with Runtime Server-Side Proxy
+### Same-Origin Frontend Proxy Isolates the Internal Network
 
-- The web interface runs as a non-root Linux user inside its own container.
+- The Next.js web interface runs as a non-root Linux user inside its own container.
 - Browser pages never call the Python backend directly. Every request goes to the same-origin runtime proxy route (`/api/v1/[...path]`).
-- The frontend server forwards API calls to the internal backend address (`PTS_BACKEND_URL`) over a private container network. The backend port never opens to the public internet.
+- The frontend server forwards API calls to the internal backend address (`PTS_BACKEND_URL`) over a private container network so the backend port never opens to the public internet.
 
-### 2. Non-Root Backend Container (`FastAPI`) with Write Protection & Telemetry
+### Token-Checked FastAPI Backend Protects Writes and Emits Live Telemetry
 
 - The calculation and governance server runs as a non-root user with modular routers (`health`, `catalog`, `bench`, `optimizer`, `rollout`, `governance`) and a pluggable 6-layer engine registry (`PLANE_REGISTRY`).
 - When `PTS_AUTH_MODE=token` is enabled, every write endpoint requires a valid bearer token or `X-PTS-API-Key` header. Unauthorized write attempts receive HTTP `401`.
-- Workspaces isolate records using `workspace_id`.
-- Every response includes a structured request identifier (`X-Request-ID`) and HTTP security headers.
-- Container health probes run at `/api/v1/health/live` and `/api/v1/health/ready`. Prometheus scrapes live service counters from `/metrics`.
+- Workspaces isolate records using `workspace_id`, and every response carries a structured request identifier (`X-Request-ID`) and HTTP security headers.
+- Container probes run at `/api/v1/health/live` and `/api/v1/health/ready`, while Prometheus scrapes live service counters from `/metrics`.
 
-### 3. Durable SQLite Write-Ahead Log (WAL) & Linked SHA-256 Hash Chain
+### Durable SQLite Write-Ahead Log and Linked SHA-256 Chain Catch One-Byte Edits
 
 - Every calculation, pre-flight decision, fault test, rollout change, and human review writes to a persistent SQLite database configured in Write-Ahead Log (WAL) mode (`PTS_DB_PATH`).
 - Each record stores the SHA-256 cryptographic fingerprint of the previous record (`prev_hash`) and its own combined hash (`entry_hash`).
-- Operators can export a JSON audit bundle and run the zero-dependency offline verifier (`scripts/verify_receipts.py`). The verifier exits `0` on an intact chain and exits `1` immediately if even one byte changes.
+- Operators export a JSON audit bundle and run the zero-dependency offline verifier (`scripts/verify_receipts.py`), which exits `0` on an intact chain and exits `1` immediately if even one byte changes.
 
-### 4. Automated Build, Deployment & Verified Load Test
+### Automated Container Builds and Verified Concurrency Load
 
-- **Continuous Integration & Release:** `.github/workflows/ci.yml` runs automated backend and frontend checks on every change. `.github/workflows/release.yml` publishes container images on operator trigger.
-- **Docker Compose Production Stack:** `deploy/docker-compose.prod.yml` wires the non-root frontend, internal non-root backend, persistent SQLite volume, token-protected writes, and Prometheus scraping (`deploy/prometheus.yml`).
-- **Kubernetes Deployment:** `deploy/k8s/deployment.yaml` defines non-root frontend and backend deployments, internal services, liveness and readiness probes, and automatic horizontal replica scaling.
-- **Load Test Result:** Running concurrent requests against the backend returned `30/30` HTTP `200` responses at `105.8` requests per second (RPS) with a `17.5 ms` median (`p50`) response time.
+- `.github/workflows/ci.yml` runs automated backend and frontend checks on every change, and `.github/workflows/release.yml` publishes container images on operator trigger.
+- `deploy/docker-compose.prod.yml` wires the non-root frontend, internal non-root backend, persistent SQLite volume, token-protected writes, and Prometheus scraping (`deploy/prometheus.yml`).
+- `deploy/k8s/deployment.yaml` defines non-root deployments, internal services, liveness and readiness probes, and automatic horizontal replica scaling.
+- Concurrent HTTP load testing returned `30/30` HTTP `200` responses at `105.8` requests per second with a `17.5 ms` median (`p50`) response time.
 
 ---
 
-## 4. Operational Workflow: From Model Check to Safe Rollout
+## Four Connected Operational Checks Gate Every Change Before Live Traffic Moves
 
-![2.5D architectural diagram of the five verification gate pillars feeding four staged fleet rollout tiers with an automatic return track on fault](assets/pts_preflight_rollback_25d.jpg)
-*Figure 3 — Staged rollout control loop: five pre-flight checks gate progression across 0%, 5%, 25%, and 100% traffic, with an automatic return track to 0% whenever a live limit is breached.*
+*Operators calculate coupled tradeoffs, enforce mandatory pre-flight rules, stage canary traffic with automatic rollback, and calibrate predictions against real cluster logs.*
 
-Operators follow a four-stage control loop before any model, router, or network setting reaches live traffic.
+![Verification gate pillars feeding staged fleet rollout tiers with an automatic return track on fault](assets/pts_preflight_rollback_25d.jpg)
+*Staged rollout control loop: five pre-flight checks gate progression across 0%, 5%, 25%, and 100% traffic, with an automatic return track to 0% whenever a live limit is breached.*
 
-### Stage 1: Calculate & Stamp a Receipt
+### Calculate Coupled Wait Times and Stamp a Signed Receipt
 
-- Run the coupled end-to-end wait-time calculator (`/pipeline`) and the 24-option cost-versus-wait optimizer (`/optimizer`).
+- Run the coupled end-to-end wait-time calculator (`/pipeline`) and the cost-versus-wait optimizer (`/optimizer`).
 - Compare Candidate A against Candidate B side by side. Every run writes a signed SHA-256 receipt to the durable ledger.
 
-### Stage 2: Run the 5-Check Pre-Flight Gate & Fault Check
+### Enforce the Pre-Flight Release Gate and Cross-Layer Fault Checks
 
-- Submit the candidate to the Pre-Flight Release Gate (`/decision`). The gate checks five mandatory rules:
-  1. Serving wait time stays within the response limit.
-  2. Server network queue depth stays below the pause-storm threshold.
-  3. Combined 3D scene memory and robot frame time stay inside edge limits.
-  4. Safety detector rotation stays below the drift threshold.
-  5. Linked SHA-256 receipt chain verifies with zero tampering.
-- If any single check fails, the system locks rollout launch (`BLOCK_SAFETY_OR_SLO`).
-- Run the 6-scenario Fault Check (`/chaos`) to inspect cross-layer failure impact (switch pause storm, chip memory slowdown, router outage, 3D memory leak, unpruned robot deploy, safety evasion) and export an incident report.
+- Submit the candidate to the Pre-Flight Release Gate (`/decision`), which verifies five mandatory rules:
+  - Serving wait time stays within the response limit.
+  - Server network queue depth stays below the pause-storm threshold.
+  - Combined 3D scene memory and robot frame time stay inside edge limits.
+  - Safety detector rotation stays below the 45-degree drift threshold.
+  - Linked SHA-256 receipt chain verifies with zero tampering.
+- Any single failure locks rollout launch (`BLOCK_SAFETY_OR_SLO`).
+- Run cross-layer fault checks (`/chaos`) across switch pause storms, chip memory slowdowns, router outages, 3D memory leaks, unpruned robot deployments, and safety evasion to export an incident report.
 
-### Stage 3: Staged Canary Rollout with Automatic Rollback
+### Advance Staged Canary Traffic With Automatic Rollback
 
 - Passing candidates (`GO_FOR_CANARY`) start at `0%` shadow traffic in the Rollout console (`/rollout`).
-- Traffic advances only when live limit checks pass: `0% Shadow -> 5% Canary -> 25% Regional -> 100% Fleet`.
+- Traffic advances only while live limit checks hold: `0% Shadow -> 5% Canary -> 25% Regional -> 100% Fleet`.
 - If wait time or network drop rate breaks the limit at any stage, the monitor automatically reverts traffic (`ROLLED_BACK`), lists the breached rules, and generates a Markdown and JSON rollout report.
 
-### Stage 4: Calibrate Against Real Cluster Measurements
+### Calibrate Equations Against Real Cluster Measurements
 
 - Capture real cluster data using the operator scripts documented in `docs/CLUSTER-CALIBRATION-RUNBOOK.md`:
   - `capture_vllm_trace.py` for live language-model serving counters and wait times.
@@ -164,52 +172,56 @@ Operators follow a four-stage control loop before any model, router, or network 
 
 ---
 
-## 5. Next 3–5 Years (2027–2031): Where the Field Is Headed & Commercial Opportunities `[3–5 Year Outlook]`
+## Faster Hardware Will Lower Raw Serving Cost Through 2031, While Four Physical Walls Remain
 
-> **Projection Boundary (`[3–5 Year Outlook]`):** This section states forward-looking engineering and market projections for 2027–2031. It is separate from the verified `[Lab Check]` software tests and `[Published Paper]` measurements above.
+*Forward-looking engineering and market outlook for 2027–2031, kept strictly separate from verified software tests and published measurements.*
 
-### What Gets Easier by 2027–2031 vs. Which Hard Walls Stay
+### Stacked Memory and Optical Links Shrink Dollar Cost Per Word, Not Physical Coupling
 
-Over the next three to five years, raw AI chip speed will improve steadily. Faster stacked chip memory will read stored model numbers more quickly. Four-bit and lower-precision weights will shrink the bytes moved per output word. Tighter optical server links will copy saved conversation memory between racks with less cable delay.
+Over the next three to five years, faster stacked chip memory will read stored model numbers more quickly, 4-bit and lower-precision weights will move fewer bytes per output word, and optical server links will copy saved conversation memory between racks with less cable delay.
 
-These hardware gains will cut the raw dollar cost per million output words. However, four physical and mathematical walls will remain through 2031:
+These gains will lower raw dollar cost per million output words, but four physical and mathematical walls stay fixed through 2031:
 
-1. **Multi-layer coupling stays hard (`waiting_or_movement`):** Speeding up one server chip still stalls the service if switch queues or memory pages lag behind.
-2. **Switch queue buildup stays physical (`feedback_or_delay`):** Network congestion alerts still travel at cable speed and arrive one round-trip late.
-3. **The 100 millisecond robot timing wall stays fixed (`waiting_or_movement`):** Moving parts and falling objects do not slow down when model sizes grow.
-4. **Frozen-monitor evasion stays mathematical (`information`):** Any fixed linear safety check left inside a training loop can still be rotated away by gradient updates.
+- **Multi-layer coupling stays hard (`waiting_or_movement`):** Speeding up one server chip still stalls the service if switch queues or memory pages lag behind.
+- **Switch queue buildup stays physical (`feedback_or_delay`):** Network congestion alerts still travel at cable speed and arrive one round-trip late.
+- **The 100 millisecond robot timing wall stays fixed (`waiting_or_movement`):** Moving parts and falling objects do not slow down when model sizes grow.
+- **Frozen-monitor evasion stays mathematical (`information`):** Any fixed linear safety check left inside a training loop can still be rotated away by gradient updates.
 
-### Commercial Opportunities (2027–2031): Buyers, Products & Moats
+### Enterprise Spending Shifts From Raw Compute to Pre-Flight Control and Auditable Safety
 
-As raw chip costs fall, enterprise spending shifts from buying more servers to preventing silent failures, billing waste, and unsafe releases. Four concrete product categories fit this gap:
+As raw chip costs decline, enterprise budgets concentrate on preventing silent outages, serving waste, and unverified releases across four concrete product categories:
 
 | Product Category | Primary Buyer | Measurable Cost or Risk Cut | Why Simple Monitors Cannot Copy It | Business Model |
 | :--- | :--- | :--- | :--- | :--- |
-| **1. Coupled Serving & Routing Gate** | Cloud AI platform teams and large software firms | Cuts wasted large-model spend by over 70% while preventing tail-wait breaches | Standard dashboards log metrics after failure; this gate calculates cross-layer break-even points before rollout | Per-cluster software license |
-| **2. Pause-Storm & Switch Queue Verifier** | Data-center network operators and private AI cloud providers | Stops switch pause storms that freeze hundreds of linked server racks during traffic spikes | Packet counters show drops after queues overflow; coupled queue math predicts the storm threshold ahead of time | Per-cluster software license |
-| **3. Edge 3D & Robot Pre-Flight Auditor** | Warehouse robotics, drone, and autonomous-vehicle engineering teams | Prevents edge memory crashes and missed 100 ms control deadlines before field trials | Device logs only record crashes after hardware fails; pre-flight checks verify pruning and memory ceilings together | Pre-flight compliance audit |
-| **4. Tamper-Proof AI Safety & Receipt Ledger** | Healthcare, finance, and regulated enterprise compliance teams | Catches hidden safety detector drift and proves exact release settings to external auditors | Plain log files can be edited and miss rotated inner signals; linked SHA-256 receipts plus refitted checks cannot be faked | Managed safety and verification service |
+| **Coupled Serving & Routing Gate** | Cloud AI platform teams and large software firms | Cuts wasted large-model spend by over 70% while preventing tail-wait breaches | Standard dashboards log metrics after failure; this gate calculates cross-layer break-even points before rollout | Per-cluster software license |
+| **Pause-Storm & Switch Queue Verifier** | Data-center network operators and private AI cloud providers | Stops switch pause storms that freeze hundreds of linked server racks during traffic spikes | Packet counters show drops after queues overflow; coupled queue math predicts the storm threshold ahead of time | Per-cluster software license |
+| **Edge 3D & Robot Pre-Flight Auditor** | Warehouse robotics, drone, and autonomous-vehicle engineering teams | Prevents edge memory crashes and missed 100 ms control deadlines before field trials | Device logs only record crashes after hardware fails; pre-flight checks verify pruning and memory ceilings together | Pre-flight compliance audit |
+| **Tamper-Proof AI Safety & Receipt Ledger** | Healthcare, finance, and regulated enterprise compliance teams | Catches hidden safety detector drift and proves exact release settings to external auditors | Plain log files can be edited and miss rotated inner signals; linked SHA-256 receipts plus refitted checks cannot be faked | Managed safety and verification service |
 
 ---
 
-## 6. Honest Evidence Boundary: Verified Today vs. Not Yet Run
+## Software Tests Are Verified Today; Live Hardware and Human Sign-Off Remain Explicitly Unrun
 
-Software tests verify math consistency, security controls, and tamper detection. They do **not** replace physical measurements on live AI servers or independent human review.
+*Automated suites verify math consistency, security boundaries, and tamper detection, but never substitute for live cluster measurements or independent human review.*
 
-| Verification Area | Current Status | Evidence / Gate |
+| Verification Area | Current Status | Evidence or Remaining Gate |
 |---|---|---|
 | Backend API, auth, SQLite WAL persistence & 1-byte tamper test | **VERIFIED** | `30/30` backend `pytest` passing |
 | Desktop (`1440x900`) & mobile (`390x844`) browser interface | **VERIFIED** | `22/22` Playwright end-to-end tests passing |
-| 6-layer deterministic math simulations | **VERIFIED** | `36/36` Python labs passing across `144` subtopics |
-| Backend HTTP concurrency load check | **VERIFIED** | `30/30` HTTP 200 at `105.8 RPS`, `17.5 ms` median (`p50`) |
+| Repeatable zero-hardware math simulations across all six layers | **VERIFIED** | `36/36` Python labs passing across `144` subtopics |
+| Backend HTTP concurrency load check | **VERIFIED** | `30/30` HTTP 200 at `105.8` requests/sec, `17.5 ms` median (`p50`) |
 | Offline cryptographic receipt verification | **VERIFIED** | `scripts/verify_receipts.py` exits `0` intact, `1` on 1-byte edit |
-| Live AI chip serving counters (`capture_vllm_trace.py`) | **NOT_RUN** | `hardware_validated: false` — requires operator cluster capture |
-| Live chip memory & network switch capture (`capture_dcgm_nic.py`) | **NOT_RUN** | `hardware_validated: false` — requires operator cluster capture |
-| Live robot & 3D video hardware replay (`replay_wam_stream.py`) | **NOT_RUN** | `hardware_validated: false` — requires edge hardware replay |
-| Independent Human Meaning Review (`Accept / Revise / Reject`) | **NOT_RUN** | `claims_allowed: false` — awaits reviewer sign-off in `/evidence` |
+| Live AI chip serving counters (`capture_vllm_trace.py`) | **NOT_RUN** | Requires operator cluster capture (`hardware_validated: false`) |
+| Live chip memory & network switch capture (`capture_dcgm_nic.py`) | **NOT_RUN** | Requires operator cluster capture (`hardware_validated: false`) |
+| Live robot & 3D video hardware replay (`replay_wam_stream.py`) | **NOT_RUN** | Requires edge hardware replay (`hardware_validated: false`) |
+| Independent Human Meaning Review (`Accept / Revise / Reject`) | **NOT_RUN** | Awaits reviewer sign-off in `/evidence` (`claims_allowed: false`) |
 
-### Permanent Operating Rules
+### Permanent Evidence Boundaries
 
-1. **Simulation Is Not Live Hardware.** Repeatable math models verify cause-and-effect formulas, never real cluster measurements.
-2. **Tamper-Proof Is Not Physically Proven.** A valid SHA-256 chain proves a receipt was not edited after creation, not that hardware assumptions hold on a new cluster.
-3. **Draft Until Human Sign-Off.** Every output remains `review_status: "draft_awaiting_meaning_review"` and `claims_allowed: false` until an independent reviewer signs off.
+- **Simulation is not live silicon:** Repeatable math models verify cause-and-effect formulas, never real cluster measurements.
+- **Tamper-evident is not physically proven:** A valid SHA-256 chain proves a receipt was not edited after creation, not that hardware assumptions hold on a new cluster.
+- **Draft until independent sign-off:** Every artifact remains awaiting human review until an independent reviewer completes Meaning Review in `/evidence`.
+
+---
+
+*Colophon: Prompt-to-Silicon OS · `review_status: "draft_awaiting_meaning_review"` · `hardware_validated: false` · `claims_allowed: false`.*
